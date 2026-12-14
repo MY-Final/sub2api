@@ -88,6 +88,17 @@ export default {
           riskControlUserAllowlistHint: '输入任意邮箱关键词进行模糊搜索。 白名单中的用户不会触发封号或本地屏蔽，但仍然无法突破上游拦截。该功能通常用于可信的下游中转站。',
           cyberSessionBlockTTL: '屏蔽时长(秒)',
         },
+        checkin: {
+          title: '每日签到',
+          description: '用户每天可签到一次，北京时间零点重置，奖励计入赠送余额。',
+          minAmount: '最低奖励（美元）',
+          maxAmount: '最高奖励（美元）',
+          amountHint: '最低奖励与最高奖励相同时，每次签到发放固定金额。',
+          amountError: '签到奖励范围为 0 至 1,000,000 美元，最多保留 8 位小数。',
+          rangeError: '最高奖励须大于或等于最低奖励。',
+          captcha: '签到时进行人机验证',
+          captchaHint: '启用全局验证码后生效，使用全局设置中选择的验证服务。',
+        },
         affiliate: {
           title: '邀请返利',
           description: '老用户邀请新用户注册，新用户充值后老用户按比例获得返利额度。默认关闭。',

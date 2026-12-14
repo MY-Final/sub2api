@@ -10,6 +10,7 @@ import {
   type WeChatOAuthPublicSettings,
 } from './auth'
 import type {
+  ActionCaptchaRequestProof,
   User,
   ChangePasswordRequest,
   NotifyEmailEntry,
@@ -186,6 +187,38 @@ export async function transferAffiliateQuota(): Promise<AffiliateTransferRespons
   return data
 }
 
+export interface CheckinRecord {
+  checkin_date: string
+  amount: number
+}
+
+export interface CheckinStatus {
+  enabled: true
+  min_amount: number
+  max_amount: number
+  stats: {
+    today: string
+    checked_in_today: boolean
+    current_streak: number
+    total_checkins: number
+    total_amount: number
+    checkin_count: number
+    records: CheckinRecord[]
+  }
+}
+
+export async function getCheckinStatus(month?: string): Promise<CheckinStatus | { enabled: false }> {
+  const { data } = await apiClient.get<CheckinStatus | { enabled: false }>('/user/checkin', {
+    params: { month }
+  })
+  return data
+}
+
+export async function checkin(proof: ActionCaptchaRequestProof): Promise<CheckinRecord> {
+  const { data } = await apiClient.post<CheckinRecord>('/user/checkin', proof)
+  return data
+}
+
 /**
  * 获取当前用户的平台限额 + 用量。
  */
@@ -209,6 +242,8 @@ export const userAPI = {
   startOAuthBinding,
   getAffiliateDetail,
   transferAffiliateQuota,
+  getCheckinStatus,
+  checkin,
   getMyPlatformQuotas,
 }
 

@@ -88,6 +88,17 @@ export default {
           riskControlUserAllowlistHint: 'Enter any email keyword to search for matching users. Allowlisted users will not trigger account bans or local blocking, but upstream restrictions still apply. This feature is typically used for trusted downstream relays.',
           cyberSessionBlockTTL: 'Block TTL (seconds)',
         },
+        checkin: {
+          title: 'Daily Check-in',
+          description: 'Users earn bonus credit once a day. Check-in resets at midnight (UTC+8).',
+          minAmount: 'Minimum reward (USD)',
+          maxAmount: 'Maximum reward (USD)',
+          amountHint: 'Set both amounts to the same value to give a fixed reward.',
+          amountError: 'Enter a reward between 0 and 1,000,000 USD with up to 8 decimal places.',
+          rangeError: 'The maximum reward must be at least the minimum reward.',
+          captcha: 'Require human verification at check-in',
+          captchaHint: 'Uses the global CAPTCHA provider when CAPTCHA is enabled in system settings.',
+        },
         affiliate: {
           title: 'Affiliate (Invite Rebate)',
           description: 'Existing users invite new ones; the inviter earns a percentage rebate on the invitee’s recharges. Disabled by default.',

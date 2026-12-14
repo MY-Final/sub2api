@@ -773,6 +773,35 @@ export default {
     }
   },
 
+  checkin: {
+    title: '每日签到',
+    description: '每天可签到一次，北京时间零点重置，奖励计入赠送余额',
+    reward: '签到奖励',
+    todayReward: '今日奖励',
+    checked: '已签到',
+    checkedToday: '今日已签到',
+    action: '立即签到',
+    confirm: '确认签到',
+    confirmMessage: '今天签到可获得 {reward}，奖励将计入赠送余额。',
+    success: '签到成功，已入账 {amount}。',
+    streak: '连续签到',
+    days: '{count} 天',
+    thisMonth: '本月签到次数',
+    total: '累计签到次数',
+    monthAmount: '本月奖励',
+    totalAmount: '累计奖励',
+    calendar: '签到日历',
+    previousMonth: '上个月',
+    nextMonth: '下个月',
+    records: '签到记录',
+    empty: '该月暂无签到记录',
+    disabled: '每日签到已关闭',
+    captchaUnavailable: '人机验证配置不完整，请联系管理员。',
+    loadFailed: '加载签到信息失败',
+    submitFailed: '签到失败，请重试。',
+    refreshFailed: '余额刷新失败，请刷新页面。'
+  },
+
   // Redeem
   redeem: {
     title: '兑换码',

@@ -769,6 +769,35 @@ export default {
     }
   },
 
+  checkin: {
+    title: 'Daily Check-in',
+    description: 'Earn bonus credit once a day. Check-in resets at midnight (UTC+8).',
+    reward: 'Check-in reward',
+    todayReward: 'Today’s reward',
+    checked: 'Checked in',
+    checkedToday: 'Checked in today',
+    action: 'Check in now',
+    confirm: 'Confirm check-in',
+    confirmMessage: 'Check in today to add {reward} to your bonus balance.',
+    success: 'Checked in. We added {amount} to your balance.',
+    streak: 'Current streak',
+    days: '{count} day | {count} days',
+    thisMonth: 'Check-ins this month',
+    total: 'Total check-ins',
+    monthAmount: 'Rewards this month',
+    totalAmount: 'Total rewards',
+    calendar: 'Check-in calendar',
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    records: 'Check-in history',
+    empty: 'No check-ins this month',
+    disabled: 'Daily check-in is disabled',
+    captchaUnavailable: 'Verification is unavailable. Contact your administrator.',
+    loadFailed: 'Could not load check-in details',
+    submitFailed: 'Check-in failed. Please try again.',
+    refreshFailed: 'Could not update your balance. Refresh the page to try again.'
+  },
+
   // Redeem
   redeem: {
     title: 'Redeem Code',

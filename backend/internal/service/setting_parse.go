@@ -272,6 +272,7 @@ func (s *SettingService) InitializeDefaultSettings(ctx context.Context) error {
 		SettingKeyAllowUserViewErrorRequests: "false",
 	}
 
+	defaultCheckinSettings().writeTo(defaults)
 	return s.settingRepo.SetMultiple(ctx, defaults)
 }
 
@@ -837,6 +838,7 @@ func (s *SettingService) parseSettings(settings map[string]string) *SystemSettin
 	result.PluginManagementEnabled = settings[SettingKeyPluginManagementEnabled] == "true"
 
 	// Affiliate (邀请返利) feature (default: disabled; strict true)
+	result.Checkin = parseCheckinSettings(settings)
 	result.AffiliateEnabled = settings[SettingKeyAffiliateEnabled] == "true"
 
 	// 风控中心功能（默认关闭，严格 true 才启用）

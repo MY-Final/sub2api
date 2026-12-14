@@ -171,6 +171,7 @@ type SystemSettings struct {
 	CyberSessionBlockEnabled     bool
 	CyberPolicyUserAllowlist     string
 	CyberSessionBlockTTLSeconds  int
+	Checkin                      CheckinSettings
 	AffiliateEnabled             bool
 	AffiliateRebateRate          float64
 	AffiliateRebateFreezeHours   int
@@ -414,7 +415,9 @@ type PublicSettings struct {
 	PluginManagementEnabled bool `json:"plugin_management_enabled"`
 
 	// Affiliate (邀请返利) feature toggle
-	AffiliateEnabled bool `json:"affiliate_enabled"`
+	CheckinEnabled          bool `json:"checkin_enabled"`
+	CheckinTurnstileEnabled bool `json:"checkin_turnstile_enabled"`
+	AffiliateEnabled        bool `json:"affiliate_enabled"`
 
 	// 风控中心功能开关
 	RiskControlEnabled bool `json:"risk_control_enabled"`

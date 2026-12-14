@@ -361,6 +361,11 @@ type UpdateSettingsRequest struct {
 	// Plugin management menu visibility switch; plugin runtime is unaffected.
 	PluginManagementEnabled *bool `json:"plugin_management_enabled"`
 
+	CheckinEnabled          *bool    `json:"checkin_enabled"`
+	CheckinTurnstileEnabled *bool    `json:"checkin_turnstile_enabled"`
+	CheckinMinAmount        *float64 `json:"checkin_min_amount"`
+	CheckinMaxAmount        *float64 `json:"checkin_max_amount"`
+
 	// Affiliate (邀请返利) feature switch
 	AffiliateEnabled *bool `json:"affiliate_enabled"`
 
@@ -2008,6 +2013,12 @@ func (h *SettingHandler) UpdateSettings(c *gin.Context) {
 			}
 			return previousSettings.PluginManagementEnabled
 		}(),
+		Checkin: service.CheckinSettings{
+			Enabled:          boolValueOrDefault(req.CheckinEnabled, previousSettings.Checkin.Enabled),
+			TurnstileEnabled: boolValueOrDefault(req.CheckinTurnstileEnabled, previousSettings.Checkin.TurnstileEnabled),
+			MinAmount:        float64ValueOrDefault(req.CheckinMinAmount, previousSettings.Checkin.MinAmount),
+			MaxAmount:        float64ValueOrDefault(req.CheckinMaxAmount, previousSettings.Checkin.MaxAmount),
+		},
 		AffiliateEnabled: func() bool {
 			if req.AffiliateEnabled != nil {
 				return *req.AffiliateEnabled
@@ -2449,6 +2460,7 @@ func (h *SettingHandler) UpdateSettings(c *gin.Context) {
 		ModelPlazaDescription:   updatedSettings.ModelPlazaDescription,
 		PluginManagementEnabled: updatedSettings.PluginManagementEnabled,
 
+		CheckinSettings:  updatedSettings.Checkin,
 		AffiliateEnabled: updatedSettings.AffiliateEnabled,
 
 		RiskControlEnabled:          updatedSettings.RiskControlEnabled,

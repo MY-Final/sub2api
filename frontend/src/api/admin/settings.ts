@@ -777,6 +777,11 @@ export interface SystemSettings {
   // Affiliate (邀请返利) feature switch
   affiliate_enabled: boolean;
 
+  checkin_enabled: boolean;
+  checkin_turnstile_enabled: boolean;
+  checkin_min_amount: number;
+  checkin_max_amount: number;
+
   // OpenAI fast/flex policy
   openai_fast_policy_settings?: OpenAIFastPolicySettings;
 
@@ -1088,6 +1093,11 @@ export interface UpdateSettingsRequest {
 
   // Affiliate (邀请返利) feature switch
   affiliate_enabled?: boolean;
+
+  checkin_enabled?: boolean;
+  checkin_turnstile_enabled?: boolean;
+  checkin_min_amount?: number;
+  checkin_max_amount?: number;
 
   // OpenAI fast/flex policy
   openai_fast_policy_settings?: OpenAIFastPolicySettings;

@@ -597,6 +597,18 @@ func diffSettings(before *service.SystemSettings, after *service.SystemSettings,
 	if before.ModelPlazaDescription != after.ModelPlazaDescription {
 		changed = append(changed, "model_plaza_description")
 	}
+	if before.Checkin.Enabled != after.Checkin.Enabled {
+		changed = append(changed, service.SettingKeyCheckinEnabled)
+	}
+	if before.Checkin.TurnstileEnabled != after.Checkin.TurnstileEnabled {
+		changed = append(changed, service.SettingKeyCheckinTurnstileEnabled)
+	}
+	if before.Checkin.MinAmount != after.Checkin.MinAmount {
+		changed = append(changed, service.SettingKeyCheckinMinAmount)
+	}
+	if before.Checkin.MaxAmount != after.Checkin.MaxAmount {
+		changed = append(changed, service.SettingKeyCheckinMaxAmount)
+	}
 	if before.AffiliateEnabled != after.AffiliateEnabled {
 		changed = append(changed, "affiliate_enabled")
 	}

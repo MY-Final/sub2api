@@ -7464,6 +7464,76 @@
           </div>
         </div>
 
+        <div class="card">
+          <div class="flex items-center justify-between gap-4 px-6 py-4">
+            <div>
+              <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+                {{ t('admin.settings.features.checkin.title') }}
+              </h2>
+              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                {{ t('admin.settings.features.checkin.description') }}
+              </p>
+            </div>
+            <Toggle
+              v-model="form.checkin_enabled"
+              :aria-label="t('admin.settings.features.checkin.title')"
+            />
+          </div>
+          <div v-if="form.checkin_enabled" class="space-y-5 border-t border-gray-100 p-6 dark:border-dark-700">
+            <div>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="checkin-min-amount" class="input-label">
+                    {{ t('admin.settings.features.checkin.minAmount') }}
+                  </label>
+                  <input
+                    id="checkin-min-amount"
+                    v-model.number="form.checkin_min_amount"
+                    class="input"
+                    type="number"
+                    min="0"
+                    max="1000000"
+                    step="0.00000001"
+                    required
+                  />
+                </div>
+                <div>
+                  <label for="checkin-max-amount" class="input-label">
+                    {{ t('admin.settings.features.checkin.maxAmount') }}
+                  </label>
+                  <input
+                    id="checkin-max-amount"
+                    v-model.number="form.checkin_max_amount"
+                    class="input"
+                    type="number"
+                    :min="form.checkin_min_amount"
+                    max="1000000"
+                    step="0.00000001"
+                    required
+                  />
+                </div>
+              </div>
+              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                {{ t('admin.settings.features.checkin.amountHint') }}
+              </p>
+            </div>
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  {{ t('admin.settings.features.checkin.captcha') }}
+                </span>
+                <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                  {{ t('admin.settings.features.checkin.captchaHint') }}
+                </p>
+              </div>
+              <Toggle
+                v-model="form.checkin_turnstile_enabled"
+                :aria-label="t('admin.settings.features.checkin.captcha')"
+              />
+            </div>
+          </div>
+        </div>
+
         <!-- Affiliate (邀请返利) feature card -->
         <div class="card">
           <div class="border-b border-gray-100 px-6 py-4 dark:border-dark-700">
@@ -10032,6 +10102,10 @@ const form = reactive<SettingsForm>({
   model_plaza_description: '',
   // Plugin management menu visibility; plugin runtime is unaffected.
   plugin_management_enabled: false,
+  checkin_enabled: false,
+  checkin_turnstile_enabled: true,
+  checkin_min_amount: 0.002,
+  checkin_max_amount: 0.02,
   // Affiliate (邀请返利) feature switch
   affiliate_enabled: false,
   // Allow user view error requests
@@ -11286,6 +11360,19 @@ const siteBillingModeHint = computed(() =>
 async function saveSettings() {
   saving.value = true;
   try {
+    if (form.checkin_enabled) {
+      for (const amount of [form.checkin_min_amount, form.checkin_max_amount]) {
+        if (!Number.isFinite(amount) || amount < 0 || amount > 1_000_000 || Number(amount.toFixed(8)) !== amount) {
+          appStore.showError(t("admin.settings.features.checkin.amountError"));
+          return;
+        }
+      }
+      if (form.checkin_max_amount < form.checkin_min_amount) {
+        appStore.showError(t("admin.settings.features.checkin.rangeError"));
+        return;
+      }
+    }
+
     const normalizedTableDefaultPageSize = Math.floor(
       Number(form.table_default_page_size),
     );
@@ -11766,6 +11853,10 @@ async function saveSettings() {
       model_plaza_require_auth: form.model_plaza_require_auth,
       model_plaza_description: form.model_plaza_description,
       plugin_management_enabled: form.plugin_management_enabled,
+      checkin_enabled: form.checkin_enabled,
+      checkin_turnstile_enabled: form.checkin_turnstile_enabled,
+      checkin_min_amount: form.checkin_enabled ? form.checkin_min_amount : undefined,
+      checkin_max_amount: form.checkin_enabled ? form.checkin_max_amount : undefined,
       // Affiliate (邀请返利) feature switch
       affiliate_enabled: form.affiliate_enabled,
       allow_user_view_error_requests: form.allow_user_view_error_requests,

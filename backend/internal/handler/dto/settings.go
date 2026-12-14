@@ -343,6 +343,8 @@ type SystemSettings struct {
 	CyberPolicyUserAllowlist    string `json:"cyber_policy_user_allowlist"`
 	CyberSessionBlockTTLSeconds int    `json:"cyber_session_block_ttl_seconds"`
 
+	service.CheckinSettings
+
 	// Affiliate (邀请返利) feature switch
 	AffiliateEnabled bool `json:"affiliate_enabled"`
 
@@ -446,7 +448,9 @@ type PublicSettings struct {
 	ModelPlazaRequireAuth   bool `json:"model_plaza_require_auth"`
 	PluginManagementEnabled bool `json:"plugin_management_enabled"`
 
-	AffiliateEnabled bool `json:"affiliate_enabled"`
+	CheckinEnabled          bool `json:"checkin_enabled"`
+	CheckinTurnstileEnabled bool `json:"checkin_turnstile_enabled"`
+	AffiliateEnabled        bool `json:"affiliate_enabled"`
 
 	RiskControlEnabled bool `json:"risk_control_enabled"`
 
