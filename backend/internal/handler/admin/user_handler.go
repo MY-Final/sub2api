@@ -93,9 +93,10 @@ type UpdateUserRequest struct {
 
 // UpdateBalanceRequest represents balance update request
 type UpdateBalanceRequest struct {
-	Balance   float64 `json:"balance" binding:"required,gt=0"`
-	Operation string  `json:"operation" binding:"required,oneof=set add subtract"`
-	Notes     string  `json:"notes"`
+	BonusAmount *float64 `json:"bonus_amount,omitempty" binding:"omitempty,gte=0"`
+	Balance     float64  `json:"balance" binding:"required,gt=0"`
+	Operation   string   `json:"operation" binding:"required,oneof=set add subtract"`
+	Notes       string   `json:"notes"`
 }
 
 type BindUserAuthIdentityRequest struct {
@@ -423,7 +424,16 @@ func (h *UserHandler) UpdateBalance(c *gin.Context) {
 		Body:   req,
 	}
 	executeAdminIdempotentJSONWithResponse(c, "admin.users.balance.update", idempotencyPayload, service.DefaultWriteIdempotencyTTL(), func(ctx context.Context) (any, error) {
-		user, execErr := h.adminService.UpdateUserBalance(ctx, userID, req.Balance, req.Operation, req.Notes)
+		var user *service.User
+		var execErr error
+		if wallet, ok := h.adminService.(service.AdminWalletService); ok {
+			subject, _ := middleware.GetAuthSubjectFromContext(c)
+			user, execErr = wallet.UpdateUserWallet(ctx, userID, req.Balance, req.BonusAmount, req.Operation, req.Notes, subject.UserID)
+		} else if req.BonusAmount == nil {
+			user, execErr = h.adminService.UpdateUserBalance(ctx, userID, req.Balance, req.Operation, req.Notes)
+		} else {
+			return nil, fmt.Errorf("wallet allocation unavailable")
+		}
 		if execErr != nil {
 			return nil, execErr
 		}

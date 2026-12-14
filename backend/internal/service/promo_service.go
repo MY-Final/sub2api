@@ -124,7 +124,14 @@ func (s *PromoService) ApplyPromoCode(ctx context.Context, userID int64, code st
 	}
 
 	// 增加用户余额
-	if err := s.userRepo.UpdateBalance(txCtx, userID, promoCode.BonusAmount); err != nil {
+	wallet, ok := s.userRepo.(WalletCreditor)
+	if !ok {
+		return fmt.Errorf("user repository does not support promotional credit")
+	}
+	if err := setWalletReference(txCtx, "promo", promoCode.ID); err != nil {
+		return err
+	}
+	if err := wallet.CreditWallet(txCtx, userID, promoCode.BonusAmount, promoCode.BonusAmount); err != nil {
 		return fmt.Errorf("update user balance: %w", err)
 	}
 

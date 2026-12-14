@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"entgo.io/ent/dialect"
 	dbent "github.com/Wei-Shaw/sub2api/ent"
 	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
@@ -54,6 +55,19 @@ type RedeemCache interface {
 	ReleaseRedeemLock(ctx context.Context, code string) error
 }
 
+type WalletCreditor interface {
+	CreditWallet(ctx context.Context, id int64, amount, bonus float64) error
+}
+
+func setWalletReference(ctx context.Context, operation string, reference int64) error {
+	tx := dbent.TxFromContext(ctx)
+	if tx == nil || tx.Client().Driver().Dialect() != dialect.Postgres {
+		return nil
+	}
+	_, err := tx.Client().ExecContext(ctx, `SELECT set_config('wallet.operation',$1,true),set_config('wallet.reference',$2,true)`, operation, fmt.Sprint(reference))
+	return err
+}
+
 type RedeemCodeRepository interface {
 	Create(ctx context.Context, code *RedeemCode) error
 	CreateBatch(ctx context.Context, codes []RedeemCode) error
@@ -76,9 +90,10 @@ type RedeemCodeRepository interface {
 
 // GenerateCodesRequest 生成兑换码请求
 type GenerateCodesRequest struct {
-	Count int     `json:"count"`
-	Value float64 `json:"value"`
-	Type  string  `json:"type"`
+	Count       int     `json:"count"`
+	Value       float64 `json:"value"`
+	BonusAmount float64 `json:"bonus_amount"`
+	Type        string  `json:"type"`
 }
 
 // RedeemCodeResponse 兑换码响应
@@ -107,8 +122,9 @@ type RedeemCodeBatchUpdateFields struct {
 
 	// Core fields are intentionally modeled only so service validation can
 	// reject payloads that try to mutate redemption value semantics in bulk.
-	Type  *string
-	Value *float64
+	Type        *string
+	Value       *float64
+	BonusAmount *float64
 }
 
 func (f RedeemCodeBatchUpdateFields) HasChanges() bool {
@@ -116,12 +132,11 @@ func (f RedeemCodeBatchUpdateFields) HasChanges() bool {
 		f.ExpiresAt.Set ||
 		f.Notes != nil ||
 		f.GroupID.Set ||
-		f.Type != nil ||
-		f.Value != nil
+		f.HasCoreFieldChanges()
 }
 
 func (f RedeemCodeBatchUpdateFields) HasCoreFieldChanges() bool {
-	return f.Type != nil || f.Value != nil
+	return f.Type != nil || f.Value != nil || f.BonusAmount != nil
 }
 
 func (f RedeemCodeBatchUpdateFields) TouchesUsedSensitiveFields() bool {
@@ -216,6 +231,9 @@ func (s *RedeemService) GenerateCodes(ctx context.Context, req GenerateCodesRequ
 	if codeType == "" {
 		codeType = RedeemTypeBalance
 	}
+	if err := ValidateRedeemBonus(codeType, req.Value, req.BonusAmount); err != nil {
+		return nil, err
+	}
 
 	// 邀请码类型的 value 设为 0
 	value := req.Value
@@ -231,10 +249,11 @@ func (s *RedeemService) GenerateCodes(ctx context.Context, req GenerateCodesRequ
 		}
 
 		codes = append(codes, RedeemCode{
-			Code:   code,
-			Type:   codeType,
-			Value:  value,
-			Status: StatusUnused,
+			Code:        code,
+			Type:        codeType,
+			Value:       value,
+			BonusAmount: req.BonusAmount,
+			Status:      StatusUnused,
 		})
 	}
 
@@ -263,6 +282,9 @@ func (s *RedeemService) CreateCode(ctx context.Context, code *RedeemCode) error 
 	if code.Type != RedeemTypeInvitation && code.Value == 0 {
 		return errors.New("value must not be zero")
 	}
+	if err := ValidateRedeemBonus(code.Type, code.Value, code.BonusAmount); err != nil {
+		return err
+	}
 	if code.Status == "" {
 		code.Status = StatusUnused
 	}
@@ -287,7 +309,7 @@ func (s *RedeemService) BatchUpdate(ctx context.Context, input *RedeemCodeBatchU
 		return nil, infraerrors.BadRequest("REDEEM_CODE_BATCH_UPDATE_EMPTY", "at least one field must be selected")
 	}
 	if input.Fields.HasCoreFieldChanges() {
-		return nil, infraerrors.BadRequest("REDEEM_CODE_CORE_FIELDS_IMMUTABLE", "type and value cannot be batch updated")
+		return nil, infraerrors.BadRequest("REDEEM_CODE_CORE_FIELDS_IMMUTABLE", "type, value and bonus_amount cannot be batch updated")
 	}
 
 	ids := make([]int64, 0, len(input.IDs))
@@ -451,6 +473,9 @@ func (s *RedeemService) redeem(ctx context.Context, userID int64, code string, r
 	}
 
 	// 验证兑换码类型的前置条件。邀请码属于注册流程，不能通过普通兑换接口使用。
+	if err := ValidateRedeemBonus(redeemCode.Type, redeemCode.Value, redeemCode.BonusAmount); err != nil {
+		return nil, err
+	}
 	switch redeemCode.Type {
 	case RedeemTypeBalance, RedeemTypeConcurrency:
 	case RedeemTypeSubscription:
@@ -489,6 +514,9 @@ func (s *RedeemService) redeem(ctx context.Context, userID int64, code string, r
 	// 执行兑换逻辑（兑换码已被锁定，此时可安全操作）
 	switch redeemCode.Type {
 	case RedeemTypeBalance:
+		if err := setWalletReference(txCtx, "redeem", redeemCode.ID); err != nil {
+			return nil, err
+		}
 		amount := redeemCode.Value
 		if amount < 0 {
 			if s.redeemUserRepo == nil {
@@ -497,6 +525,12 @@ func (s *RedeemService) redeem(ctx context.Context, userID int64, code string, r
 			if err := s.redeemUserRepo.ApplyRedeemBalanceAdjustment(txCtx, userID, amount); err != nil {
 				return nil, fmt.Errorf("update user balance: %w", err)
 			}
+		} else if wallet, ok := s.userRepo.(WalletCreditor); ok {
+			if err := wallet.CreditWallet(txCtx, userID, amount, redeemCode.BonusAmount); err != nil {
+				return nil, fmt.Errorf("credit user wallet: %w", err)
+			}
+		} else if redeemCode.BonusAmount > 0 {
+			return nil, errors.New("user repository does not support bonus credits")
 		} else if err := s.userRepo.UpdateBalance(txCtx, userID, amount); err != nil {
 			return nil, fmt.Errorf("update user balance: %w", err)
 		}
@@ -550,8 +584,8 @@ func (s *RedeemService) redeem(ctx context.Context, userID int64, code string, r
 	s.invalidateRedeemCaches(ctx, userID, redeemCode)
 
 	// 余额类正数兑换码触发邀请返利（best-effort，失败不影响兑换结果）
-	if redeemCode.Type == RedeemTypeBalance && redeemCode.Value > 0 {
-		s.tryAccrueAffiliateRebateForRedeem(ctx, userID, redeemCode.Value)
+	if paid := redeemCode.PaidAmount(); redeemCode.Type == RedeemTypeBalance && paid > 0 {
+		s.tryAccrueAffiliateRebateForRedeem(ctx, userID, paid)
 	}
 
 	// 重新获取更新后的兑换码

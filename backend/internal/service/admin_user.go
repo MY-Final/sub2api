@@ -16,6 +16,7 @@ import (
 	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
+	"github.com/shopspring/decimal"
 )
 
 // User management implementations
@@ -118,11 +119,12 @@ func normalizeUserRole(role, fallback string) (string, error) {
 }
 
 func (s *adminServiceImpl) CreateUser(ctx context.Context, input *CreateUserInput) (*User, error) {
-	balance := 0.0
+	balance, bonus := 0.0, 0.0
 	if input.Balance != nil {
 		balance = *input.Balance
 	} else if s.settingService != nil {
 		balance = s.settingService.GetDefaultBalance(ctx)
+		bonus = balance
 	}
 
 	// 角色可由管理员在创建时指定(admin/user);未提供时默认 user。
@@ -137,6 +139,7 @@ func (s *adminServiceImpl) CreateUser(ctx context.Context, input *CreateUserInpu
 		Notes:         input.Notes,
 		Role:          role,
 		Balance:       balance,
+		BonusBalance:  bonus,
 		Concurrency:   input.Concurrency,
 		RPMLimit:      input.RPMLimit,
 		Status:        StatusActive,
@@ -528,7 +531,81 @@ func (s *adminServiceImpl) BatchUpdateLimits(ctx context.Context, userIDs []int6
 	return affected, nil
 }
 
+type AdminWalletService interface {
+	UpdateUserWallet(context.Context, int64, float64, *float64, string, string, int64) (*User, error)
+}
+
+type adminWalletRepository interface {
+	AdjustWallet(context.Context, int64, float64, *float64, string) (BalanceChange, error)
+}
+
+func (s *adminServiceImpl) UpdateUserWallet(ctx context.Context, userID int64, balance float64, bonus *float64, operation, notes string, operatorID int64) (*User, error) {
+	if operation != "set" && operation != "add" && operation != "subtract" {
+		return nil, infraerrors.BadRequest("INVALID_OPERATION", "invalid wallet operation")
+	}
+	if balance < 0 || decimal.NewFromFloat(balance).Exponent() < -8 ||
+		bonus != nil && (*bonus < 0 || *bonus > balance || decimal.NewFromFloat(*bonus).Exponent() < -8) {
+		return nil, infraerrors.BadRequest("INVALID_AMOUNT", "invalid wallet amounts")
+	}
+	wallet, ok := s.userRepo.(adminWalletRepository)
+	if !ok || s.entClient == nil {
+		return nil, errors.New("wallet repository unavailable")
+	}
+	code, err := GenerateRedeemCode()
+	if err != nil {
+		return nil, err
+	}
+	tx, err := s.entClient.Tx(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	txCtx := dbent.NewTxContext(ctx, tx)
+	_, err = tx.Client().ExecContext(txCtx, `SELECT set_config('wallet.operation',$1,true),
+		set_config('wallet.operator_id',$2,true),set_config('wallet.reason',$3,true),set_config('wallet.reference',$4,true)`,
+		"admin_"+operation, fmt.Sprint(operatorID), notes, code)
+	if err != nil {
+		return nil, err
+	}
+	change, err := wallet.AdjustWallet(txCtx, userID, balance, bonus, operation)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrInsufficientBalance
+	}
+	if err != nil {
+		return nil, err
+	}
+	if change.Delta != 0 || change.BonusDelta != 0 {
+		now := time.Now()
+		record := &RedeemCode{Code: code, Type: AdjustmentTypeAdminBalance, Value: change.Delta,
+			BonusAmount: change.BonusDelta, Status: StatusUsed, UsedBy: &userID, Notes: notes, UsedAt: &now}
+		if err = s.redeemCodeRepo.Create(txCtx, record); err != nil {
+			return nil, err
+		}
+	}
+	user, err := s.userRepo.GetByID(txCtx, userID)
+	if err != nil {
+		return nil, err
+	}
+	if err = tx.Commit(); err != nil {
+		return nil, err
+	}
+	if s.authCacheInvalidator != nil {
+		s.authCacheInvalidator.InvalidateAuthCacheByUserID(ctx, userID)
+	}
+	if s.billingCacheService != nil {
+		if err := s.billingCacheService.InvalidateUserBalance(ctx, userID); err != nil {
+			logger.LegacyPrintf("service.admin", "invalidate wallet cache: %v", err)
+		}
+	}
+	paid := decimal.NewFromFloat(change.Delta).Sub(decimal.NewFromFloat(change.BonusDelta))
+	s.tryAccrueAffiliateRebateForAdminRecharge(ctx, userID, operation, paid.InexactFloat64())
+	return user, nil
+}
+
 func (s *adminServiceImpl) UpdateUserBalance(ctx context.Context, userID int64, balance float64, operation string, notes string) (*User, error) {
+	if _, ok := s.userRepo.(adminWalletRepository); ok {
+		return s.UpdateUserWallet(ctx, userID, balance, nil, operation, notes, 0)
+	}
 	// 余额调整必须走原子接口：先读后整行写回会把并发的计费扣款覆盖掉。
 	var (
 		change BalanceChange
@@ -1268,6 +1345,9 @@ func (s *adminServiceImpl) GetRedeemCode(ctx context.Context, id int64) (*Redeem
 }
 
 func (s *adminServiceImpl) GenerateRedeemCodes(ctx context.Context, input *GenerateRedeemCodesInput) ([]RedeemCode, error) {
+	if err := ValidateRedeemBonus(input.Type, input.Value, input.BonusAmount); err != nil {
+		return nil, err
+	}
 	if input.ExpiresAt != nil && !input.ExpiresAt.After(time.Now()) {
 		return nil, ErrRedeemCodeExpired
 	}
@@ -1294,11 +1374,12 @@ func (s *adminServiceImpl) GenerateRedeemCodes(ctx context.Context, input *Gener
 			return nil, err
 		}
 		code := RedeemCode{
-			Code:      codeValue,
-			Type:      input.Type,
-			Value:     input.Value,
-			Status:    StatusUnused,
-			ExpiresAt: input.ExpiresAt,
+			Code:        codeValue,
+			Type:        input.Type,
+			Value:       input.Value,
+			BonusAmount: input.BonusAmount,
+			Status:      StatusUnused,
+			ExpiresAt:   input.ExpiresAt,
 		}
 		// 订阅类型专用字段
 		if input.Type == RedeemTypeSubscription {

@@ -289,6 +289,7 @@ FROM cleared`, userID)
 		affected, err := txClient.User.Update().
 			Where(user.IDEQ(userID)).
 			AddBalance(transferred).
+			AddBonusBalance(transferred).
 			AddTotalRecharged(transferred).
 			Save(txCtx)
 		if err != nil {

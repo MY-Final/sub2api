@@ -3,26 +3,51 @@ package service
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"math"
 	"time"
+
+	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
+	"github.com/shopspring/decimal"
 )
 
 type RedeemCode struct {
-	ID        int64
-	Code      string
-	Type      string
-	Value     float64
-	Status    string
-	UsedBy    *int64
-	UsedAt    *time.Time
-	Notes     string
-	CreatedAt time.Time
-	ExpiresAt *time.Time
+	ID          int64
+	Code        string
+	Type        string
+	Value       float64
+	BonusAmount float64
+	Status      string
+	UsedBy      *int64
+	UsedAt      *time.Time
+	Notes       string
+	CreatedAt   time.Time
+	ExpiresAt   *time.Time
 
 	GroupID      *int64
 	ValidityDays int
 
 	User  *User
 	Group *Group
+}
+
+func (r *RedeemCode) PaidAmount() float64 {
+	if r.Type != RedeemTypeBalance && r.Type != AdjustmentTypeAdminBalance {
+		return 0
+	}
+	return decimal.NewFromFloat(r.Value).Sub(decimal.NewFromFloat(r.BonusAmount)).InexactFloat64()
+}
+
+func ValidateRedeemBonus(codeType string, value, bonus float64) error {
+	if math.IsNaN(value) || math.IsInf(value, 0) {
+		return infraerrors.BadRequest("REDEEM_CODE_INVALID", "invalid redeem code value")
+	}
+	if bonus == 0 {
+		return nil
+	}
+	if codeType != RedeemTypeBalance || !(bonus > 0 && bonus <= value) {
+		return infraerrors.BadRequest("INVALID_BONUS_AMOUNT", "bonus_amount requires a positive balance code and cannot exceed value")
+	}
+	return nil
 }
 
 func (r *RedeemCode) IsUsed() bool {

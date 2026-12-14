@@ -519,15 +519,17 @@ type ProxyAccountSummary struct {
 }
 
 type RedeemCode struct {
-	ID        int64      `json:"id"`
-	Code      string     `json:"code"`
-	Type      string     `json:"type"`
-	Value     float64    `json:"value"`
-	Status    string     `json:"status"`
-	UsedBy    *int64     `json:"used_by"`
-	UsedAt    *time.Time `json:"used_at"`
-	CreatedAt time.Time  `json:"created_at"`
-	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+	ID          int64      `json:"id"`
+	Code        string     `json:"code"`
+	Type        string     `json:"type"`
+	Value       float64    `json:"value"`
+	PaidAmount  float64    `json:"paid_amount"`
+	BonusAmount float64    `json:"bonus_amount"`
+	Status      string     `json:"status"`
+	UsedBy      *int64     `json:"used_by"`
+	UsedAt      *time.Time `json:"used_at"`
+	CreatedAt   time.Time  `json:"created_at"`
+	ExpiresAt   *time.Time `json:"expires_at,omitempty"`
 
 	GroupID      *int64 `json:"group_id"`
 	ValidityDays int    `json:"validity_days"`
@@ -592,8 +594,9 @@ type BatchUpdateRedeemCodeFields struct {
 	Notes     *string            `json:"notes,omitempty"`
 	GroupID   NullableInt64Field `json:"group_id,omitempty"`
 
-	Type  *string  `json:"type,omitempty"`
-	Value *float64 `json:"value,omitempty"`
+	Type        *string  `json:"type,omitempty"`
+	Value       *float64 `json:"value,omitempty"`
+	BonusAmount *float64 `json:"bonus_amount,omitempty"`
 }
 
 type BatchUpdateRedeemCodesRequest struct {

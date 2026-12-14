@@ -37,6 +37,7 @@ type GenerateRedeemCodesRequest struct {
 	Count         int        `json:"count" binding:"required,min=1,max=100"`
 	Type          string     `json:"type" binding:"required,oneof=balance concurrency subscription invitation"`
 	Value         float64    `json:"value"`
+	BonusAmount   float64    `json:"bonus_amount,omitempty"`
 	GroupID       *int64     `json:"group_id"`      // 订阅类型必填
 	ValidityDays  int        `json:"validity_days"` // 订阅类型使用，正数增加/负数退款扣减
 	ExpiresAt     *time.Time `json:"expires_at"`
@@ -49,6 +50,7 @@ type CreateAndRedeemCodeRequest struct {
 	Code          string     `json:"code" binding:"required,min=3,max=128"`
 	Type          string     `json:"type" binding:"omitempty,oneof=balance concurrency subscription invitation"` // 不传时默认 balance（向后兼容）
 	Value         float64    `json:"value" binding:"required"`
+	BonusAmount   float64    `json:"bonus_amount,omitempty"`
 	UserID        int64      `json:"user_id" binding:"required,gt=0"`
 	GroupID       *int64     `json:"group_id"`      // subscription 类型必填
 	ValidityDays  int        `json:"validity_days"` // subscription 类型：正数增加，负数退款扣减
@@ -147,6 +149,7 @@ func (h *RedeemHandler) Generate(c *gin.Context) {
 			Count:        req.Count,
 			Type:         req.Type,
 			Value:        req.Value,
+			BonusAmount:  req.BonusAmount,
 			GroupID:      req.GroupID,
 			ValidityDays: req.ValidityDays,
 			ExpiresAt:    expiresAt,
@@ -182,6 +185,10 @@ func (h *RedeemHandler) CreateAndRedeem(c *gin.Context) {
 	if req.Type == "" {
 		req.Type = "balance"
 	}
+	if err := service.ValidateRedeemBonus(req.Type, req.Value, req.BonusAmount); err != nil {
+		response.ErrorFrom(c, err)
+		return
+	}
 
 	if req.Type == "subscription" {
 		if req.GroupID == nil {
@@ -203,7 +210,7 @@ func (h *RedeemHandler) CreateAndRedeem(c *gin.Context) {
 	executeAdminIdempotentJSON(c, "admin.redeem_codes.create_and_redeem", req, service.DefaultWriteIdempotencyTTL(), func(ctx context.Context) (any, error) {
 		existing, err := h.redeemService.GetByCode(ctx, req.Code)
 		if err == nil {
-			return h.resolveCreateAndRedeemExisting(ctx, existing, req.UserID)
+			return h.resolveCreateAndRedeemExisting(ctx, existing, req)
 		}
 		if !errors.Is(err, service.ErrRedeemCodeNotFound) {
 			return nil, err
@@ -213,6 +220,7 @@ func (h *RedeemHandler) CreateAndRedeem(c *gin.Context) {
 			Code:         req.Code,
 			Type:         req.Type,
 			Value:        req.Value,
+			BonusAmount:  req.BonusAmount,
 			Status:       service.StatusUnused,
 			Notes:        req.Notes,
 			GroupID:      req.GroupID,
@@ -223,7 +231,7 @@ func (h *RedeemHandler) CreateAndRedeem(c *gin.Context) {
 			// Unique code race: if code now exists, use idempotent semantics by used_by.
 			existingAfterCreateErr, getErr := h.redeemService.GetByCode(ctx, req.Code)
 			if getErr == nil {
-				return h.resolveCreateAndRedeemExisting(ctx, existingAfterCreateErr, req.UserID)
+				return h.resolveCreateAndRedeemExisting(ctx, existingAfterCreateErr, req)
 			}
 			return nil, createErr
 		}
@@ -236,8 +244,8 @@ func (h *RedeemHandler) CreateAndRedeem(c *gin.Context) {
 	})
 }
 
-func (h *RedeemHandler) resolveCreateAndRedeemExisting(ctx context.Context, existing *service.RedeemCode, userID int64) (any, error) {
-	if existing == nil {
+func (h *RedeemHandler) resolveCreateAndRedeemExisting(ctx context.Context, existing *service.RedeemCode, req CreateAndRedeemCodeRequest) (any, error) {
+	if existing == nil || existing.Type != req.Type || existing.Value != req.Value || existing.BonusAmount != req.BonusAmount {
 		return nil, infraerrors.Conflict("REDEEM_CODE_CONFLICT", "redeem code conflict")
 	}
 
@@ -246,7 +254,7 @@ func (h *RedeemHandler) resolveCreateAndRedeemExisting(ctx context.Context, exis
 		return nil, service.ErrRedeemCodeExpired
 	}
 	if existing.CanUse() {
-		redeemed, err := h.redeemService.RedeemForAdminFulfillment(ctx, userID, existing.Code)
+		redeemed, err := h.redeemService.RedeemForAdminFulfillment(ctx, req.UserID, existing.Code)
 		if err == nil {
 			return gin.H{"redeem_code": dto.RedeemCodeFromServiceAdmin(redeemed)}, nil
 		}
@@ -259,7 +267,7 @@ func (h *RedeemHandler) resolveCreateAndRedeemExisting(ctx context.Context, exis
 		}
 	}
 
-	if existing.UsedBy != nil && *existing.UsedBy == userID {
+	if existing.UsedBy != nil && *existing.UsedBy == req.UserID {
 		return gin.H{"redeem_code": dto.RedeemCodeFromServiceAdmin(existing)}, nil
 	}
 
@@ -338,10 +346,11 @@ func (h *RedeemHandler) BatchUpdate(c *gin.Context) {
 
 func redeemBatchUpdateFieldsFromDTO(in dto.BatchUpdateRedeemCodeFields) service.RedeemCodeBatchUpdateFields {
 	out := service.RedeemCodeBatchUpdateFields{
-		Status: in.Status,
-		Notes:  in.Notes,
-		Type:   in.Type,
-		Value:  in.Value,
+		Status:      in.Status,
+		Notes:       in.Notes,
+		Type:        in.Type,
+		Value:       in.Value,
+		BonusAmount: in.BonusAmount,
 	}
 	if in.ExpiresAt.Set {
 		out.ExpiresAt = service.NullableTimeUpdate{Set: true, Value: in.ExpiresAt.Value}
@@ -412,7 +421,7 @@ func (h *RedeemHandler) Export(c *gin.Context) {
 	writer := csv.NewWriter(&buf)
 
 	// Write header
-	if err := writer.Write([]string{"id", "code", "type", "value", "status", "used_by", "used_by_email", "used_at", "expires_at", "created_at"}); err != nil {
+	if err := writer.Write([]string{"id", "code", "type", "value", "status", "used_by", "used_by_email", "used_at", "expires_at", "created_at", "paid_amount", "bonus_amount"}); err != nil {
 		response.InternalError(c, "Failed to export redeem codes: "+err.Error())
 		return
 	}
@@ -446,6 +455,8 @@ func (h *RedeemHandler) Export(c *gin.Context) {
 			usedAt,
 			expiresAt,
 			code.CreatedAt.Format("2006-01-02 15:04:05"),
+			strconv.FormatFloat(code.PaidAmount(), 'f', -1, 64),
+			strconv.FormatFloat(code.BonusAmount, 'f', -1, 64),
 		}); err != nil {
 			response.InternalError(c, "Failed to export redeem codes: "+err.Error())
 			return

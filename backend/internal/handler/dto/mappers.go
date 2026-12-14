@@ -660,6 +660,8 @@ func redeemCodeFromServiceBase(rc *service.RedeemCode) RedeemCode {
 		Code:         rc.Code,
 		Type:         rc.Type,
 		Value:        rc.Value,
+		PaidAmount:   rc.PaidAmount(),
+		BonusAmount:  rc.BonusAmount,
 		Status:       rc.Status,
 		UsedBy:       rc.UsedBy,
 		UsedAt:       rc.UsedAt,

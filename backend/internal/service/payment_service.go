@@ -130,6 +130,7 @@ type RefundPlan struct {
 	DeductBalance   bool
 	DeductionType   string
 	BalanceToDeduct float64
+	BonusToDeduct   float64
 	SubDaysToDeduct int
 	SubscriptionID  int64
 	// deductionHeld 表示扣减已在进入 REFUND_PENDING 前执行并保留，终态收敛时不再重复扣减。
@@ -141,6 +142,7 @@ type RefundResult struct {
 	Warning         string  `json:"warning,omitempty"`
 	RequireForce    bool    `json:"require_force,omitempty"`
 	BalanceDeducted float64 `json:"balance_deducted,omitempty"`
+	BonusDeducted   float64 `json:"bonus_deducted,omitempty"`
 	SubDaysDeducted int     `json:"subscription_days_deducted,omitempty"`
 }
 
