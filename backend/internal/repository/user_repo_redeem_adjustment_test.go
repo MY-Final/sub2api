@@ -1,56 +1,36 @@
 package repository
 
 import (
-	"context"
 	"testing"
-
-	"github.com/DATA-DOG/go-sqlmock"
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/internal/service"
-	"github.com/stretchr/testify/require"
 
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
+	dbent "github.com/Wei-Shaw/sub2api/ent"
+	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/stretchr/testify/require"
 )
 
-func newRedeemAdjustmentRepoMock(t *testing.T) (*userRepository, sqlmock.Sqlmock) {
-	t.Helper()
-	db, mock, err := sqlmock.New()
+func TestApplyRedeemAdjustment(t *testing.T) {
+	db := walletTestDB(t)
+	client := dbent.NewClient(dbent.Driver(entsql.OpenDB(dialect.Postgres, db)))
+	repo := newUserRepositoryWithSQL(client, db)
+	ctx := t.Context()
+	_, err := db.Exec(`INSERT INTO users(id,email,password_hash,balance,bonus_balance,concurrency)
+		VALUES (42,'redeem@example.test','',10,3,2),(43,'debt@example.test','',-5,0,1)`)
 	require.NoError(t, err)
-	t.Cleanup(func() { _ = db.Close() })
-	driver := entsql.OpenDB(dialect.Postgres, db)
-	client := dbent.NewClient(dbent.Driver(driver))
-	t.Cleanup(func() { _ = client.Close() })
-	return newUserRepositoryWithSQL(client, db), mock
-}
-
-func TestApplyRedeemBalanceAdjustment_UsesAtomicFloor(t *testing.T) {
-	repo, mock := newRedeemAdjustmentRepoMock(t)
-	mock.ExpectExec(`UPDATE users SET balance = GREATEST\(balance \+ \$1, 0\), updated_at = NOW\(\) WHERE id = \$2 AND deleted_at IS NULL`).
-		WithArgs(-7.0, int64(42)).
-		WillReturnResult(sqlmock.NewResult(0, 1))
-
-	require.NoError(t, repo.ApplyRedeemBalanceAdjustment(context.Background(), 42, -7))
-	require.NoError(t, mock.ExpectationsWereMet())
-}
-
-func TestApplyRedeemConcurrencyAdjustment_UsesAtomicFloor(t *testing.T) {
-	repo, mock := newRedeemAdjustmentRepoMock(t)
-	mock.ExpectExec(`UPDATE users SET concurrency = GREATEST\(concurrency \+ \$1, 0\), updated_at = NOW\(\) WHERE id = \$2 AND deleted_at IS NULL`).
-		WithArgs(-7, int64(42)).
-		WillReturnResult(sqlmock.NewResult(0, 1))
-
-	require.NoError(t, repo.ApplyRedeemConcurrencyAdjustment(context.Background(), 42, -7))
-	require.NoError(t, mock.ExpectationsWereMet())
-}
-
-func TestApplyRedeemAdjustment_MissingUser(t *testing.T) {
-	repo, mock := newRedeemAdjustmentRepoMock(t)
-	mock.ExpectExec(`UPDATE users SET balance = GREATEST\(balance \+ \$1, 0\), updated_at = NOW\(\) WHERE id = \$2 AND deleted_at IS NULL`).
-		WithArgs(-1.0, int64(404)).
-		WillReturnResult(sqlmock.NewResult(0, 0))
-
-	err := repo.ApplyRedeemBalanceAdjustment(context.Background(), 404, -1)
-	require.ErrorIs(t, err, service.ErrUserNotFound)
-	require.NoError(t, mock.ExpectationsWereMet())
+	require.NoError(t, repo.ApplyRedeemBalanceAdjustment(ctx, 42, -7))
+	require.NoError(t, repo.ApplyRedeemConcurrencyAdjustment(ctx, 42, -7))
+	user, err := repo.GetByID(ctx, 42)
+	require.NoError(t, err)
+	require.Equal(t, 3.0, user.PaidBalance)
+	require.Zero(t, user.BonusBalance)
+	require.Zero(t, user.Concurrency)
+	require.NoError(t, repo.ApplyRedeemBalanceAdjustment(ctx, 42, -7))
+	require.NoError(t, repo.ApplyRedeemBalanceAdjustment(ctx, 43, -1))
+	require.ErrorIs(t, repo.ApplyRedeemBalanceAdjustment(ctx, 404, -1), service.ErrUserNotFound)
+	for id, expected := range map[int64]float64{42: 0, 43: -5} {
+		user, err := repo.GetByID(ctx, id)
+		require.NoError(t, err)
+		require.Equal(t, expected, user.Balance)
+	}
 }

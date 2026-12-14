@@ -118,8 +118,10 @@ type UserUpdateFields struct {
 
 // BalanceChange 记录一次余额变更前后的值。
 type BalanceChange struct {
-	Old float64
-	New float64
+	Old        float64
+	New        float64
+	Delta      float64
+	BonusDelta float64
 }
 
 // IsEmpty 报告该次 Update 是否不写任何列（此时仓储直接返回，不产生写操作）。

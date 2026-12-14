@@ -31,6 +31,16 @@ type User struct {
 	Role string `json:"role,omitempty"`
 	// Balance holds the value of the "balance" field.
 	Balance float64 `json:"balance,omitempty"`
+	// PaidBalance holds the value of the "paid_balance" field.
+	PaidBalance float64 `json:"paid_balance,omitempty"`
+	// BonusBalance holds the value of the "bonus_balance" field.
+	BonusBalance float64 `json:"bonus_balance,omitempty"`
+	// TotalPaidRecharged holds the value of the "total_paid_recharged" field.
+	TotalPaidRecharged float64 `json:"total_paid_recharged,omitempty"`
+	// FrozenPaidBalance holds the value of the "frozen_paid_balance" field.
+	FrozenPaidBalance float64 `json:"frozen_paid_balance,omitempty"`
+	// FrozenBonusBalance holds the value of the "frozen_bonus_balance" field.
+	FrozenBonusBalance float64 `json:"frozen_bonus_balance,omitempty"`
 	// FrozenBalance holds the value of the "frozen_balance" field.
 	FrozenBalance float64 `json:"frozen_balance,omitempty"`
 	// Concurrency holds the value of the "concurrency" field.
@@ -241,7 +251,7 @@ func (*User) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case user.FieldTotpEnabled, user.FieldRestrictPublicGroups, user.FieldBalanceNotifyEnabled:
 			values[i] = new(sql.NullBool)
-		case user.FieldBalance, user.FieldFrozenBalance, user.FieldBalanceNotifyThreshold, user.FieldTotalRecharged:
+		case user.FieldBalance, user.FieldPaidBalance, user.FieldBonusBalance, user.FieldTotalPaidRecharged, user.FieldFrozenPaidBalance, user.FieldFrozenBonusBalance, user.FieldFrozenBalance, user.FieldBalanceNotifyThreshold, user.FieldTotalRecharged:
 			values[i] = new(sql.NullFloat64)
 		case user.FieldID, user.FieldConcurrency, user.FieldRpmLimit:
 			values[i] = new(sql.NullInt64)
@@ -312,6 +322,36 @@ func (_m *User) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field balance", values[i])
 			} else if value.Valid {
 				_m.Balance = value.Float64
+			}
+		case user.FieldPaidBalance:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field paid_balance", values[i])
+			} else if value.Valid {
+				_m.PaidBalance = value.Float64
+			}
+		case user.FieldBonusBalance:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field bonus_balance", values[i])
+			} else if value.Valid {
+				_m.BonusBalance = value.Float64
+			}
+		case user.FieldTotalPaidRecharged:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field total_paid_recharged", values[i])
+			} else if value.Valid {
+				_m.TotalPaidRecharged = value.Float64
+			}
+		case user.FieldFrozenPaidBalance:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field frozen_paid_balance", values[i])
+			} else if value.Valid {
+				_m.FrozenPaidBalance = value.Float64
+			}
+		case user.FieldFrozenBonusBalance:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field frozen_bonus_balance", values[i])
+			} else if value.Valid {
+				_m.FrozenBonusBalance = value.Float64
 			}
 		case user.FieldFrozenBalance:
 			if value, ok := values[i].(*sql.NullFloat64); !ok {
@@ -554,6 +594,21 @@ func (_m *User) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("balance=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Balance))
+	builder.WriteString(", ")
+	builder.WriteString("paid_balance=")
+	builder.WriteString(fmt.Sprintf("%v", _m.PaidBalance))
+	builder.WriteString(", ")
+	builder.WriteString("bonus_balance=")
+	builder.WriteString(fmt.Sprintf("%v", _m.BonusBalance))
+	builder.WriteString(", ")
+	builder.WriteString("total_paid_recharged=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TotalPaidRecharged))
+	builder.WriteString(", ")
+	builder.WriteString("frozen_paid_balance=")
+	builder.WriteString(fmt.Sprintf("%v", _m.FrozenPaidBalance))
+	builder.WriteString(", ")
+	builder.WriteString("frozen_bonus_balance=")
+	builder.WriteString(fmt.Sprintf("%v", _m.FrozenBonusBalance))
 	builder.WriteString(", ")
 	builder.WriteString("frozen_balance=")
 	builder.WriteString(fmt.Sprintf("%v", _m.FrozenBalance))

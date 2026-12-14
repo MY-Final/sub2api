@@ -90,6 +90,31 @@ func Balance(v float64) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldBalance, v))
 }
 
+// PaidBalance applies equality check predicate on the "paid_balance" field. It's identical to PaidBalanceEQ.
+func PaidBalance(v float64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldPaidBalance, v))
+}
+
+// BonusBalance applies equality check predicate on the "bonus_balance" field. It's identical to BonusBalanceEQ.
+func BonusBalance(v float64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldBonusBalance, v))
+}
+
+// TotalPaidRecharged applies equality check predicate on the "total_paid_recharged" field. It's identical to TotalPaidRechargedEQ.
+func TotalPaidRecharged(v float64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldTotalPaidRecharged, v))
+}
+
+// FrozenPaidBalance applies equality check predicate on the "frozen_paid_balance" field. It's identical to FrozenPaidBalanceEQ.
+func FrozenPaidBalance(v float64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldFrozenPaidBalance, v))
+}
+
+// FrozenBonusBalance applies equality check predicate on the "frozen_bonus_balance" field. It's identical to FrozenBonusBalanceEQ.
+func FrozenBonusBalance(v float64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldFrozenBonusBalance, v))
+}
+
 // FrozenBalance applies equality check predicate on the "frozen_balance" field. It's identical to FrozenBalanceEQ.
 func FrozenBalance(v float64) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldFrozenBalance, v))
@@ -543,6 +568,226 @@ func BalanceLT(v float64) predicate.User {
 // BalanceLTE applies the LTE predicate on the "balance" field.
 func BalanceLTE(v float64) predicate.User {
 	return predicate.User(sql.FieldLTE(FieldBalance, v))
+}
+
+// PaidBalanceEQ applies the EQ predicate on the "paid_balance" field.
+func PaidBalanceEQ(v float64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldPaidBalance, v))
+}
+
+// PaidBalanceNEQ applies the NEQ predicate on the "paid_balance" field.
+func PaidBalanceNEQ(v float64) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldPaidBalance, v))
+}
+
+// PaidBalanceIn applies the In predicate on the "paid_balance" field.
+func PaidBalanceIn(vs ...float64) predicate.User {
+	return predicate.User(sql.FieldIn(FieldPaidBalance, vs...))
+}
+
+// PaidBalanceNotIn applies the NotIn predicate on the "paid_balance" field.
+func PaidBalanceNotIn(vs ...float64) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldPaidBalance, vs...))
+}
+
+// PaidBalanceGT applies the GT predicate on the "paid_balance" field.
+func PaidBalanceGT(v float64) predicate.User {
+	return predicate.User(sql.FieldGT(FieldPaidBalance, v))
+}
+
+// PaidBalanceGTE applies the GTE predicate on the "paid_balance" field.
+func PaidBalanceGTE(v float64) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldPaidBalance, v))
+}
+
+// PaidBalanceLT applies the LT predicate on the "paid_balance" field.
+func PaidBalanceLT(v float64) predicate.User {
+	return predicate.User(sql.FieldLT(FieldPaidBalance, v))
+}
+
+// PaidBalanceLTE applies the LTE predicate on the "paid_balance" field.
+func PaidBalanceLTE(v float64) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldPaidBalance, v))
+}
+
+// PaidBalanceIsNil applies the IsNil predicate on the "paid_balance" field.
+func PaidBalanceIsNil() predicate.User {
+	return predicate.User(sql.FieldIsNull(FieldPaidBalance))
+}
+
+// PaidBalanceNotNil applies the NotNil predicate on the "paid_balance" field.
+func PaidBalanceNotNil() predicate.User {
+	return predicate.User(sql.FieldNotNull(FieldPaidBalance))
+}
+
+// BonusBalanceEQ applies the EQ predicate on the "bonus_balance" field.
+func BonusBalanceEQ(v float64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldBonusBalance, v))
+}
+
+// BonusBalanceNEQ applies the NEQ predicate on the "bonus_balance" field.
+func BonusBalanceNEQ(v float64) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldBonusBalance, v))
+}
+
+// BonusBalanceIn applies the In predicate on the "bonus_balance" field.
+func BonusBalanceIn(vs ...float64) predicate.User {
+	return predicate.User(sql.FieldIn(FieldBonusBalance, vs...))
+}
+
+// BonusBalanceNotIn applies the NotIn predicate on the "bonus_balance" field.
+func BonusBalanceNotIn(vs ...float64) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldBonusBalance, vs...))
+}
+
+// BonusBalanceGT applies the GT predicate on the "bonus_balance" field.
+func BonusBalanceGT(v float64) predicate.User {
+	return predicate.User(sql.FieldGT(FieldBonusBalance, v))
+}
+
+// BonusBalanceGTE applies the GTE predicate on the "bonus_balance" field.
+func BonusBalanceGTE(v float64) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldBonusBalance, v))
+}
+
+// BonusBalanceLT applies the LT predicate on the "bonus_balance" field.
+func BonusBalanceLT(v float64) predicate.User {
+	return predicate.User(sql.FieldLT(FieldBonusBalance, v))
+}
+
+// BonusBalanceLTE applies the LTE predicate on the "bonus_balance" field.
+func BonusBalanceLTE(v float64) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldBonusBalance, v))
+}
+
+// TotalPaidRechargedEQ applies the EQ predicate on the "total_paid_recharged" field.
+func TotalPaidRechargedEQ(v float64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldTotalPaidRecharged, v))
+}
+
+// TotalPaidRechargedNEQ applies the NEQ predicate on the "total_paid_recharged" field.
+func TotalPaidRechargedNEQ(v float64) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldTotalPaidRecharged, v))
+}
+
+// TotalPaidRechargedIn applies the In predicate on the "total_paid_recharged" field.
+func TotalPaidRechargedIn(vs ...float64) predicate.User {
+	return predicate.User(sql.FieldIn(FieldTotalPaidRecharged, vs...))
+}
+
+// TotalPaidRechargedNotIn applies the NotIn predicate on the "total_paid_recharged" field.
+func TotalPaidRechargedNotIn(vs ...float64) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldTotalPaidRecharged, vs...))
+}
+
+// TotalPaidRechargedGT applies the GT predicate on the "total_paid_recharged" field.
+func TotalPaidRechargedGT(v float64) predicate.User {
+	return predicate.User(sql.FieldGT(FieldTotalPaidRecharged, v))
+}
+
+// TotalPaidRechargedGTE applies the GTE predicate on the "total_paid_recharged" field.
+func TotalPaidRechargedGTE(v float64) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldTotalPaidRecharged, v))
+}
+
+// TotalPaidRechargedLT applies the LT predicate on the "total_paid_recharged" field.
+func TotalPaidRechargedLT(v float64) predicate.User {
+	return predicate.User(sql.FieldLT(FieldTotalPaidRecharged, v))
+}
+
+// TotalPaidRechargedLTE applies the LTE predicate on the "total_paid_recharged" field.
+func TotalPaidRechargedLTE(v float64) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldTotalPaidRecharged, v))
+}
+
+// FrozenPaidBalanceEQ applies the EQ predicate on the "frozen_paid_balance" field.
+func FrozenPaidBalanceEQ(v float64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldFrozenPaidBalance, v))
+}
+
+// FrozenPaidBalanceNEQ applies the NEQ predicate on the "frozen_paid_balance" field.
+func FrozenPaidBalanceNEQ(v float64) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldFrozenPaidBalance, v))
+}
+
+// FrozenPaidBalanceIn applies the In predicate on the "frozen_paid_balance" field.
+func FrozenPaidBalanceIn(vs ...float64) predicate.User {
+	return predicate.User(sql.FieldIn(FieldFrozenPaidBalance, vs...))
+}
+
+// FrozenPaidBalanceNotIn applies the NotIn predicate on the "frozen_paid_balance" field.
+func FrozenPaidBalanceNotIn(vs ...float64) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldFrozenPaidBalance, vs...))
+}
+
+// FrozenPaidBalanceGT applies the GT predicate on the "frozen_paid_balance" field.
+func FrozenPaidBalanceGT(v float64) predicate.User {
+	return predicate.User(sql.FieldGT(FieldFrozenPaidBalance, v))
+}
+
+// FrozenPaidBalanceGTE applies the GTE predicate on the "frozen_paid_balance" field.
+func FrozenPaidBalanceGTE(v float64) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldFrozenPaidBalance, v))
+}
+
+// FrozenPaidBalanceLT applies the LT predicate on the "frozen_paid_balance" field.
+func FrozenPaidBalanceLT(v float64) predicate.User {
+	return predicate.User(sql.FieldLT(FieldFrozenPaidBalance, v))
+}
+
+// FrozenPaidBalanceLTE applies the LTE predicate on the "frozen_paid_balance" field.
+func FrozenPaidBalanceLTE(v float64) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldFrozenPaidBalance, v))
+}
+
+// FrozenPaidBalanceIsNil applies the IsNil predicate on the "frozen_paid_balance" field.
+func FrozenPaidBalanceIsNil() predicate.User {
+	return predicate.User(sql.FieldIsNull(FieldFrozenPaidBalance))
+}
+
+// FrozenPaidBalanceNotNil applies the NotNil predicate on the "frozen_paid_balance" field.
+func FrozenPaidBalanceNotNil() predicate.User {
+	return predicate.User(sql.FieldNotNull(FieldFrozenPaidBalance))
+}
+
+// FrozenBonusBalanceEQ applies the EQ predicate on the "frozen_bonus_balance" field.
+func FrozenBonusBalanceEQ(v float64) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldFrozenBonusBalance, v))
+}
+
+// FrozenBonusBalanceNEQ applies the NEQ predicate on the "frozen_bonus_balance" field.
+func FrozenBonusBalanceNEQ(v float64) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldFrozenBonusBalance, v))
+}
+
+// FrozenBonusBalanceIn applies the In predicate on the "frozen_bonus_balance" field.
+func FrozenBonusBalanceIn(vs ...float64) predicate.User {
+	return predicate.User(sql.FieldIn(FieldFrozenBonusBalance, vs...))
+}
+
+// FrozenBonusBalanceNotIn applies the NotIn predicate on the "frozen_bonus_balance" field.
+func FrozenBonusBalanceNotIn(vs ...float64) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldFrozenBonusBalance, vs...))
+}
+
+// FrozenBonusBalanceGT applies the GT predicate on the "frozen_bonus_balance" field.
+func FrozenBonusBalanceGT(v float64) predicate.User {
+	return predicate.User(sql.FieldGT(FieldFrozenBonusBalance, v))
+}
+
+// FrozenBonusBalanceGTE applies the GTE predicate on the "frozen_bonus_balance" field.
+func FrozenBonusBalanceGTE(v float64) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldFrozenBonusBalance, v))
+}
+
+// FrozenBonusBalanceLT applies the LT predicate on the "frozen_bonus_balance" field.
+func FrozenBonusBalanceLT(v float64) predicate.User {
+	return predicate.User(sql.FieldLT(FieldFrozenBonusBalance, v))
+}
+
+// FrozenBonusBalanceLTE applies the LTE predicate on the "frozen_bonus_balance" field.
+func FrozenBonusBalanceLTE(v float64) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldFrozenBonusBalance, v))
 }
 
 // FrozenBalanceEQ applies the EQ predicate on the "frozen_balance" field.

@@ -29,6 +29,16 @@ const (
 	FieldRole = "role"
 	// FieldBalance holds the string denoting the balance field in the database.
 	FieldBalance = "balance"
+	// FieldPaidBalance holds the string denoting the paid_balance field in the database.
+	FieldPaidBalance = "paid_balance"
+	// FieldBonusBalance holds the string denoting the bonus_balance field in the database.
+	FieldBonusBalance = "bonus_balance"
+	// FieldTotalPaidRecharged holds the string denoting the total_paid_recharged field in the database.
+	FieldTotalPaidRecharged = "total_paid_recharged"
+	// FieldFrozenPaidBalance holds the string denoting the frozen_paid_balance field in the database.
+	FieldFrozenPaidBalance = "frozen_paid_balance"
+	// FieldFrozenBonusBalance holds the string denoting the frozen_bonus_balance field in the database.
+	FieldFrozenBonusBalance = "frozen_bonus_balance"
 	// FieldFrozenBalance holds the string denoting the frozen_balance field in the database.
 	FieldFrozenBalance = "frozen_balance"
 	// FieldConcurrency holds the string denoting the concurrency field in the database.
@@ -203,6 +213,11 @@ var Columns = []string{
 	FieldPasswordHash,
 	FieldRole,
 	FieldBalance,
+	FieldPaidBalance,
+	FieldBonusBalance,
+	FieldTotalPaidRecharged,
+	FieldFrozenPaidBalance,
+	FieldFrozenBonusBalance,
 	FieldFrozenBalance,
 	FieldConcurrency,
 	FieldStatus,
@@ -263,6 +278,12 @@ var (
 	RoleValidator func(string) error
 	// DefaultBalance holds the default value on creation for the "balance" field.
 	DefaultBalance float64
+	// DefaultBonusBalance holds the default value on creation for the "bonus_balance" field.
+	DefaultBonusBalance float64
+	// DefaultTotalPaidRecharged holds the default value on creation for the "total_paid_recharged" field.
+	DefaultTotalPaidRecharged float64
+	// DefaultFrozenBonusBalance holds the default value on creation for the "frozen_bonus_balance" field.
+	DefaultFrozenBonusBalance float64
 	// DefaultFrozenBalance holds the default value on creation for the "frozen_balance" field.
 	DefaultFrozenBalance float64
 	// DefaultConcurrency holds the default value on creation for the "concurrency" field.
@@ -338,6 +359,31 @@ func ByRole(opts ...sql.OrderTermOption) OrderOption {
 // ByBalance orders the results by the balance field.
 func ByBalance(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldBalance, opts...).ToFunc()
+}
+
+// ByPaidBalance orders the results by the paid_balance field.
+func ByPaidBalance(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPaidBalance, opts...).ToFunc()
+}
+
+// ByBonusBalance orders the results by the bonus_balance field.
+func ByBonusBalance(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBonusBalance, opts...).ToFunc()
+}
+
+// ByTotalPaidRecharged orders the results by the total_paid_recharged field.
+func ByTotalPaidRecharged(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalPaidRecharged, opts...).ToFunc()
+}
+
+// ByFrozenPaidBalance orders the results by the frozen_paid_balance field.
+func ByFrozenPaidBalance(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldFrozenPaidBalance, opts...).ToFunc()
+}
+
+// ByFrozenBonusBalance orders the results by the frozen_bonus_balance field.
+func ByFrozenBonusBalance(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldFrozenBonusBalance, opts...).ToFunc()
 }
 
 // ByFrozenBalance orders the results by the frozen_balance field.

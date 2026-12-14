@@ -129,6 +129,69 @@ func (_u *UserUpdate) AddBalance(v float64) *UserUpdate {
 	return _u
 }
 
+// SetBonusBalance sets the "bonus_balance" field.
+func (_u *UserUpdate) SetBonusBalance(v float64) *UserUpdate {
+	_u.mutation.ResetBonusBalance()
+	_u.mutation.SetBonusBalance(v)
+	return _u
+}
+
+// SetNillableBonusBalance sets the "bonus_balance" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableBonusBalance(v *float64) *UserUpdate {
+	if v != nil {
+		_u.SetBonusBalance(*v)
+	}
+	return _u
+}
+
+// AddBonusBalance adds value to the "bonus_balance" field.
+func (_u *UserUpdate) AddBonusBalance(v float64) *UserUpdate {
+	_u.mutation.AddBonusBalance(v)
+	return _u
+}
+
+// SetTotalPaidRecharged sets the "total_paid_recharged" field.
+func (_u *UserUpdate) SetTotalPaidRecharged(v float64) *UserUpdate {
+	_u.mutation.ResetTotalPaidRecharged()
+	_u.mutation.SetTotalPaidRecharged(v)
+	return _u
+}
+
+// SetNillableTotalPaidRecharged sets the "total_paid_recharged" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableTotalPaidRecharged(v *float64) *UserUpdate {
+	if v != nil {
+		_u.SetTotalPaidRecharged(*v)
+	}
+	return _u
+}
+
+// AddTotalPaidRecharged adds value to the "total_paid_recharged" field.
+func (_u *UserUpdate) AddTotalPaidRecharged(v float64) *UserUpdate {
+	_u.mutation.AddTotalPaidRecharged(v)
+	return _u
+}
+
+// SetFrozenBonusBalance sets the "frozen_bonus_balance" field.
+func (_u *UserUpdate) SetFrozenBonusBalance(v float64) *UserUpdate {
+	_u.mutation.ResetFrozenBonusBalance()
+	_u.mutation.SetFrozenBonusBalance(v)
+	return _u
+}
+
+// SetNillableFrozenBonusBalance sets the "frozen_bonus_balance" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableFrozenBonusBalance(v *float64) *UserUpdate {
+	if v != nil {
+		_u.SetFrozenBonusBalance(*v)
+	}
+	return _u
+}
+
+// AddFrozenBonusBalance adds value to the "frozen_bonus_balance" field.
+func (_u *UserUpdate) AddFrozenBonusBalance(v float64) *UserUpdate {
+	_u.mutation.AddFrozenBonusBalance(v)
+	return _u
+}
+
 // SetFrozenBalance sets the "frozen_balance" field.
 func (_u *UserUpdate) SetFrozenBalance(v float64) *UserUpdate {
 	_u.mutation.ResetFrozenBalance()
@@ -1032,6 +1095,30 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.AddedBalance(); ok {
 		_spec.AddField(user.FieldBalance, field.TypeFloat64, value)
 	}
+	if _u.mutation.PaidBalanceCleared() {
+		_spec.ClearField(user.FieldPaidBalance, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.BonusBalance(); ok {
+		_spec.SetField(user.FieldBonusBalance, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedBonusBalance(); ok {
+		_spec.AddField(user.FieldBonusBalance, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.TotalPaidRecharged(); ok {
+		_spec.SetField(user.FieldTotalPaidRecharged, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalPaidRecharged(); ok {
+		_spec.AddField(user.FieldTotalPaidRecharged, field.TypeFloat64, value)
+	}
+	if _u.mutation.FrozenPaidBalanceCleared() {
+		_spec.ClearField(user.FieldFrozenPaidBalance, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.FrozenBonusBalance(); ok {
+		_spec.SetField(user.FieldFrozenBonusBalance, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedFrozenBonusBalance(); ok {
+		_spec.AddField(user.FieldFrozenBonusBalance, field.TypeFloat64, value)
+	}
 	if value, ok := _u.mutation.FrozenBalance(); ok {
 		_spec.SetField(user.FieldFrozenBalance, field.TypeFloat64, value)
 	}
@@ -1819,6 +1906,69 @@ func (_u *UserUpdateOne) SetNillableBalance(v *float64) *UserUpdateOne {
 // AddBalance adds value to the "balance" field.
 func (_u *UserUpdateOne) AddBalance(v float64) *UserUpdateOne {
 	_u.mutation.AddBalance(v)
+	return _u
+}
+
+// SetBonusBalance sets the "bonus_balance" field.
+func (_u *UserUpdateOne) SetBonusBalance(v float64) *UserUpdateOne {
+	_u.mutation.ResetBonusBalance()
+	_u.mutation.SetBonusBalance(v)
+	return _u
+}
+
+// SetNillableBonusBalance sets the "bonus_balance" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableBonusBalance(v *float64) *UserUpdateOne {
+	if v != nil {
+		_u.SetBonusBalance(*v)
+	}
+	return _u
+}
+
+// AddBonusBalance adds value to the "bonus_balance" field.
+func (_u *UserUpdateOne) AddBonusBalance(v float64) *UserUpdateOne {
+	_u.mutation.AddBonusBalance(v)
+	return _u
+}
+
+// SetTotalPaidRecharged sets the "total_paid_recharged" field.
+func (_u *UserUpdateOne) SetTotalPaidRecharged(v float64) *UserUpdateOne {
+	_u.mutation.ResetTotalPaidRecharged()
+	_u.mutation.SetTotalPaidRecharged(v)
+	return _u
+}
+
+// SetNillableTotalPaidRecharged sets the "total_paid_recharged" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableTotalPaidRecharged(v *float64) *UserUpdateOne {
+	if v != nil {
+		_u.SetTotalPaidRecharged(*v)
+	}
+	return _u
+}
+
+// AddTotalPaidRecharged adds value to the "total_paid_recharged" field.
+func (_u *UserUpdateOne) AddTotalPaidRecharged(v float64) *UserUpdateOne {
+	_u.mutation.AddTotalPaidRecharged(v)
+	return _u
+}
+
+// SetFrozenBonusBalance sets the "frozen_bonus_balance" field.
+func (_u *UserUpdateOne) SetFrozenBonusBalance(v float64) *UserUpdateOne {
+	_u.mutation.ResetFrozenBonusBalance()
+	_u.mutation.SetFrozenBonusBalance(v)
+	return _u
+}
+
+// SetNillableFrozenBonusBalance sets the "frozen_bonus_balance" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableFrozenBonusBalance(v *float64) *UserUpdateOne {
+	if v != nil {
+		_u.SetFrozenBonusBalance(*v)
+	}
+	return _u
+}
+
+// AddFrozenBonusBalance adds value to the "frozen_bonus_balance" field.
+func (_u *UserUpdateOne) AddFrozenBonusBalance(v float64) *UserUpdateOne {
+	_u.mutation.AddFrozenBonusBalance(v)
 	return _u
 }
 
@@ -2754,6 +2904,30 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	}
 	if value, ok := _u.mutation.AddedBalance(); ok {
 		_spec.AddField(user.FieldBalance, field.TypeFloat64, value)
+	}
+	if _u.mutation.PaidBalanceCleared() {
+		_spec.ClearField(user.FieldPaidBalance, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.BonusBalance(); ok {
+		_spec.SetField(user.FieldBonusBalance, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedBonusBalance(); ok {
+		_spec.AddField(user.FieldBonusBalance, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.TotalPaidRecharged(); ok {
+		_spec.SetField(user.FieldTotalPaidRecharged, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalPaidRecharged(); ok {
+		_spec.AddField(user.FieldTotalPaidRecharged, field.TypeFloat64, value)
+	}
+	if _u.mutation.FrozenPaidBalanceCleared() {
+		_spec.ClearField(user.FieldFrozenPaidBalance, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.FrozenBonusBalance(); ok {
+		_spec.SetField(user.FieldFrozenBonusBalance, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedFrozenBonusBalance(); ok {
+		_spec.AddField(user.FieldFrozenBonusBalance, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.FrozenBalance(); ok {
 		_spec.SetField(user.FieldFrozenBalance, field.TypeFloat64, value)

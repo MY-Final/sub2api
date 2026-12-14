@@ -10,19 +10,24 @@ import (
 )
 
 type User struct {
-	ID            int64      `json:"id"`
-	Email         string     `json:"email"`
-	Username      string     `json:"username"`
-	Role          string     `json:"role"`
-	Balance       float64    `json:"balance"`
-	FrozenBalance float64    `json:"frozen_balance"`
-	Concurrency   int        `json:"concurrency"`
-	Status        string     `json:"status"`
-	AllowedGroups []int64    `json:"allowed_groups"`
-	LastActiveAt  *time.Time `json:"last_active_at,omitempty"`
-	CreatedAt     time.Time  `json:"created_at"`
-	UpdatedAt     time.Time  `json:"updated_at"`
-	DeletedAt     *time.Time `json:"deleted_at,omitempty"`
+	ID                 int64      `json:"id"`
+	Email              string     `json:"email"`
+	Username           string     `json:"username"`
+	Role               string     `json:"role"`
+	Balance            float64    `json:"balance"`
+	FrozenBalance      float64    `json:"frozen_balance"`
+	PaidBalance        float64    `json:"paid_balance"`
+	BonusBalance       float64    `json:"bonus_balance"`
+	FrozenPaidBalance  float64    `json:"frozen_paid_balance"`
+	FrozenBonusBalance float64    `json:"frozen_bonus_balance"`
+	TotalPaidRecharged float64    `json:"total_paid_recharged"`
+	Concurrency        int        `json:"concurrency"`
+	Status             string     `json:"status"`
+	AllowedGroups      []int64    `json:"allowed_groups"`
+	LastActiveAt       *time.Time `json:"last_active_at,omitempty"`
+	CreatedAt          time.Time  `json:"created_at"`
+	UpdatedAt          time.Time  `json:"updated_at"`
+	DeletedAt          *time.Time `json:"deleted_at,omitempty"`
 
 	// 余额不足通知
 	BalanceNotifyEnabled       bool               `json:"balance_notify_enabled"`
