@@ -27,6 +27,12 @@ func NormalizeModelSource(source string) string {
 
 // DashboardStats 仪表盘统计
 type DashboardStats struct {
+	TotalPaidBalance  float64 `json:"total_paid_balance"`
+	TotalBonusBalance float64 `json:"total_bonus_balance"`
+	TodayPaidCost     float64 `json:"today_paid_cost"`
+	TodayBonusCost    float64 `json:"today_bonus_cost"`
+	TotalPaidCost     float64 `json:"total_paid_cost"`
+	TotalBonusCost    float64 `json:"total_bonus_cost"`
 	// 用户统计
 	TotalUsers    int64 `json:"total_users"`
 	TodayNewUsers int64 `json:"today_new_users"` // 今日新增用户数

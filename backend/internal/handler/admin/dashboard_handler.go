@@ -90,9 +90,15 @@ func (h *DashboardHandler) GetStats(c *gin.Context) {
 
 	response.Success(c, gin.H{
 		// 用户统计
-		"total_users":     stats.TotalUsers,
-		"today_new_users": stats.TodayNewUsers,
-		"active_users":    stats.ActiveUsers,
+		"total_users":         stats.TotalUsers,
+		"total_paid_balance":  stats.TotalPaidBalance,
+		"total_bonus_balance": stats.TotalBonusBalance,
+		"today_paid_cost":     stats.TodayPaidCost,
+		"today_bonus_cost":    stats.TodayBonusCost,
+		"total_paid_cost":     stats.TotalPaidCost,
+		"total_bonus_cost":    stats.TotalBonusCost,
+		"today_new_users":     stats.TodayNewUsers,
+		"active_users":        stats.ActiveUsers,
 
 		// API Key 统计
 		"total_api_keys":  stats.TotalAPIKeys,

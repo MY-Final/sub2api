@@ -72,6 +72,10 @@ func NewUsageService(usageRepo UsageLogRepository, userRepo UserRepository, entC
 	}
 }
 
+type usageWallet interface {
+	ChargeUsage(context.Context, *UsageBillingCommand) error
+}
+
 // Create 创建使用日志
 func (s *UsageService) Create(ctx context.Context, req CreateUsageLogRequest) (*UsageLog, error) {
 	// 使用数据库事务保证「使用日志插入」与「扣费」的原子性，避免重复扣费或漏扣风险。
@@ -93,6 +97,9 @@ func (s *UsageService) Create(ctx context.Context, req CreateUsageLogRequest) (*
 	}
 
 	// 创建使用日志
+	if req.RequestID == "" {
+		req.RequestID = resolveUsageBillingRequestID(ctx, "")
+	}
 	usageLog := &UsageLog{
 		UserID:                req.UserID,
 		APIKeyID:              req.APIKeyID,
@@ -124,7 +131,12 @@ func (s *UsageService) Create(ctx context.Context, req CreateUsageLogRequest) (*
 	// 扣除用户余额
 	balanceUpdated := false
 	if inserted && req.ActualCost > 0 {
-		if err := s.userRepo.UpdateBalance(txCtx, req.UserID, -req.ActualCost); err != nil {
+		if wallet, ok := s.userRepo.(usageWallet); ok {
+			err = wallet.ChargeUsage(txCtx, &UsageBillingCommand{UserID: req.UserID, APIKeyID: req.APIKeyID, RequestID: req.RequestID, BalanceCost: req.ActualCost})
+		} else {
+			err = s.userRepo.DeductBalance(txCtx, req.UserID, req.ActualCost)
+		}
+		if err != nil {
 			return nil, fmt.Errorf("update user balance: %w", err)
 		}
 		balanceUpdated = true

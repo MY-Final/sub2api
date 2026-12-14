@@ -10,6 +10,18 @@ import (
 	"github.com/shopspring/decimal"
 )
 
+func (r *userRepository) ChargeUsage(ctx context.Context, charge *service.UsageBillingCommand) error {
+	charge.Normalize()
+	if charge.RequestID == "" {
+		return service.ErrUsageBillingRequestIDRequired
+	}
+	if charge.BalanceCost <= 0 {
+		return nil
+	}
+	_, err := deductWalletUsage(ctx, clientFromContext(ctx, r.client), charge.UserID, usageBillingAmount(charge.BalanceCost), []*service.UsageBillingCommand{charge})
+	return err
+}
+
 func validWalletAmounts(amount, bonus float64) bool {
 	return amount >= 0 && !math.IsInf(amount, 0) && bonus >= 0 && bonus <= amount &&
 		decimal.NewFromFloat(amount).Exponent() >= -8 && decimal.NewFromFloat(bonus).Exponent() >= -8

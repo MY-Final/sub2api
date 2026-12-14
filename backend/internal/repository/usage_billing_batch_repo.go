@@ -348,17 +348,11 @@ func applyUsageBillingBatchBalance(ctx context.Context, tx *sql.Tx, userID int64
 		return nil
 	}
 
-	var newBalance decimal.Decimal
-	err := tx.QueryRowContext(ctx, `
-		UPDATE users
-		SET balance = balance - $1,
-			updated_at = NOW()
-		WHERE id = $2 AND deleted_at IS NULL
-		RETURNING balance
-	`, group.sum, userID).Scan(&newBalance)
-	if errors.Is(err, sql.ErrNoRows) {
-		return service.ErrUserNotFound
+	charges := make([]*service.UsageBillingCommand, 0, len(group.indexes))
+	for _, index := range group.indexes {
+		charges = append(charges, cmds[index])
 	}
+	newBalance, err := deductWalletUsage(ctx, tx, userID, group.sum, charges)
 	if err != nil {
 		return err
 	}
@@ -373,6 +367,39 @@ func applyUsageBillingBatchBalance(ctx context.Context, tx *sql.Tx, userID int64
 		outcomes[i].Result.BalanceOverdrafted = !sufficient
 	}
 	return nil
+}
+
+func deductWalletUsage(ctx context.Context, tx sqlQueryer, userID int64, amount decimal.Decimal, charges []*service.UsageBillingCommand) (decimal.Decimal, error) {
+	keys := make([]int64, len(charges))
+	requests := make([]string, len(charges))
+	costs := make([]string, len(charges))
+	for index, charge := range charges {
+		keys[index] = charge.APIKeyID
+		requests[index] = charge.RequestID
+		costs[index] = usageBillingAmount(charge.BalanceCost).String()
+	}
+	const query = `WITH target AS (
+		SELECT id, GREATEST(bonus_balance, 0) AS available FROM users
+		WHERE id = $1 AND deleted_at IS NULL FOR UPDATE
+	), updated AS (
+		UPDATE users u SET balance = u.balance - $2::numeric,
+			bonus_balance = u.bonus_balance - LEAST(t.available, $2), updated_at = NOW()
+		FROM target t WHERE u.id = t.id RETURNING u.balance, t.available
+	), charges AS (
+		SELECT key_id, request, cost, SUM(cost) OVER (ORDER BY seq) - cost AS prior
+		FROM unnest($3::bigint[], $4::text[], $5::numeric[]) WITH ORDINALITY AS items(key_id, request, cost, seq)
+	), allocation AS (
+		SELECT key_id, request, cost, LEAST(cost, GREATEST(available - prior, 0)) AS gift FROM charges CROSS JOIN updated
+	), recorded AS (
+		INSERT INTO wallet_usage (api_key_id, request_id, user_id, paid_cost, bonus_cost)
+		SELECT key_id, request, $1, cost - gift, gift FROM allocation
+	) SELECT balance FROM updated`
+	var balance decimal.Decimal
+	err := scanSingleRow(ctx, tx, query, []any{userID, amount, pq.Array(keys), pq.Array(requests), pq.Array(costs)}, &balance)
+	if errors.Is(err, sql.ErrNoRows) {
+		return decimal.Zero, service.ErrUserNotFound
+	}
+	return balance, err
 }
 
 func applyUsageBillingBatchAPIKeys(ctx context.Context, tx *sql.Tx, cmds []*service.UsageBillingCommand, applied []bool, outcomes []service.UsageBillingBatchOutcome) error {

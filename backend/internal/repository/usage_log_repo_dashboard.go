@@ -132,7 +132,8 @@ func (r *usageLogRepository) fillDashboardEntityStats(ctx context.Context, stats
 	userStatsQuery := `
 		SELECT
 			COUNT(*) as total_users,
-			COUNT(CASE WHEN created_at >= $1 THEN 1 END) as today_new_users
+			COUNT(CASE WHEN created_at >= $1 THEN 1 END) as today_new_users,
+			COALESCE(SUM(paid_balance),0), COALESCE(SUM(bonus_balance),0)
 		FROM users
 		WHERE deleted_at IS NULL
 	`
@@ -143,7 +144,14 @@ func (r *usageLogRepository) fillDashboardEntityStats(ctx context.Context, stats
 		[]any{todayUTC},
 		&stats.TotalUsers,
 		&stats.TodayNewUsers,
+		&stats.TotalPaidBalance,
+		&stats.TotalBonusBalance,
 	); err != nil {
+		return err
+	}
+	if err := scanSingleRow(ctx, r.sql, `SELECT COALESCE(SUM(paid_cost),0), COALESCE(SUM(bonus_cost),0),
+		COALESCE(SUM(paid_cost) FILTER (WHERE created_at >= $1),0), COALESCE(SUM(bonus_cost) FILTER (WHERE created_at >= $1),0)
+		FROM wallet_usage`, []any{todayUTC}, &stats.TotalPaidCost, &stats.TotalBonusCost, &stats.TodayPaidCost, &stats.TodayBonusCost); err != nil {
 		return err
 	}
 
