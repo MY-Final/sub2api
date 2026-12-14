@@ -240,6 +240,7 @@
                 </div>
               </div>
             </div>
+            <BalanceBreakdown :paid="row.paid_cost" :bonus="row.bonus_cost" class="mt-0.5 flex-col" />
             <div v-if="showAccountBilling && row.account_rate_multiplier != null" class="mt-0.5 text-[11px] text-orange-500 dark:text-orange-400">
               A ${{ accountBilled(row).toFixed(6) }}
             </div>
@@ -609,6 +610,7 @@ function accountBilled(row: { total_cost?: number | null; account_stats_cost?: n
 
 
 import DataTable from '@/components/common/DataTable.vue'
+import BalanceBreakdown from '@/components/common/BalanceBreakdown.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import IpGeoCell from '@/components/common/IpGeoCell.vue'
 import Icon from '@/components/icons/Icon.vue'

@@ -130,7 +130,7 @@
 
           <template #cell-value="{ value, row }">
             <span class="text-sm font-medium text-gray-900 dark:text-white">
-              <template v-if="row.type === 'balance'">${{ value.toFixed(2) }}</template>
+              <template v-if="isBalanceType(row.type)">{{ formatBalanceAmount(value) }}</template>
               <template v-else-if="row.type === 'subscription'">
                 {{ row.validity_days || 30 }} {{ t('admin.redeem.days') }}
                 <span v-if="row.group" class="ml-1 text-xs text-gray-500 dark:text-gray-400"
@@ -139,6 +139,7 @@
               </template>
               <template v-else>{{ value }}</template>
             </span>
+            <BalanceBreakdown v-if="hasBalanceAllocation(row.type)" :paid="row.paid_amount" :bonus="row.bonus_amount" class="mt-1" />
           </template>
 
           <template #cell-status="{ value }">
@@ -277,7 +278,7 @@
       <div v-if="showGenerateDialog" class="fixed inset-0 z-50 flex items-center justify-center">
         <div class="fixed inset-0 bg-black/50" @click="showGenerateDialog = false"></div>
         <div
-          class="relative z-10 w-full max-w-md rounded-xl bg-white p-6 shadow-xl dark:bg-dark-800"
+          class="relative z-10 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-6 shadow-xl dark:bg-dark-800"
         >
           <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">
             {{ t('admin.redeem.generateCodesTitle') }}
@@ -287,20 +288,18 @@
               <label class="input-label">{{ t('admin.redeem.codeType') }}</label>
               <Select v-model="generateForm.type" :options="typeOptions" />
             </div>
-            <!-- 余额/并发类型：显示数值输入 -->
-            <div v-if="generateForm.type !== 'subscription' && generateForm.type !== 'invitation'">
-              <label class="input-label">
-                {{
-                  generateForm.type === 'balance'
-                    ? t('admin.redeem.amount')
-                    : t('admin.redeem.columns.value')
-                }}
-              </label>
+            <div v-if="generateForm.type === 'balance'" class="space-y-2">
+              <BalanceAmountInputs v-model:paid="generateForm.paid" v-model:bonus="generateForm.bonus" step="0.01" />
+              <p class="text-sm text-gray-600 dark:text-gray-300">{{ t('admin.redeem.amount') }}: {{ formatBalanceAmount(codeAmount) }}</p>
+            </div>
+            <div v-else-if="generateForm.type === 'concurrency'">
+              <label for="redeem-concurrency" class="input-label">{{ t('admin.redeem.columns.value') }}</label>
               <input
+                id="redeem-concurrency"
                 v-model.number="generateForm.value"
                 type="number"
-                :step="generateForm.type === 'balance' ? '0.01' : '1'"
-                :min="generateForm.type === 'balance' ? '0.01' : '1'"
+                step="1"
+                min="1"
                 required
                 class="input"
               />
@@ -400,7 +399,7 @@
               <button type="button" @click="showGenerateDialog = false" class="btn btn-secondary">
                 {{ t('common.cancel') }}
               </button>
-              <button type="submit" :disabled="generating" class="btn btn-primary">
+              <button type="submit" :disabled="generating || (generateForm.type === 'balance' && !codeAmount)" class="btn btn-primary">
                 {{ generating ? t('admin.redeem.generating') : t('admin.redeem.generate') }}
               </button>
             </div>
@@ -557,6 +556,7 @@
                 <p class="text-sm text-gray-500 dark:text-gray-400">
                   {{ t('admin.redeem.codesCreated', { count: generatedCodes.length }) }}
                 </p>
+                <BalanceBreakdown v-if="generatedCodes[0]?.type === 'balance'" :paid="generatedCodes[0].paid_amount" :bonus="generatedCodes[0].bonus_amount" />
               </div>
             </div>
             <button
@@ -635,6 +635,9 @@ import type { Column } from '@/components/common/types'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import TablePageLayout from '@/components/layout/TablePageLayout.vue'
 import DataTable from '@/components/common/DataTable.vue'
+import BalanceBreakdown from '@/components/common/BalanceBreakdown.vue'
+import BalanceAmountInputs from '@/components/admin/BalanceAmountInputs.vue'
+import { balanceTotal, formatBalanceAmount, hasBalanceAllocation, isBalanceType } from '@/utils/balance'
 import Pagination from '@/components/common/Pagination.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import Select from '@/components/common/Select.vue'
@@ -837,6 +840,8 @@ const redeemCodeExpiryOptions = computed<{ value: RedeemCodeExpiryOption; label:
 
 const generateForm = reactive({
   type: 'balance' as RedeemCodeType,
+  paid: 10,
+  bonus: 0,
   value: 10,
   count: 1,
   group_id: null as number | null,
@@ -1025,7 +1030,15 @@ const buildBatchUpdateFields = (): BatchUpdateRedeemCodeFields | null => {
   return Object.keys(fields).length > 0 ? fields : null
 }
 
+const codeAmount = computed(() => balanceTotal(generateForm.paid, generateForm.bonus))
+
 const handleGenerateCodes = async () => {
+  if (generating.value) return
+  const isBalance = generateForm.type === 'balance'
+  if (isBalance && !codeAmount.value) {
+    appStore.showError(t('admin.users.amountRequired'))
+    return
+  }
   // 订阅类型必须选择分组
   if (generateForm.type === 'subscription' && !generateForm.group_id) {
     appStore.showError(t('admin.redeem.groupRequired'))
@@ -1043,10 +1056,11 @@ const handleGenerateCodes = async () => {
     const result = await adminAPI.redeem.generate(
       generateForm.count,
       generateForm.type,
-      generateForm.value,
+      isBalance ? codeAmount.value : generateForm.value,
       generateForm.type === 'subscription' ? generateForm.group_id : undefined,
       generateForm.type === 'subscription' ? generateForm.validity_days : undefined,
-      expiresInDays
+      expiresInDays,
+      isBalance ? generateForm.bonus : undefined
     )
     showGenerateDialog.value = false
     generatedCodes.value = result

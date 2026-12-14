@@ -95,6 +95,21 @@
           </div>
         </div>
 
+        <div v-if="stats.total_paid_balance != null || stats.total_bonus_balance != null" class="card grid gap-4 p-4 sm:grid-cols-3">
+          <div>
+            <p class="mb-1 text-sm font-medium text-gray-900 dark:text-white">{{ t('common.availableBalance') }}</p>
+            <BalanceBreakdown :paid="stats.total_paid_balance" :bonus="stats.total_bonus_balance" />
+          </div>
+          <div>
+            <p class="mb-1 text-sm font-medium text-gray-900 dark:text-white">{{ t('admin.dashboard.todayCost') }}</p>
+            <BalanceBreakdown :paid="stats.today_paid_cost" :bonus="stats.today_bonus_cost" />
+          </div>
+          <div>
+            <p class="mb-1 text-sm font-medium text-gray-900 dark:text-white">{{ t('admin.dashboard.totalCost') }}</p>
+            <BalanceBreakdown :paid="stats.total_paid_cost" :bonus="stats.total_bonus_cost" />
+          </div>
+        </div>
+
         <!-- Row 2: Token Stats -->
         <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <!-- Today Tokens -->
@@ -364,6 +379,7 @@ import type {
 } from '@/types'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import BalanceBreakdown from '@/components/common/BalanceBreakdown.vue'
 import Icon from '@/components/icons/Icon.vue'
 import DateRangePicker from '@/components/common/DateRangePicker.vue'
 import Select from '@/components/common/Select.vue'

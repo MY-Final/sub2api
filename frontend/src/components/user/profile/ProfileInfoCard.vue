@@ -69,6 +69,10 @@
                 <p class="mt-1 text-lg font-semibold text-gray-900 dark:text-white">
                   {{ formatCurrency(user?.balance || 0) }}
                 </p>
+                <BalanceBreakdown :paid="user?.paid_balance" :bonus="user?.bonus_balance" />
+                <p v-if="user?.total_paid_recharged != null" class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  {{ t('common.totalPaidRecharged') }} {{ formatCurrency(user.total_paid_recharged) }}
+                </p>
               </div>
               <div
                 data-testid="profile-overview-metric-concurrency"
@@ -183,6 +187,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Icon from '@/components/icons/Icon.vue'
+import BalanceBreakdown from '@/components/common/BalanceBreakdown.vue'
 import ProfileAvatarCard from '@/components/user/profile/ProfileAvatarCard.vue'
 import ProfileEditForm from '@/components/user/profile/ProfileEditForm.vue'
 import ProfileIdentityBindingsSection from '@/components/user/profile/ProfileIdentityBindingsSection.vue'

@@ -11,8 +11,9 @@
           </div>
           <p class="text-sm font-medium text-primary-100">{{ t('redeem.currentBalance') }}</p>
           <p class="mt-2 text-4xl font-bold text-white">
-            ${{ user?.balance?.toFixed(2) || '0.00' }}
+            {{ formatBalanceAmount(user?.balance ?? 0) }}
           </p>
+          <BalanceBreakdown :paid="user?.paid_balance" :bonus="user?.bonus_balance" class="mt-2 justify-center !text-white" />
           <p class="mt-2 text-sm text-primary-100">
             {{ t('redeem.concurrency') }}: {{ user?.concurrency || 0 }} {{ t('redeem.requests') }}
           </p>
@@ -98,9 +99,10 @@
                 <div class="mt-2 text-sm text-emerald-700 dark:text-emerald-400">
                   <p>{{ redeemResult.message }}</p>
                   <div class="mt-3 space-y-1">
-                    <p v-if="redeemResult.type === 'balance'" class="font-medium">
-                      {{ t('redeem.added') }}: ${{ redeemResult.value.toFixed(2) }}
-                    </p>
+                    <div v-if="redeemResult.type === 'balance'" class="font-medium">
+                      {{ t('redeem.added') }}: {{ formatBalanceAmount(redeemResult.value) }}
+                      <BalanceBreakdown :paid="redeemResult.paid_amount" :bonus="redeemResult.bonus_amount" />
+                    </div>
                     <p v-else-if="redeemResult.type === 'concurrency'" class="font-medium">
                       {{ t('redeem.added') }}: {{ redeemResult.value }}
                       {{ t('redeem.concurrentRequests') }}
@@ -303,6 +305,7 @@
                 >
                   {{ formatHistoryValue(item) }}
                 </p>
+                <BalanceBreakdown v-if="hasBalanceAllocation(item.type)" :paid="item.paid_amount" :bonus="item.bonus_amount" class="justify-end" />
                 <p
                   v-if="!isAdminAdjustment(item.type)"
                   class="font-mono text-xs text-gray-400 dark:text-dark-500"
@@ -373,6 +376,8 @@ import { useAppStore } from '@/stores/app'
 import { useSubscriptionStore } from '@/stores/subscriptions'
 import { redeemAPI, authAPI, type RedeemHistoryItem } from '@/api'
 import AppLayout from '@/components/layout/AppLayout.vue'
+import BalanceBreakdown from '@/components/common/BalanceBreakdown.vue'
+import { formatBalanceAmount, hasBalanceAllocation, isBalanceType } from '@/utils/balance'
 import Icon from '@/components/icons/Icon.vue'
 import { formatDateTime } from '@/utils/format'
 
@@ -385,15 +390,7 @@ const user = computed(() => authStore.user)
 
 const redeemCode = ref('')
 const submitting = ref(false)
-const redeemResult = ref<{
-  message: string
-  type: string
-  value: number
-  new_balance?: number
-  new_concurrency?: number
-  group_name?: string
-  validity_days?: number
-} | null>(null)
+const redeemResult = ref<Awaited<ReturnType<typeof redeemAPI.redeem>> | null>(null)
 const errorMessage = ref('')
 
 // History data
@@ -407,10 +404,6 @@ let loadedHistoryPageSize = 20
 const contactInfo = ref('')
 
 // Helper functions for history display
-const isBalanceType = (type: string) => {
-  return type === 'balance' || type === 'admin_balance'
-}
-
 const isSubscriptionType = (type: string) => {
   return type === 'subscription'
 }
@@ -422,6 +415,8 @@ const isAdminAdjustment = (type: string) => {
 const getHistoryItemTitle = (item: RedeemHistoryItem) => {
   if (item.type === 'balance') {
     return t('redeem.balanceAddedRedeem')
+  } else if (item.type === 'affiliate_balance') {
+    return t('redeem.balanceAddedAffiliate')
   } else if (item.type === 'admin_balance') {
     return item.value >= 0 ? t('redeem.balanceAddedAdmin') : t('redeem.balanceDeductedAdmin')
   } else if (item.type === 'concurrency') {
@@ -437,7 +432,7 @@ const getHistoryItemTitle = (item: RedeemHistoryItem) => {
 const formatHistoryValue = (item: RedeemHistoryItem) => {
   if (isBalanceType(item.type)) {
     const sign = item.value >= 0 ? '+' : ''
-    return `${sign}$${item.value.toFixed(2)}`
+    return `${sign}${formatBalanceAmount(item.value)}`
   } else if (isSubscriptionType(item.type)) {
     // 订阅类型显示有效天数和分组名称
     const days = item.validity_days || Math.round(item.value)

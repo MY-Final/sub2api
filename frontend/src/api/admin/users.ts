@@ -5,7 +5,7 @@
 
 import { apiClient } from '../client'
 import { listPlatformIds } from '@/constants/platformCatalog'
-import type { AccountPlatform, AdminUser, UpdateUserRequest, PaginatedResponse, ApiKey } from '@/types'
+import type { AccountPlatform, AdminUser, BalanceAmounts, UpdateUserRequest, PaginatedResponse, ApiKey } from '@/types'
 
 export interface AdminBindAuthIdentityChannelRequest {
   channel: string
@@ -176,10 +176,12 @@ export async function updateBalance(
   id: number,
   balance: number,
   operation: 'set' | 'add' | 'subtract' = 'set',
-  notes?: string
+  notes?: string,
+  bonusAmount?: number
 ): Promise<AdminUser> {
   const { data } = await apiClient.post<AdminUser>(`/admin/users/${id}/balance`, {
     balance,
+    bonus_amount: bonusAmount,
     operation,
     notes: notes || ''
   })
@@ -280,7 +282,7 @@ export async function getUserUsageStats(
 /**
  * Balance history item returned from the API
  */
-export interface BalanceHistoryItem {
+export interface BalanceHistoryItem extends BalanceAmounts {
   id: number
   code: string
   type: string

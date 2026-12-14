@@ -679,6 +679,7 @@ const exportToCSV = async () => {
       appStore.showWarning(t('usage.noDataToExport'))
       return
     }
+    const hasBalanceCosts = allLogs.some(log => log.paid_cost != null || log.bonus_cost != null)
     const headers = [
       'Time',
       'API Key Name',
@@ -697,6 +698,7 @@ const exportToCSV = async () => {
       'Original Cost',
       'First Token (ms)',
       'Duration (ms)',
+      ...(hasBalanceCosts ? ['Paid Credit Used', 'Bonus Credit Used'] : []),
     ]
     const rows = allLogs.map((log) => [
       log.created_at,
@@ -716,6 +718,7 @@ const exportToCSV = async () => {
       log.total_cost.toFixed(8),
       log.first_token_ms ?? '',
       log.duration_ms ?? '',
+      ...(hasBalanceCosts ? [log.paid_cost?.toFixed(8) ?? '', log.bonus_cost?.toFixed(8) ?? ''] : []),
     ].map(escapeCSVValue))
     const csvContent = [
       headers.map(escapeCSVValue).join(','),

@@ -86,7 +86,12 @@ export interface User {
   wechat_bound?: boolean
   role: 'admin' | 'user' // User role for authorization
   balance: number // User balance for API usage
+  paid_balance?: number
+  bonus_balance?: number
+  total_paid_recharged?: number
   frozen_balance?: number // Balance currently held by async batch jobs
+  frozen_paid_balance?: number
+  frozen_bonus_balance?: number
   concurrency: number // Allowed concurrent requests
   rpm_limit?: number // User-level RPM cap (0 = unlimited); effective as fallback when group has no rpm_limit
   status: 'active' | 'disabled' // Account status
@@ -1872,6 +1877,8 @@ export interface UsageLog {
   cache_read_cost: number
   total_cost: number
   actual_cost: number
+  paid_cost?: number | null
+  bonus_cost?: number | null
   rate_multiplier: number
   long_context_billing_applied: boolean
   billing_type: number
@@ -1967,7 +1974,12 @@ export interface UsageCleanupTask {
   updated_at: string
 }
 
-export interface RedeemCode {
+export interface BalanceAmounts {
+  paid_amount?: number | null
+  bonus_amount?: number | null
+}
+
+export interface RedeemCode extends BalanceAmounts {
   id: number
   code: string
   type: RedeemCodeType
@@ -1989,6 +2001,7 @@ export interface GenerateRedeemCodesRequest {
   count: number
   type: RedeemCodeType
   value: number
+  bonus_amount?: number
   group_id?: number | null // 订阅类型专用
   validity_days?: number // 订阅类型专用
   expires_at?: string | null
@@ -2014,6 +2027,13 @@ export interface RedeemCodeRequest {
 // ==================== Dashboard & Statistics ====================
 
 export interface DashboardStats {
+  total_paid_balance?: number
+  total_bonus_balance?: number
+  today_paid_cost?: number
+  today_bonus_cost?: number
+  total_paid_cost?: number
+  total_bonus_cost?: number
+
   // 用户统计
   total_users: number
   today_new_users: number // 今日新增用户数
