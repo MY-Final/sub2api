@@ -429,6 +429,14 @@
                 <Icon name="upload" size="sm" />
                 <span class="text-xs">{{ t('keys.importToCcSwitch') }}</span>
               </button>
+              <!-- Import to Magpie Button -->
+              <button
+                @click="importToMagpie(row)"
+                class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20 dark:hover:text-blue-400"
+              >
+                <Icon name="bird" size="sm" />
+                <span class="text-xs">{{ t('keys.importToMagpie') }}</span>
+              </button>
               <!-- Toggle Status Button -->
               <button
                 @click="toggleKeyStatus(row)"
@@ -1149,6 +1157,16 @@
       </template>
     </BaseDialog>
 
+    <!-- Magpie import -->
+    <MagpieImportModal
+      :show="pendingMagpieRow !== null"
+      :api-key-name="pendingMagpieRow?.name || ''"
+      :api-key="pendingMagpieRow?.key || ''"
+      :addresses="magpieAddresses"
+      :default-address="magpieDefaultAddress"
+      @close="closeMagpieImport"
+    />
+
     <!-- Group Selector Dropdown (Teleported to body to avoid overflow clipping) -->
     <Teleport to="body">
       <div
@@ -1242,6 +1260,7 @@ import BulkEditKeysModal from '@/components/keys/BulkEditKeysModal.vue'
 	import SearchInput from '@/components/common/SearchInput.vue'
 	import Icon from '@/components/icons/Icon.vue'
 	import UseKeyModal from '@/components/keys/UseKeyModal.vue'
+	import MagpieImportModal from '@/components/keys/MagpieImportModal.vue'
 	import EndpointPopover from '@/components/keys/EndpointPopover.vue'
 	import GroupBadge from '@/components/common/GroupBadge.vue'
 	import GroupOptionItem from '@/components/common/GroupOptionItem.vue'
@@ -1462,6 +1481,7 @@ const showResetRateLimitDialog = ref(false)
 const showUseKeyModal = ref(false)
 const showColumnDropdown = ref(false)
 const pendingCcsRow = ref<ApiKey | null>(null)
+const pendingMagpieRow = ref<ApiKey | null>(null)
 const selectingCodexTransport = computed(() => pendingCcsRow.value?.group?.platform === 'openai')
 const ccsClientOptions = computed(() => selectingCodexTransport.value
   ? [
@@ -2135,6 +2155,36 @@ const handleCcsClientSelect = (clientType: CcSwitchClientType) => {
 
 const closeCcsClientSelect = () => {
   pendingCcsRow.value = null
+}
+
+const magpieAddresses = computed(() => {
+  const options: { value: string; label: string }[] = []
+  const push = (value: string, label: string) => {
+    const trimmed = value.trim()
+    if (trimmed && !options.some((item) => item.value === trimmed)) {
+      options.push({ value: trimmed, label })
+    }
+  }
+  const currentOrigin = window.location.origin
+  push(currentOrigin, currentOrigin)
+  const defaultBaseUrl = publicSettings.value?.api_base_url || ''
+  if (defaultBaseUrl) push(defaultBaseUrl, defaultBaseUrl)
+  for (const endpoint of publicSettings.value?.custom_endpoints || []) {
+    push(endpoint.endpoint, endpoint.name ? `${endpoint.name} · ${endpoint.endpoint}` : endpoint.endpoint)
+  }
+  return options
+})
+
+const magpieDefaultAddress = computed(() =>
+  (publicSettings.value?.api_base_url || '').trim() || window.location.origin
+)
+
+const importToMagpie = (row: ApiKey) => {
+  pendingMagpieRow.value = row
+}
+
+const closeMagpieImport = () => {
+  pendingMagpieRow.value = null
 }
 
 function formatResetTime(resetAt: string | null): string {
