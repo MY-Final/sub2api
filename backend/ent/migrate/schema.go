@@ -1699,6 +1699,35 @@ var (
 		Columns:    SettingsColumns,
 		PrimaryKey: []*schema.Column{SettingsColumns[0]},
 	}
+	// SiteImagesColumns holds the columns for the "site_images" table.
+	SiteImagesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "purpose", Type: field.TypeString, Size: 20},
+		{Name: "object_key", Type: field.TypeString, Size: 512},
+		{Name: "content_type", Type: field.TypeString, Size: 32},
+		{Name: "size", Type: field.TypeInt64},
+		{Name: "width", Type: field.TypeInt},
+		{Name: "height", Type: field.TypeInt},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// SiteImagesTable holds the schema information for the "site_images" table.
+	SiteImagesTable = &schema.Table{
+		Name:       "site_images",
+		Columns:    SiteImagesColumns,
+		PrimaryKey: []*schema.Column{SiteImagesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "siteimage_object_key",
+				Unique:  true,
+				Columns: []*schema.Column{SiteImagesColumns[2]},
+			},
+			{
+				Name:    "siteimage_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{SiteImagesColumns[7], SiteImagesColumns[0]},
+			},
+		},
+	}
 	// SubscriptionPlansColumns holds the columns for the "subscription_plans" table.
 	SubscriptionPlansColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -2531,6 +2560,7 @@ var (
 		RedeemCodesTable,
 		SecuritySecretsTable,
 		SettingsTable,
+		SiteImagesTable,
 		SubscriptionPlansTable,
 		TLSFingerprintProfilesTable,
 		TicketsTable,
@@ -2676,6 +2706,9 @@ func init() {
 	}
 	SettingsTable.Annotation = &entsql.Annotation{
 		Table: "settings",
+	}
+	SiteImagesTable.Annotation = &entsql.Annotation{
+		Table: "site_images",
 	}
 	SubscriptionPlansTable.Annotation = &entsql.Annotation{
 		Table: "subscription_plans",

@@ -12,6 +12,8 @@ type AdminHandlers struct {
 	Group                  *admin.GroupHandler
 	Account                *admin.AccountHandler
 	Announcement           *admin.AnnouncementHandler
+	Site                   *admin.SiteHandler
+	SiteImage              *admin.SiteImageHandler
 	DataManagement         *admin.DataManagementHandler
 	Backup                 *admin.BackupHandler
 	OAuth                  *admin.OAuthHandler
@@ -58,6 +60,7 @@ type Handlers struct {
 	Redeem            *RedeemHandler
 	Subscription      *SubscriptionHandler
 	Announcement      *AnnouncementHandler
+	Site              *SiteHandler
 	Ticket            *TicketHandler
 	UserNotifications *UserNotificationHandler
 	ConsoleEvents     *ConsoleEventHandler

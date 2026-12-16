@@ -398,6 +398,13 @@ func (s *SettingService) buildSystemSettingsUpdates(ctx context.Context, setting
 	}
 	updates[SettingKeyTablePageSizeOptions] = string(tablePageSizeOptionsJSON)
 	updates[SettingKeyCustomMenuItems] = settings.CustomMenuItems
+	if settings.CustomPageMaxItems == 0 {
+		settings.CustomPageMaxItems = 20
+	}
+	if settings.CustomPageMaxItems < 1 || settings.CustomPageMaxItems > 100 {
+		return nil, infraerrors.BadRequest("CUSTOM_PAGE_CONFIG_INVALID", "custom page limit must be between 1 and 100")
+	}
+	updates[SettingKeyCustomPageMaxItems] = strconv.Itoa(settings.CustomPageMaxItems)
 	updates[SettingKeyCustomEndpoints] = settings.CustomEndpoints
 
 	// 默认配置

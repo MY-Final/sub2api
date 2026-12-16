@@ -12,11 +12,13 @@ type CustomMenuItem struct {
 	ID             string `json:"id"`
 	Label          string `json:"label"`
 	IconSVG        string `json:"icon_svg"`
+	IconName       string `json:"icon_name,omitempty"`
 	URL            string `json:"url"`
 	PageSlug       string `json:"page_slug,omitempty"`
 	Visibility     string `json:"visibility"` // "user" or "admin"
 	SortOrder      int    `json:"sort_order"`
 	HideOpenButton bool   `json:"hide_open_button,omitempty"`
+	ExternalEmbed  bool   `json:"external_embed"`
 }
 
 // CustomEndpoint represents an admin-configured API endpoint for quick copy.
@@ -163,6 +165,7 @@ type SystemSettings struct {
 	TableDefaultPageSize        int              `json:"table_default_page_size"`
 	TablePageSizeOptions        []int            `json:"table_page_size_options"`
 	CustomMenuItems             []CustomMenuItem `json:"custom_menu_items"`
+	CustomPageMaxItems          int              `json:"custom_page_max_items"`
 	CustomEndpoints             []CustomEndpoint `json:"custom_endpoints"`
 
 	DefaultConcurrency           int                          `json:"default_concurrency"`
@@ -405,6 +408,7 @@ type PublicSettings struct {
 	TableDefaultPageSize                int                      `json:"table_default_page_size"`
 	TablePageSizeOptions                []int                    `json:"table_page_size_options"`
 	CustomMenuItems                     []CustomMenuItem         `json:"custom_menu_items"`
+	CustomPageMaxItems                  int                      `json:"custom_page_max_items"`
 	CustomEndpoints                     []CustomEndpoint         `json:"custom_endpoints"`
 	DingTalkOAuthEnabled                bool                     `json:"dingtalk_oauth_enabled"`
 	LinuxDoOAuthEnabled                 bool                     `json:"linuxdo_oauth_enabled"`

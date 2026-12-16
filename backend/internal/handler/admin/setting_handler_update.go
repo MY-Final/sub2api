@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/Wei-Shaw/sub2api/internal/config"
+	"github.com/Wei-Shaw/sub2api/internal/domain"
 	"github.com/Wei-Shaw/sub2api/internal/handler/dto"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/response"
 	"github.com/Wei-Shaw/sub2api/internal/server/middleware"
@@ -167,6 +168,7 @@ type UpdateSettingsRequest struct {
 	TableDefaultPageSize        int                   `json:"table_default_page_size"`
 	TablePageSizeOptions        []int                 `json:"table_page_size_options"`
 	CustomMenuItems             *[]dto.CustomMenuItem `json:"custom_menu_items"`
+	CustomPageMaxItems          *int                  `json:"custom_page_max_items"`
 	CustomEndpoints             *[]dto.CustomEndpoint `json:"custom_endpoints"`
 
 	// 默认配置
@@ -1271,61 +1273,22 @@ func (h *SettingHandler) UpdateSettings(c *gin.Context) {
 	}
 
 	// 自定义菜单项验证
-	const (
-		maxCustomMenuItems    = 20
-		maxMenuItemLabelLen   = 50
-		maxMenuItemURLLen     = 2048
-		maxMenuItemIconSVGLen = 10 * 1024 // 10KB
-		maxMenuItemIDLen      = 32
-	)
-
 	customMenuJSON := previousSettings.CustomMenuItems
-	if req.CustomMenuItems != nil {
-		items := *req.CustomMenuItems
-		if len(items) > maxCustomMenuItems {
-			response.BadRequest(c, "Too many custom menu items (max 20)")
+	customPageMaxItems := previousSettings.CustomPageMaxItems
+	if customPageMaxItems == 0 {
+		customPageMaxItems = domain.SiteCustomPageDefaultMaxItems
+	}
+	if req.CustomPageMaxItems != nil {
+		validated, err := domain.ValidateCustomPageMaxItems(*req.CustomPageMaxItems)
+		if err != nil {
+			response.ErrorFrom(c, err)
 			return
 		}
+		customPageMaxItems = validated
+	}
+	if req.CustomMenuItems != nil {
+		items := append([]dto.CustomMenuItem(nil), (*req.CustomMenuItems)...)
 		for i, item := range items {
-			if strings.TrimSpace(item.Label) == "" {
-				response.BadRequest(c, "Custom menu item label is required")
-				return
-			}
-			if len(item.Label) > maxMenuItemLabelLen {
-				response.BadRequest(c, "Custom menu item label is too long (max 50 characters)")
-				return
-			}
-			urlTrimmed := strings.TrimSpace(item.URL)
-			if strings.HasPrefix(urlTrimmed, "md:") {
-				// Markdown page mode: URL = "md:<slug>"
-				slug := strings.TrimPrefix(urlTrimmed, "md:")
-				if slug == "" {
-					response.BadRequest(c, "Custom menu item markdown slug cannot be empty (use md:slug format)")
-					return
-				}
-			} else {
-				if urlTrimmed == "" {
-					response.BadRequest(c, "Custom menu item URL is required (use md:slug for markdown pages)")
-					return
-				}
-				if len(item.URL) > maxMenuItemURLLen {
-					response.BadRequest(c, "Custom menu item URL is too long (max 2048 characters)")
-					return
-				}
-				if err := config.ValidateAbsoluteHTTPURL(urlTrimmed); err != nil {
-					response.BadRequest(c, "Custom menu item URL must be an absolute http(s) URL or md:<slug>")
-					return
-				}
-			}
-			if item.Visibility != "user" && item.Visibility != "admin" {
-				response.BadRequest(c, "Custom menu item visibility must be 'user' or 'admin'")
-				return
-			}
-			if len(item.IconSVG) > maxMenuItemIconSVGLen {
-				response.BadRequest(c, "Custom menu item icon SVG is too large (max 10KB)")
-				return
-			}
-			// Auto-generate ID if missing
 			if strings.TrimSpace(item.ID) == "" {
 				id, err := generateMenuItemID()
 				if err != nil {
@@ -1333,29 +1296,26 @@ func (h *SettingHandler) UpdateSettings(c *gin.Context) {
 					return
 				}
 				items[i].ID = id
-			} else if len(item.ID) > maxMenuItemIDLen {
-				response.BadRequest(c, "Custom menu item ID is too long (max 32 characters)")
-				return
-			} else if !menuItemIDPattern.MatchString(item.ID) {
-				response.BadRequest(c, "Custom menu item ID contains invalid characters (only a-z, A-Z, 0-9, - and _ are allowed)")
-				return
 			}
 		}
-		// ID uniqueness check
-		seen := make(map[string]struct{}, len(items))
-		for _, item := range items {
-			if _, exists := seen[item.ID]; exists {
-				response.BadRequest(c, "Duplicate custom menu item ID: "+item.ID)
-				return
-			}
-			seen[item.ID] = struct{}{}
+		normalized, err := domain.ValidateCustomPageItems(customPageItemsToDomain(items), customPageMaxItems)
+		if err != nil {
+			response.ErrorFrom(c, err)
+			return
 		}
+		items = customPageItemsFromDomain(normalized)
 		menuBytes, err := json.Marshal(items)
 		if err != nil {
 			response.BadRequest(c, "Failed to serialize custom menu items")
 			return
 		}
 		customMenuJSON = string(menuBytes)
+	} else if req.CustomPageMaxItems != nil {
+		existing := dto.ParseCustomMenuItems(previousSettings.CustomMenuItems)
+		if _, err := domain.ValidateCustomPageItems(customPageItemsToDomain(existing), customPageMaxItems); err != nil {
+			response.ErrorFrom(c, err)
+			return
+		}
 	}
 
 	// 自定义端点验证
@@ -1659,6 +1619,7 @@ func (h *SettingHandler) UpdateSettings(c *gin.Context) {
 		TableDefaultPageSize:                   req.TableDefaultPageSize,
 		TablePageSizeOptions:                   req.TablePageSizeOptions,
 		CustomMenuItems:                        customMenuJSON,
+		CustomPageMaxItems:                     customPageMaxItems,
 		CustomEndpoints:                        customEndpointsJSON,
 		DefaultConcurrency:                     req.DefaultConcurrency,
 		DefaultBalance:                         req.DefaultBalance,
@@ -2329,6 +2290,7 @@ func (h *SettingHandler) UpdateSettings(c *gin.Context) {
 		TableDefaultPageSize:                                   updatedSettings.TableDefaultPageSize,
 		TablePageSizeOptions:                                   updatedSettings.TablePageSizeOptions,
 		CustomMenuItems:                                        dto.ParseCustomMenuItems(updatedSettings.CustomMenuItems),
+		CustomPageMaxItems:                                     updatedSettings.CustomPageMaxItems,
 		CustomEndpoints:                                        dto.ParseCustomEndpoints(updatedSettings.CustomEndpoints),
 		DefaultConcurrency:                                     updatedSettings.DefaultConcurrency,
 		DefaultBalance:                                         updatedSettings.DefaultBalance,
@@ -2565,4 +2527,42 @@ func (h *SettingHandler) ensureUserAttributeDefinition(ctx context.Context, key,
 		return
 	}
 	slog.Info("dingtalk: created user attribute definition", "key", key, "name", name, "type", attrType)
+}
+
+func customPageItemsToDomain(items []dto.CustomMenuItem) []domain.CustomPageItem {
+	result := make([]domain.CustomPageItem, 0, len(items))
+	for i := range items {
+		result = append(result, domain.CustomPageItem{
+			ID:             items[i].ID,
+			Label:          items[i].Label,
+			IconSVG:        items[i].IconSVG,
+			IconName:       items[i].IconName,
+			URL:            items[i].URL,
+			PageSlug:       items[i].PageSlug,
+			Visibility:     items[i].Visibility,
+			SortOrder:      items[i].SortOrder,
+			HideOpenButton: items[i].HideOpenButton,
+			ExternalEmbed:  items[i].ExternalEmbed,
+		})
+	}
+	return result
+}
+
+func customPageItemsFromDomain(items []domain.CustomPageItem) []dto.CustomMenuItem {
+	result := make([]dto.CustomMenuItem, 0, len(items))
+	for i := range items {
+		result = append(result, dto.CustomMenuItem{
+			ID:             items[i].ID,
+			Label:          items[i].Label,
+			IconSVG:        items[i].IconSVG,
+			IconName:       items[i].IconName,
+			URL:            items[i].URL,
+			PageSlug:       items[i].PageSlug,
+			Visibility:     items[i].Visibility,
+			SortOrder:      items[i].SortOrder,
+			HideOpenButton: items[i].HideOpenButton,
+			ExternalEmbed:  items[i].ExternalEmbed,
+		})
+	}
+	return result
 }

@@ -40,6 +40,7 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/schema"
 	"github.com/Wei-Shaw/sub2api/ent/securitysecret"
 	"github.com/Wei-Shaw/sub2api/ent/setting"
+	"github.com/Wei-Shaw/sub2api/ent/siteimage"
 	"github.com/Wei-Shaw/sub2api/ent/subscriptionplan"
 	"github.com/Wei-Shaw/sub2api/ent/ticket"
 	"github.com/Wei-Shaw/sub2api/ent/ticketattachment"
@@ -2074,6 +2075,79 @@ func init() {
 	setting.DefaultUpdatedAt = settingDescUpdatedAt.Default.(func() time.Time)
 	// setting.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	setting.UpdateDefaultUpdatedAt = settingDescUpdatedAt.UpdateDefault.(func() time.Time)
+	siteimageFields := schema.SiteImage{}.Fields()
+	_ = siteimageFields
+	// siteimageDescPurpose is the schema descriptor for purpose field.
+	siteimageDescPurpose := siteimageFields[0].Descriptor()
+	// siteimage.PurposeValidator is a validator for the "purpose" field. It is called by the builders before save.
+	siteimage.PurposeValidator = func() func(string) error {
+		validators := siteimageDescPurpose.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+			validators[2].(func(string) error),
+		}
+		return func(purpose string) error {
+			for _, fn := range fns {
+				if err := fn(purpose); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// siteimageDescObjectKey is the schema descriptor for object_key field.
+	siteimageDescObjectKey := siteimageFields[1].Descriptor()
+	// siteimage.ObjectKeyValidator is a validator for the "object_key" field. It is called by the builders before save.
+	siteimage.ObjectKeyValidator = func() func(string) error {
+		validators := siteimageDescObjectKey.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(object_key string) error {
+			for _, fn := range fns {
+				if err := fn(object_key); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// siteimageDescContentType is the schema descriptor for content_type field.
+	siteimageDescContentType := siteimageFields[2].Descriptor()
+	// siteimage.ContentTypeValidator is a validator for the "content_type" field. It is called by the builders before save.
+	siteimage.ContentTypeValidator = func() func(string) error {
+		validators := siteimageDescContentType.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(content_type string) error {
+			for _, fn := range fns {
+				if err := fn(content_type); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// siteimageDescSize is the schema descriptor for size field.
+	siteimageDescSize := siteimageFields[3].Descriptor()
+	// siteimage.SizeValidator is a validator for the "size" field. It is called by the builders before save.
+	siteimage.SizeValidator = siteimageDescSize.Validators[0].(func(int64) error)
+	// siteimageDescWidth is the schema descriptor for width field.
+	siteimageDescWidth := siteimageFields[4].Descriptor()
+	// siteimage.WidthValidator is a validator for the "width" field. It is called by the builders before save.
+	siteimage.WidthValidator = siteimageDescWidth.Validators[0].(func(int) error)
+	// siteimageDescHeight is the schema descriptor for height field.
+	siteimageDescHeight := siteimageFields[5].Descriptor()
+	// siteimage.HeightValidator is a validator for the "height" field. It is called by the builders before save.
+	siteimage.HeightValidator = siteimageDescHeight.Validators[0].(func(int) error)
+	// siteimageDescCreatedAt is the schema descriptor for created_at field.
+	siteimageDescCreatedAt := siteimageFields[6].Descriptor()
+	// siteimage.DefaultCreatedAt holds the default value on creation for the created_at field.
+	siteimage.DefaultCreatedAt = siteimageDescCreatedAt.Default.(func() time.Time)
 	subscriptionplanFields := schema.SubscriptionPlan{}.Fields()
 	_ = subscriptionplanFields
 	// subscriptionplanDescName is the schema descriptor for name field.

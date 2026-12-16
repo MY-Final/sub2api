@@ -169,6 +169,10 @@ func runMainServer() {
 	if app.AnnouncementImageCleanup != nil {
 		announcementImageCleanupStop = app.AnnouncementImageCleanup.Start(context.Background())
 	}
+	siteImageCleanupStop := func() {}
+	if app.SiteImageCleanup != nil {
+		siteImageCleanupStop = app.SiteImageCleanup.Start(context.Background())
+	}
 	if app.PluginManager != nil {
 		if err := app.PluginManager.Start(context.Background()); err != nil {
 			log.Printf("Plugin manager started in degraded state: %v", err)
@@ -211,6 +215,7 @@ func runMainServer() {
 		app.DailyUsageReport.Stop()
 	}
 	announcementImageCleanupStop()
+	siteImageCleanupStop()
 	if err := app.Server.Shutdown(ctx); err != nil {
 		log.Printf("Server forced to shutdown: %v", err)
 	}

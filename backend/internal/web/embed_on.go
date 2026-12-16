@@ -34,6 +34,10 @@ type PublicSettingsProvider interface {
 	GetPublicSettingsForInjection(ctx context.Context) (any, error)
 }
 
+type siteSEOHTMLInjector interface {
+	ApplySiteSEOToHTML(ctx context.Context, html []byte) ([]byte, error)
+}
+
 // FrontendServer serves the embedded frontend with settings injection
 type FrontendServer struct {
 	distFS      fs.FS
@@ -194,6 +198,11 @@ func (s *FrontendServer) serveIndexHTML(c *gin.Context) {
 	}
 
 	rendered := s.injectSettings(settingsJSON)
+	if injector, ok := s.settings.(siteSEOHTMLInjector); ok {
+		if seoRendered, seoErr := injector.ApplySiteSEOToHTML(ctx, rendered); seoErr == nil {
+			rendered = seoRendered
+		}
+	}
 	s.cache.Set(rendered, settingsJSON)
 
 	// Replace nonce placeholder with actual nonce before serving
@@ -362,6 +371,8 @@ func tryServeOverrideFile(c *gin.Context, overrideDir, cleanPath string) bool {
 func shouldBypassEmbeddedFrontend(path string) bool {
 	trimmed := strings.TrimSpace(path)
 	return strings.HasPrefix(trimmed, "/api/") ||
+		trimmed == "/robots.txt" ||
+		trimmed == "/sitemap.xml" ||
 		trimmed == "/.well-known/oauth-protected-resource" ||
 		trimmed == "/.well-known/oauth-protected-resource/api/v1/mcp" ||
 		trimmed == "/.well-known/oauth-authorization-server" ||

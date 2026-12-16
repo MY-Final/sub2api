@@ -860,6 +860,16 @@ func ProvideAnnouncementService(
 	return svc
 }
 
+func ProvideSiteImageService(
+	imageRepo SiteImageRepository,
+	settings *SettingService,
+	objectStorage ObjectStorage,
+) *SiteImageService {
+	svc := NewSiteImageService(imageRepo, settings)
+	svc.SetObjectStorage(objectStorage)
+	return svc
+}
+
 // ProvideBillingCacheService wires BillingCacheService with its RPM dependencies.
 func ProvideBillingCacheService(
 	cache BillingCache,
@@ -914,6 +924,9 @@ var ProviderSet = wire.NewSet(
 	NewBillingService,
 	ProvideBillingCacheService,
 	ProvideAnnouncementService,
+	NewSiteCustomizationService,
+	ProvideSiteImageService,
+	NewSiteImageCleanupScheduler,
 	NewAdminService,
 	NewGatewayService,
 	NewOpenAIGatewayService,

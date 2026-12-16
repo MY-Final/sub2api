@@ -406,6 +406,11 @@ const (
 	SettingKeyTablePageSizeOptions        = "table_page_size_options"       // 表格可选每页条数（JSON 数组）
 	SettingKeyCustomMenuItems             = "custom_menu_items"             // 自定义菜单项（JSON 数组）
 	SettingKeyCustomEndpoints             = "custom_endpoints"              // 自定义端点列表（JSON 数组）
+	SettingKeySiteContactEntries          = "site_contact_entries"          // 站点联系方式配置（JSON 数组）
+	SettingKeySiteHeaderNavLinks          = "site_header_nav_links"         // 顶部外链配置（JSON 数组）
+	SettingKeySiteFooterConfig            = "site_footer_config"            // 页脚配置（JSON 对象）
+	SettingKeySiteSEOConfig               = "site_seo_config"               // SEO 配置（JSON 对象）
+	SettingKeyCustomPageMaxItems          = "custom_page_max_items"         // 自定义页面数量上限
 
 	// 默认配置
 	SettingKeyDefaultConcurrency   = "default_concurrency"    // 新用户默认并发量

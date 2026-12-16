@@ -49,6 +49,7 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/redeemcode"
 	"github.com/Wei-Shaw/sub2api/ent/securitysecret"
 	"github.com/Wei-Shaw/sub2api/ent/setting"
+	"github.com/Wei-Shaw/sub2api/ent/siteimage"
 	"github.com/Wei-Shaw/sub2api/ent/subscriptionplan"
 	"github.com/Wei-Shaw/sub2api/ent/ticket"
 	"github.com/Wei-Shaw/sub2api/ent/ticketattachment"
@@ -143,6 +144,8 @@ type Client struct {
 	SecuritySecret *SecuritySecretClient
 	// Setting is the client for interacting with the Setting builders.
 	Setting *SettingClient
+	// SiteImage is the client for interacting with the SiteImage builders.
+	SiteImage *SiteImageClient
 	// SubscriptionPlan is the client for interacting with the SubscriptionPlan builders.
 	SubscriptionPlan *SubscriptionPlanClient
 	// TLSFingerprintProfile is the client for interacting with the TLSFingerprintProfile builders.
@@ -222,6 +225,7 @@ func (c *Client) init() {
 	c.RedeemCode = NewRedeemCodeClient(c.config)
 	c.SecuritySecret = NewSecuritySecretClient(c.config)
 	c.Setting = NewSettingClient(c.config)
+	c.SiteImage = NewSiteImageClient(c.config)
 	c.SubscriptionPlan = NewSubscriptionPlanClient(c.config)
 	c.TLSFingerprintProfile = NewTLSFingerprintProfileClient(c.config)
 	c.Ticket = NewTicketClient(c.config)
@@ -365,6 +369,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		RedeemCode:                    NewRedeemCodeClient(cfg),
 		SecuritySecret:                NewSecuritySecretClient(cfg),
 		Setting:                       NewSettingClient(cfg),
+		SiteImage:                     NewSiteImageClient(cfg),
 		SubscriptionPlan:              NewSubscriptionPlanClient(cfg),
 		TLSFingerprintProfile:         NewTLSFingerprintProfileClient(cfg),
 		Ticket:                        NewTicketClient(cfg),
@@ -435,6 +440,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		RedeemCode:                    NewRedeemCodeClient(cfg),
 		SecuritySecret:                NewSecuritySecretClient(cfg),
 		Setting:                       NewSettingClient(cfg),
+		SiteImage:                     NewSiteImageClient(cfg),
 		SubscriptionPlan:              NewSubscriptionPlanClient(cfg),
 		TLSFingerprintProfile:         NewTLSFingerprintProfileClient(cfg),
 		Ticket:                        NewTicketClient(cfg),
@@ -490,12 +496,12 @@ func (c *Client) Use(hooks ...Hook) {
 		c.ErrorPassthroughRule, c.Group, c.IdempotencyRecord,
 		c.IdentityAdoptionDecision, c.PaymentAuditLog, c.PaymentOrder,
 		c.PaymentProviderInstance, c.PendingAuthSession, c.PromoCode, c.PromoCodeUsage,
-		c.Proxy, c.RedeemCode, c.SecuritySecret, c.Setting, c.SubscriptionPlan,
-		c.TLSFingerprintProfile, c.Ticket, c.TicketAttachment, c.TicketEvent,
-		c.TicketMessage, c.TicketRead, c.TicketStoredObject, c.UsageCleanupTask,
-		c.UsageLog, c.User, c.UserAllowedGroup, c.UserAttributeDefinition,
-		c.UserAttributeValue, c.UserNotificationPreference, c.UserPlatformQuota,
-		c.UserSubscription,
+		c.Proxy, c.RedeemCode, c.SecuritySecret, c.Setting, c.SiteImage,
+		c.SubscriptionPlan, c.TLSFingerprintProfile, c.Ticket, c.TicketAttachment,
+		c.TicketEvent, c.TicketMessage, c.TicketRead, c.TicketStoredObject,
+		c.UsageCleanupTask, c.UsageLog, c.User, c.UserAllowedGroup,
+		c.UserAttributeDefinition, c.UserAttributeValue, c.UserNotificationPreference,
+		c.UserPlatformQuota, c.UserSubscription,
 	} {
 		n.Use(hooks...)
 	}
@@ -514,12 +520,12 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.ErrorPassthroughRule, c.Group, c.IdempotencyRecord,
 		c.IdentityAdoptionDecision, c.PaymentAuditLog, c.PaymentOrder,
 		c.PaymentProviderInstance, c.PendingAuthSession, c.PromoCode, c.PromoCodeUsage,
-		c.Proxy, c.RedeemCode, c.SecuritySecret, c.Setting, c.SubscriptionPlan,
-		c.TLSFingerprintProfile, c.Ticket, c.TicketAttachment, c.TicketEvent,
-		c.TicketMessage, c.TicketRead, c.TicketStoredObject, c.UsageCleanupTask,
-		c.UsageLog, c.User, c.UserAllowedGroup, c.UserAttributeDefinition,
-		c.UserAttributeValue, c.UserNotificationPreference, c.UserPlatformQuota,
-		c.UserSubscription,
+		c.Proxy, c.RedeemCode, c.SecuritySecret, c.Setting, c.SiteImage,
+		c.SubscriptionPlan, c.TLSFingerprintProfile, c.Ticket, c.TicketAttachment,
+		c.TicketEvent, c.TicketMessage, c.TicketRead, c.TicketStoredObject,
+		c.UsageCleanupTask, c.UsageLog, c.User, c.UserAllowedGroup,
+		c.UserAttributeDefinition, c.UserAttributeValue, c.UserNotificationPreference,
+		c.UserPlatformQuota, c.UserSubscription,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -596,6 +602,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SecuritySecret.mutate(ctx, m)
 	case *SettingMutation:
 		return c.Setting.mutate(ctx, m)
+	case *SiteImageMutation:
+		return c.SiteImage.mutate(ctx, m)
 	case *SubscriptionPlanMutation:
 		return c.SubscriptionPlan.mutate(ctx, m)
 	case *TLSFingerprintProfileMutation:
@@ -5854,6 +5862,139 @@ func (c *SettingClient) mutate(ctx context.Context, m *SettingMutation) (Value, 
 	}
 }
 
+// SiteImageClient is a client for the SiteImage schema.
+type SiteImageClient struct {
+	config
+}
+
+// NewSiteImageClient returns a client for the SiteImage from the given config.
+func NewSiteImageClient(c config) *SiteImageClient {
+	return &SiteImageClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `siteimage.Hooks(f(g(h())))`.
+func (c *SiteImageClient) Use(hooks ...Hook) {
+	c.hooks.SiteImage = append(c.hooks.SiteImage, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `siteimage.Intercept(f(g(h())))`.
+func (c *SiteImageClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SiteImage = append(c.inters.SiteImage, interceptors...)
+}
+
+// Create returns a builder for creating a SiteImage entity.
+func (c *SiteImageClient) Create() *SiteImageCreate {
+	mutation := newSiteImageMutation(c.config, OpCreate)
+	return &SiteImageCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SiteImage entities.
+func (c *SiteImageClient) CreateBulk(builders ...*SiteImageCreate) *SiteImageCreateBulk {
+	return &SiteImageCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SiteImageClient) MapCreateBulk(slice any, setFunc func(*SiteImageCreate, int)) *SiteImageCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SiteImageCreateBulk{err: fmt.Errorf("calling to SiteImageClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SiteImageCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SiteImageCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SiteImage.
+func (c *SiteImageClient) Update() *SiteImageUpdate {
+	mutation := newSiteImageMutation(c.config, OpUpdate)
+	return &SiteImageUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SiteImageClient) UpdateOne(_m *SiteImage) *SiteImageUpdateOne {
+	mutation := newSiteImageMutation(c.config, OpUpdateOne, withSiteImage(_m))
+	return &SiteImageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SiteImageClient) UpdateOneID(id int64) *SiteImageUpdateOne {
+	mutation := newSiteImageMutation(c.config, OpUpdateOne, withSiteImageID(id))
+	return &SiteImageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SiteImage.
+func (c *SiteImageClient) Delete() *SiteImageDelete {
+	mutation := newSiteImageMutation(c.config, OpDelete)
+	return &SiteImageDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SiteImageClient) DeleteOne(_m *SiteImage) *SiteImageDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SiteImageClient) DeleteOneID(id int64) *SiteImageDeleteOne {
+	builder := c.Delete().Where(siteimage.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SiteImageDeleteOne{builder}
+}
+
+// Query returns a query builder for SiteImage.
+func (c *SiteImageClient) Query() *SiteImageQuery {
+	return &SiteImageQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSiteImage},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SiteImage entity by its id.
+func (c *SiteImageClient) Get(ctx context.Context, id int64) (*SiteImage, error) {
+	return c.Query().Where(siteimage.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SiteImageClient) GetX(ctx context.Context, id int64) *SiteImage {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *SiteImageClient) Hooks() []Hook {
+	return c.hooks.SiteImage
+}
+
+// Interceptors returns the client interceptors.
+func (c *SiteImageClient) Interceptors() []Interceptor {
+	return c.inters.SiteImage
+}
+
+func (c *SiteImageClient) mutate(ctx context.Context, m *SiteImageMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SiteImageCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SiteImageUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SiteImageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SiteImageDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SiteImage mutation op: %q", m.Op())
+	}
+}
+
 // SubscriptionPlanClient is a client for the SubscriptionPlan schema.
 type SubscriptionPlanClient struct {
 	config
@@ -8549,11 +8690,11 @@ type (
 		EmailSendStat, ErrorPassthroughRule, Group, IdempotencyRecord,
 		IdentityAdoptionDecision, PaymentAuditLog, PaymentOrder,
 		PaymentProviderInstance, PendingAuthSession, PromoCode, PromoCodeUsage, Proxy,
-		RedeemCode, SecuritySecret, Setting, SubscriptionPlan, TLSFingerprintProfile,
-		Ticket, TicketAttachment, TicketEvent, TicketMessage, TicketRead,
-		TicketStoredObject, UsageCleanupTask, UsageLog, User, UserAllowedGroup,
-		UserAttributeDefinition, UserAttributeValue, UserNotificationPreference,
-		UserPlatformQuota, UserSubscription []ent.Hook
+		RedeemCode, SecuritySecret, Setting, SiteImage, SubscriptionPlan,
+		TLSFingerprintProfile, Ticket, TicketAttachment, TicketEvent, TicketMessage,
+		TicketRead, TicketStoredObject, UsageCleanupTask, UsageLog, User,
+		UserAllowedGroup, UserAttributeDefinition, UserAttributeValue,
+		UserNotificationPreference, UserPlatformQuota, UserSubscription []ent.Hook
 	}
 	inters struct {
 		APIKey, Account, AccountGroup, Announcement, AnnouncementImage,
@@ -8564,11 +8705,12 @@ type (
 		EmailSendStat, ErrorPassthroughRule, Group, IdempotencyRecord,
 		IdentityAdoptionDecision, PaymentAuditLog, PaymentOrder,
 		PaymentProviderInstance, PendingAuthSession, PromoCode, PromoCodeUsage, Proxy,
-		RedeemCode, SecuritySecret, Setting, SubscriptionPlan, TLSFingerprintProfile,
-		Ticket, TicketAttachment, TicketEvent, TicketMessage, TicketRead,
-		TicketStoredObject, UsageCleanupTask, UsageLog, User, UserAllowedGroup,
-		UserAttributeDefinition, UserAttributeValue, UserNotificationPreference,
-		UserPlatformQuota, UserSubscription []ent.Interceptor
+		RedeemCode, SecuritySecret, Setting, SiteImage, SubscriptionPlan,
+		TLSFingerprintProfile, Ticket, TicketAttachment, TicketEvent, TicketMessage,
+		TicketRead, TicketStoredObject, UsageCleanupTask, UsageLog, User,
+		UserAllowedGroup, UserAttributeDefinition, UserAttributeValue,
+		UserNotificationPreference, UserPlatformQuota,
+		UserSubscription []ent.Interceptor
 	}
 )
 
