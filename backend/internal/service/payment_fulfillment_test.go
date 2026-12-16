@@ -142,6 +142,22 @@ func (r *paymentFulfillmentAffiliateRepoStub) GetAccruedRebateFromInvitee(contex
 	return 0, nil
 }
 
+func (r *paymentFulfillmentAffiliateRepoStub) AccrueRebate(context.Context, AffiliateAccrualParams) (bool, error) {
+	panic("unexpected AccrueRebate call")
+}
+
+func (r *paymentFulfillmentAffiliateRepoStub) ReverseRebate(context.Context, AffiliateReverseParams) (*AffiliateReverseResult, error) {
+	panic("unexpected ReverseRebate call")
+}
+
+func (r *paymentFulfillmentAffiliateRepoStub) GetAffiliateRebateByID(context.Context, int64) (*AffiliateRebateSnapshot, error) {
+	panic("unexpected GetAffiliateRebateByID call")
+}
+
+func (r *paymentFulfillmentAffiliateRepoStub) GetAffiliateRebateBySourceKey(context.Context, string) (*AffiliateRebateSnapshot, error) {
+	panic("unexpected GetAffiliateRebateBySourceKey call")
+}
+
 func (r *paymentFulfillmentAffiliateRepoStub) ThawFrozenQuota(context.Context, int64) (float64, error) {
 	panic("unexpected ThawFrozenQuota call")
 }

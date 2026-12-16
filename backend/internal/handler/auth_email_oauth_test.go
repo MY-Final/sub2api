@@ -395,6 +395,22 @@ func (r *oauthEmailAffiliateRepoStub) AccrueQuota(context.Context, int64, int64,
 	panic("unexpected AccrueQuota call")
 }
 
+func (r *oauthEmailAffiliateRepoStub) AccrueRebate(context.Context, service.AffiliateAccrualParams) (bool, error) {
+	panic("unexpected AccrueRebate call")
+}
+
+func (r *oauthEmailAffiliateRepoStub) ReverseRebate(context.Context, service.AffiliateReverseParams) (*service.AffiliateReverseResult, error) {
+	panic("unexpected ReverseRebate call")
+}
+
+func (r *oauthEmailAffiliateRepoStub) GetAffiliateRebateByID(context.Context, int64) (*service.AffiliateRebateSnapshot, error) {
+	panic("unexpected GetAffiliateRebateByID call")
+}
+
+func (r *oauthEmailAffiliateRepoStub) GetAffiliateRebateBySourceKey(context.Context, string) (*service.AffiliateRebateSnapshot, error) {
+	panic("unexpected GetAffiliateRebateBySourceKey call")
+}
+
 func (r *oauthEmailAffiliateRepoStub) GetAccruedRebateFromInvitee(context.Context, int64, int64) (float64, error) {
 	panic("unexpected GetAccruedRebateFromInvitee call")
 }
