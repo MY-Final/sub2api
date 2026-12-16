@@ -136,6 +136,17 @@ func (UsageLog) Fields() []ent.Field {
 		field.Int("first_token_ms").
 			Optional().
 			Nillable(),
+		// 延迟分段（毫秒）：上传=读取客户端请求体，本站=读完请求体到发出上游请求，上游=上游请求往返。
+		// NULL 表示未采集分段（历史行、异步队列等）。
+		field.Int("upload_ms").
+			Optional().
+			Nillable(),
+		field.Int("site_ms").
+			Optional().
+			Nillable(),
+		field.Int("upstream_ms").
+			Optional().
+			Nillable(),
 		field.String("user_agent").
 			MaxLen(512).
 			Optional().

@@ -491,6 +491,48 @@ func (_c *UsageLogCreate) SetNillableFirstTokenMs(v *int) *UsageLogCreate {
 	return _c
 }
 
+// SetUploadMs sets the "upload_ms" field.
+func (_c *UsageLogCreate) SetUploadMs(v int) *UsageLogCreate {
+	_c.mutation.SetUploadMs(v)
+	return _c
+}
+
+// SetNillableUploadMs sets the "upload_ms" field if the given value is not nil.
+func (_c *UsageLogCreate) SetNillableUploadMs(v *int) *UsageLogCreate {
+	if v != nil {
+		_c.SetUploadMs(*v)
+	}
+	return _c
+}
+
+// SetSiteMs sets the "site_ms" field.
+func (_c *UsageLogCreate) SetSiteMs(v int) *UsageLogCreate {
+	_c.mutation.SetSiteMs(v)
+	return _c
+}
+
+// SetNillableSiteMs sets the "site_ms" field if the given value is not nil.
+func (_c *UsageLogCreate) SetNillableSiteMs(v *int) *UsageLogCreate {
+	if v != nil {
+		_c.SetSiteMs(*v)
+	}
+	return _c
+}
+
+// SetUpstreamMs sets the "upstream_ms" field.
+func (_c *UsageLogCreate) SetUpstreamMs(v int) *UsageLogCreate {
+	_c.mutation.SetUpstreamMs(v)
+	return _c
+}
+
+// SetNillableUpstreamMs sets the "upstream_ms" field if the given value is not nil.
+func (_c *UsageLogCreate) SetNillableUpstreamMs(v *int) *UsageLogCreate {
+	if v != nil {
+		_c.SetUpstreamMs(*v)
+	}
+	return _c
+}
+
 // SetUserAgent sets the "user_agent" field.
 func (_c *UsageLogCreate) SetUserAgent(v string) *UsageLogCreate {
 	_c.mutation.SetUserAgent(v)
@@ -1132,6 +1174,18 @@ func (_c *UsageLogCreate) createSpec() (*UsageLog, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.FirstTokenMs(); ok {
 		_spec.SetField(usagelog.FieldFirstTokenMs, field.TypeInt, value)
 		_node.FirstTokenMs = &value
+	}
+	if value, ok := _c.mutation.UploadMs(); ok {
+		_spec.SetField(usagelog.FieldUploadMs, field.TypeInt, value)
+		_node.UploadMs = &value
+	}
+	if value, ok := _c.mutation.SiteMs(); ok {
+		_spec.SetField(usagelog.FieldSiteMs, field.TypeInt, value)
+		_node.SiteMs = &value
+	}
+	if value, ok := _c.mutation.UpstreamMs(); ok {
+		_spec.SetField(usagelog.FieldUpstreamMs, field.TypeInt, value)
+		_node.UpstreamMs = &value
 	}
 	if value, ok := _c.mutation.UserAgent(); ok {
 		_spec.SetField(usagelog.FieldUserAgent, field.TypeString, value)
@@ -1949,6 +2003,78 @@ func (u *UsageLogUpsert) AddFirstTokenMs(v int) *UsageLogUpsert {
 // ClearFirstTokenMs clears the value of the "first_token_ms" field.
 func (u *UsageLogUpsert) ClearFirstTokenMs() *UsageLogUpsert {
 	u.SetNull(usagelog.FieldFirstTokenMs)
+	return u
+}
+
+// SetUploadMs sets the "upload_ms" field.
+func (u *UsageLogUpsert) SetUploadMs(v int) *UsageLogUpsert {
+	u.Set(usagelog.FieldUploadMs, v)
+	return u
+}
+
+// UpdateUploadMs sets the "upload_ms" field to the value that was provided on create.
+func (u *UsageLogUpsert) UpdateUploadMs() *UsageLogUpsert {
+	u.SetExcluded(usagelog.FieldUploadMs)
+	return u
+}
+
+// AddUploadMs adds v to the "upload_ms" field.
+func (u *UsageLogUpsert) AddUploadMs(v int) *UsageLogUpsert {
+	u.Add(usagelog.FieldUploadMs, v)
+	return u
+}
+
+// ClearUploadMs clears the value of the "upload_ms" field.
+func (u *UsageLogUpsert) ClearUploadMs() *UsageLogUpsert {
+	u.SetNull(usagelog.FieldUploadMs)
+	return u
+}
+
+// SetSiteMs sets the "site_ms" field.
+func (u *UsageLogUpsert) SetSiteMs(v int) *UsageLogUpsert {
+	u.Set(usagelog.FieldSiteMs, v)
+	return u
+}
+
+// UpdateSiteMs sets the "site_ms" field to the value that was provided on create.
+func (u *UsageLogUpsert) UpdateSiteMs() *UsageLogUpsert {
+	u.SetExcluded(usagelog.FieldSiteMs)
+	return u
+}
+
+// AddSiteMs adds v to the "site_ms" field.
+func (u *UsageLogUpsert) AddSiteMs(v int) *UsageLogUpsert {
+	u.Add(usagelog.FieldSiteMs, v)
+	return u
+}
+
+// ClearSiteMs clears the value of the "site_ms" field.
+func (u *UsageLogUpsert) ClearSiteMs() *UsageLogUpsert {
+	u.SetNull(usagelog.FieldSiteMs)
+	return u
+}
+
+// SetUpstreamMs sets the "upstream_ms" field.
+func (u *UsageLogUpsert) SetUpstreamMs(v int) *UsageLogUpsert {
+	u.Set(usagelog.FieldUpstreamMs, v)
+	return u
+}
+
+// UpdateUpstreamMs sets the "upstream_ms" field to the value that was provided on create.
+func (u *UsageLogUpsert) UpdateUpstreamMs() *UsageLogUpsert {
+	u.SetExcluded(usagelog.FieldUpstreamMs)
+	return u
+}
+
+// AddUpstreamMs adds v to the "upstream_ms" field.
+func (u *UsageLogUpsert) AddUpstreamMs(v int) *UsageLogUpsert {
+	u.Add(usagelog.FieldUpstreamMs, v)
+	return u
+}
+
+// ClearUpstreamMs clears the value of the "upstream_ms" field.
+func (u *UsageLogUpsert) ClearUpstreamMs() *UsageLogUpsert {
+	u.SetNull(usagelog.FieldUpstreamMs)
 	return u
 }
 
@@ -2945,6 +3071,90 @@ func (u *UsageLogUpsertOne) UpdateFirstTokenMs() *UsageLogUpsertOne {
 func (u *UsageLogUpsertOne) ClearFirstTokenMs() *UsageLogUpsertOne {
 	return u.Update(func(s *UsageLogUpsert) {
 		s.ClearFirstTokenMs()
+	})
+}
+
+// SetUploadMs sets the "upload_ms" field.
+func (u *UsageLogUpsertOne) SetUploadMs(v int) *UsageLogUpsertOne {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.SetUploadMs(v)
+	})
+}
+
+// AddUploadMs adds v to the "upload_ms" field.
+func (u *UsageLogUpsertOne) AddUploadMs(v int) *UsageLogUpsertOne {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.AddUploadMs(v)
+	})
+}
+
+// UpdateUploadMs sets the "upload_ms" field to the value that was provided on create.
+func (u *UsageLogUpsertOne) UpdateUploadMs() *UsageLogUpsertOne {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.UpdateUploadMs()
+	})
+}
+
+// ClearUploadMs clears the value of the "upload_ms" field.
+func (u *UsageLogUpsertOne) ClearUploadMs() *UsageLogUpsertOne {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.ClearUploadMs()
+	})
+}
+
+// SetSiteMs sets the "site_ms" field.
+func (u *UsageLogUpsertOne) SetSiteMs(v int) *UsageLogUpsertOne {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.SetSiteMs(v)
+	})
+}
+
+// AddSiteMs adds v to the "site_ms" field.
+func (u *UsageLogUpsertOne) AddSiteMs(v int) *UsageLogUpsertOne {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.AddSiteMs(v)
+	})
+}
+
+// UpdateSiteMs sets the "site_ms" field to the value that was provided on create.
+func (u *UsageLogUpsertOne) UpdateSiteMs() *UsageLogUpsertOne {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.UpdateSiteMs()
+	})
+}
+
+// ClearSiteMs clears the value of the "site_ms" field.
+func (u *UsageLogUpsertOne) ClearSiteMs() *UsageLogUpsertOne {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.ClearSiteMs()
+	})
+}
+
+// SetUpstreamMs sets the "upstream_ms" field.
+func (u *UsageLogUpsertOne) SetUpstreamMs(v int) *UsageLogUpsertOne {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.SetUpstreamMs(v)
+	})
+}
+
+// AddUpstreamMs adds v to the "upstream_ms" field.
+func (u *UsageLogUpsertOne) AddUpstreamMs(v int) *UsageLogUpsertOne {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.AddUpstreamMs(v)
+	})
+}
+
+// UpdateUpstreamMs sets the "upstream_ms" field to the value that was provided on create.
+func (u *UsageLogUpsertOne) UpdateUpstreamMs() *UsageLogUpsertOne {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.UpdateUpstreamMs()
+	})
+}
+
+// ClearUpstreamMs clears the value of the "upstream_ms" field.
+func (u *UsageLogUpsertOne) ClearUpstreamMs() *UsageLogUpsertOne {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.ClearUpstreamMs()
 	})
 }
 
@@ -4143,6 +4353,90 @@ func (u *UsageLogUpsertBulk) UpdateFirstTokenMs() *UsageLogUpsertBulk {
 func (u *UsageLogUpsertBulk) ClearFirstTokenMs() *UsageLogUpsertBulk {
 	return u.Update(func(s *UsageLogUpsert) {
 		s.ClearFirstTokenMs()
+	})
+}
+
+// SetUploadMs sets the "upload_ms" field.
+func (u *UsageLogUpsertBulk) SetUploadMs(v int) *UsageLogUpsertBulk {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.SetUploadMs(v)
+	})
+}
+
+// AddUploadMs adds v to the "upload_ms" field.
+func (u *UsageLogUpsertBulk) AddUploadMs(v int) *UsageLogUpsertBulk {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.AddUploadMs(v)
+	})
+}
+
+// UpdateUploadMs sets the "upload_ms" field to the value that was provided on create.
+func (u *UsageLogUpsertBulk) UpdateUploadMs() *UsageLogUpsertBulk {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.UpdateUploadMs()
+	})
+}
+
+// ClearUploadMs clears the value of the "upload_ms" field.
+func (u *UsageLogUpsertBulk) ClearUploadMs() *UsageLogUpsertBulk {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.ClearUploadMs()
+	})
+}
+
+// SetSiteMs sets the "site_ms" field.
+func (u *UsageLogUpsertBulk) SetSiteMs(v int) *UsageLogUpsertBulk {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.SetSiteMs(v)
+	})
+}
+
+// AddSiteMs adds v to the "site_ms" field.
+func (u *UsageLogUpsertBulk) AddSiteMs(v int) *UsageLogUpsertBulk {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.AddSiteMs(v)
+	})
+}
+
+// UpdateSiteMs sets the "site_ms" field to the value that was provided on create.
+func (u *UsageLogUpsertBulk) UpdateSiteMs() *UsageLogUpsertBulk {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.UpdateSiteMs()
+	})
+}
+
+// ClearSiteMs clears the value of the "site_ms" field.
+func (u *UsageLogUpsertBulk) ClearSiteMs() *UsageLogUpsertBulk {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.ClearSiteMs()
+	})
+}
+
+// SetUpstreamMs sets the "upstream_ms" field.
+func (u *UsageLogUpsertBulk) SetUpstreamMs(v int) *UsageLogUpsertBulk {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.SetUpstreamMs(v)
+	})
+}
+
+// AddUpstreamMs adds v to the "upstream_ms" field.
+func (u *UsageLogUpsertBulk) AddUpstreamMs(v int) *UsageLogUpsertBulk {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.AddUpstreamMs(v)
+	})
+}
+
+// UpdateUpstreamMs sets the "upstream_ms" field to the value that was provided on create.
+func (u *UsageLogUpsertBulk) UpdateUpstreamMs() *UsageLogUpsertBulk {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.UpdateUpstreamMs()
+	})
+}
+
+// ClearUpstreamMs clears the value of the "upstream_ms" field.
+func (u *UsageLogUpsertBulk) ClearUpstreamMs() *UsageLogUpsertBulk {
+	return u.Update(func(s *UsageLogUpsert) {
+		s.ClearUpstreamMs()
 	})
 }
 

@@ -235,6 +235,21 @@ func FirstTokenMs(v int) predicate.UsageLog {
 	return predicate.UsageLog(sql.FieldEQ(FieldFirstTokenMs, v))
 }
 
+// UploadMs applies equality check predicate on the "upload_ms" field. It's identical to UploadMsEQ.
+func UploadMs(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldEQ(FieldUploadMs, v))
+}
+
+// SiteMs applies equality check predicate on the "site_ms" field. It's identical to SiteMsEQ.
+func SiteMs(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldEQ(FieldSiteMs, v))
+}
+
+// UpstreamMs applies equality check predicate on the "upstream_ms" field. It's identical to UpstreamMsEQ.
+func UpstreamMs(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldEQ(FieldUpstreamMs, v))
+}
+
 // UserAgent applies equality check predicate on the "user_agent" field. It's identical to UserAgentEQ.
 func UserAgent(v string) predicate.UsageLog {
 	return predicate.UsageLog(sql.FieldEQ(FieldUserAgent, v))
@@ -1873,6 +1888,156 @@ func FirstTokenMsIsNil() predicate.UsageLog {
 // FirstTokenMsNotNil applies the NotNil predicate on the "first_token_ms" field.
 func FirstTokenMsNotNil() predicate.UsageLog {
 	return predicate.UsageLog(sql.FieldNotNull(FieldFirstTokenMs))
+}
+
+// UploadMsEQ applies the EQ predicate on the "upload_ms" field.
+func UploadMsEQ(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldEQ(FieldUploadMs, v))
+}
+
+// UploadMsNEQ applies the NEQ predicate on the "upload_ms" field.
+func UploadMsNEQ(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldNEQ(FieldUploadMs, v))
+}
+
+// UploadMsIn applies the In predicate on the "upload_ms" field.
+func UploadMsIn(vs ...int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldIn(FieldUploadMs, vs...))
+}
+
+// UploadMsNotIn applies the NotIn predicate on the "upload_ms" field.
+func UploadMsNotIn(vs ...int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldNotIn(FieldUploadMs, vs...))
+}
+
+// UploadMsGT applies the GT predicate on the "upload_ms" field.
+func UploadMsGT(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldGT(FieldUploadMs, v))
+}
+
+// UploadMsGTE applies the GTE predicate on the "upload_ms" field.
+func UploadMsGTE(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldGTE(FieldUploadMs, v))
+}
+
+// UploadMsLT applies the LT predicate on the "upload_ms" field.
+func UploadMsLT(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldLT(FieldUploadMs, v))
+}
+
+// UploadMsLTE applies the LTE predicate on the "upload_ms" field.
+func UploadMsLTE(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldLTE(FieldUploadMs, v))
+}
+
+// UploadMsIsNil applies the IsNil predicate on the "upload_ms" field.
+func UploadMsIsNil() predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldIsNull(FieldUploadMs))
+}
+
+// UploadMsNotNil applies the NotNil predicate on the "upload_ms" field.
+func UploadMsNotNil() predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldNotNull(FieldUploadMs))
+}
+
+// SiteMsEQ applies the EQ predicate on the "site_ms" field.
+func SiteMsEQ(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldEQ(FieldSiteMs, v))
+}
+
+// SiteMsNEQ applies the NEQ predicate on the "site_ms" field.
+func SiteMsNEQ(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldNEQ(FieldSiteMs, v))
+}
+
+// SiteMsIn applies the In predicate on the "site_ms" field.
+func SiteMsIn(vs ...int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldIn(FieldSiteMs, vs...))
+}
+
+// SiteMsNotIn applies the NotIn predicate on the "site_ms" field.
+func SiteMsNotIn(vs ...int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldNotIn(FieldSiteMs, vs...))
+}
+
+// SiteMsGT applies the GT predicate on the "site_ms" field.
+func SiteMsGT(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldGT(FieldSiteMs, v))
+}
+
+// SiteMsGTE applies the GTE predicate on the "site_ms" field.
+func SiteMsGTE(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldGTE(FieldSiteMs, v))
+}
+
+// SiteMsLT applies the LT predicate on the "site_ms" field.
+func SiteMsLT(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldLT(FieldSiteMs, v))
+}
+
+// SiteMsLTE applies the LTE predicate on the "site_ms" field.
+func SiteMsLTE(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldLTE(FieldSiteMs, v))
+}
+
+// SiteMsIsNil applies the IsNil predicate on the "site_ms" field.
+func SiteMsIsNil() predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldIsNull(FieldSiteMs))
+}
+
+// SiteMsNotNil applies the NotNil predicate on the "site_ms" field.
+func SiteMsNotNil() predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldNotNull(FieldSiteMs))
+}
+
+// UpstreamMsEQ applies the EQ predicate on the "upstream_ms" field.
+func UpstreamMsEQ(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldEQ(FieldUpstreamMs, v))
+}
+
+// UpstreamMsNEQ applies the NEQ predicate on the "upstream_ms" field.
+func UpstreamMsNEQ(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldNEQ(FieldUpstreamMs, v))
+}
+
+// UpstreamMsIn applies the In predicate on the "upstream_ms" field.
+func UpstreamMsIn(vs ...int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldIn(FieldUpstreamMs, vs...))
+}
+
+// UpstreamMsNotIn applies the NotIn predicate on the "upstream_ms" field.
+func UpstreamMsNotIn(vs ...int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldNotIn(FieldUpstreamMs, vs...))
+}
+
+// UpstreamMsGT applies the GT predicate on the "upstream_ms" field.
+func UpstreamMsGT(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldGT(FieldUpstreamMs, v))
+}
+
+// UpstreamMsGTE applies the GTE predicate on the "upstream_ms" field.
+func UpstreamMsGTE(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldGTE(FieldUpstreamMs, v))
+}
+
+// UpstreamMsLT applies the LT predicate on the "upstream_ms" field.
+func UpstreamMsLT(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldLT(FieldUpstreamMs, v))
+}
+
+// UpstreamMsLTE applies the LTE predicate on the "upstream_ms" field.
+func UpstreamMsLTE(v int) predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldLTE(FieldUpstreamMs, v))
+}
+
+// UpstreamMsIsNil applies the IsNil predicate on the "upstream_ms" field.
+func UpstreamMsIsNil() predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldIsNull(FieldUpstreamMs))
+}
+
+// UpstreamMsNotNil applies the NotNil predicate on the "upstream_ms" field.
+func UpstreamMsNotNil() predicate.UsageLog {
+	return predicate.UsageLog(sql.FieldNotNull(FieldUpstreamMs))
 }
 
 // UserAgentEQ applies the EQ predicate on the "user_agent" field.

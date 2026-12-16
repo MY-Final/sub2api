@@ -754,6 +754,87 @@ func (_u *UsageLogUpdate) ClearFirstTokenMs() *UsageLogUpdate {
 	return _u
 }
 
+// SetUploadMs sets the "upload_ms" field.
+func (_u *UsageLogUpdate) SetUploadMs(v int) *UsageLogUpdate {
+	_u.mutation.ResetUploadMs()
+	_u.mutation.SetUploadMs(v)
+	return _u
+}
+
+// SetNillableUploadMs sets the "upload_ms" field if the given value is not nil.
+func (_u *UsageLogUpdate) SetNillableUploadMs(v *int) *UsageLogUpdate {
+	if v != nil {
+		_u.SetUploadMs(*v)
+	}
+	return _u
+}
+
+// AddUploadMs adds value to the "upload_ms" field.
+func (_u *UsageLogUpdate) AddUploadMs(v int) *UsageLogUpdate {
+	_u.mutation.AddUploadMs(v)
+	return _u
+}
+
+// ClearUploadMs clears the value of the "upload_ms" field.
+func (_u *UsageLogUpdate) ClearUploadMs() *UsageLogUpdate {
+	_u.mutation.ClearUploadMs()
+	return _u
+}
+
+// SetSiteMs sets the "site_ms" field.
+func (_u *UsageLogUpdate) SetSiteMs(v int) *UsageLogUpdate {
+	_u.mutation.ResetSiteMs()
+	_u.mutation.SetSiteMs(v)
+	return _u
+}
+
+// SetNillableSiteMs sets the "site_ms" field if the given value is not nil.
+func (_u *UsageLogUpdate) SetNillableSiteMs(v *int) *UsageLogUpdate {
+	if v != nil {
+		_u.SetSiteMs(*v)
+	}
+	return _u
+}
+
+// AddSiteMs adds value to the "site_ms" field.
+func (_u *UsageLogUpdate) AddSiteMs(v int) *UsageLogUpdate {
+	_u.mutation.AddSiteMs(v)
+	return _u
+}
+
+// ClearSiteMs clears the value of the "site_ms" field.
+func (_u *UsageLogUpdate) ClearSiteMs() *UsageLogUpdate {
+	_u.mutation.ClearSiteMs()
+	return _u
+}
+
+// SetUpstreamMs sets the "upstream_ms" field.
+func (_u *UsageLogUpdate) SetUpstreamMs(v int) *UsageLogUpdate {
+	_u.mutation.ResetUpstreamMs()
+	_u.mutation.SetUpstreamMs(v)
+	return _u
+}
+
+// SetNillableUpstreamMs sets the "upstream_ms" field if the given value is not nil.
+func (_u *UsageLogUpdate) SetNillableUpstreamMs(v *int) *UsageLogUpdate {
+	if v != nil {
+		_u.SetUpstreamMs(*v)
+	}
+	return _u
+}
+
+// AddUpstreamMs adds value to the "upstream_ms" field.
+func (_u *UsageLogUpdate) AddUpstreamMs(v int) *UsageLogUpdate {
+	_u.mutation.AddUpstreamMs(v)
+	return _u
+}
+
+// ClearUpstreamMs clears the value of the "upstream_ms" field.
+func (_u *UsageLogUpdate) ClearUpstreamMs() *UsageLogUpdate {
+	_u.mutation.ClearUpstreamMs()
+	return _u
+}
+
 // SetUserAgent sets the "user_agent" field.
 func (_u *UsageLogUpdate) SetUserAgent(v string) *UsageLogUpdate {
 	_u.mutation.SetUserAgent(v)
@@ -1362,6 +1443,33 @@ func (_u *UsageLogUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.FirstTokenMsCleared() {
 		_spec.ClearField(usagelog.FieldFirstTokenMs, field.TypeInt)
+	}
+	if value, ok := _u.mutation.UploadMs(); ok {
+		_spec.SetField(usagelog.FieldUploadMs, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedUploadMs(); ok {
+		_spec.AddField(usagelog.FieldUploadMs, field.TypeInt, value)
+	}
+	if _u.mutation.UploadMsCleared() {
+		_spec.ClearField(usagelog.FieldUploadMs, field.TypeInt)
+	}
+	if value, ok := _u.mutation.SiteMs(); ok {
+		_spec.SetField(usagelog.FieldSiteMs, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedSiteMs(); ok {
+		_spec.AddField(usagelog.FieldSiteMs, field.TypeInt, value)
+	}
+	if _u.mutation.SiteMsCleared() {
+		_spec.ClearField(usagelog.FieldSiteMs, field.TypeInt)
+	}
+	if value, ok := _u.mutation.UpstreamMs(); ok {
+		_spec.SetField(usagelog.FieldUpstreamMs, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedUpstreamMs(); ok {
+		_spec.AddField(usagelog.FieldUpstreamMs, field.TypeInt, value)
+	}
+	if _u.mutation.UpstreamMsCleared() {
+		_spec.ClearField(usagelog.FieldUpstreamMs, field.TypeInt)
 	}
 	if value, ok := _u.mutation.UserAgent(); ok {
 		_spec.SetField(usagelog.FieldUserAgent, field.TypeString, value)
@@ -2322,6 +2430,87 @@ func (_u *UsageLogUpdateOne) ClearFirstTokenMs() *UsageLogUpdateOne {
 	return _u
 }
 
+// SetUploadMs sets the "upload_ms" field.
+func (_u *UsageLogUpdateOne) SetUploadMs(v int) *UsageLogUpdateOne {
+	_u.mutation.ResetUploadMs()
+	_u.mutation.SetUploadMs(v)
+	return _u
+}
+
+// SetNillableUploadMs sets the "upload_ms" field if the given value is not nil.
+func (_u *UsageLogUpdateOne) SetNillableUploadMs(v *int) *UsageLogUpdateOne {
+	if v != nil {
+		_u.SetUploadMs(*v)
+	}
+	return _u
+}
+
+// AddUploadMs adds value to the "upload_ms" field.
+func (_u *UsageLogUpdateOne) AddUploadMs(v int) *UsageLogUpdateOne {
+	_u.mutation.AddUploadMs(v)
+	return _u
+}
+
+// ClearUploadMs clears the value of the "upload_ms" field.
+func (_u *UsageLogUpdateOne) ClearUploadMs() *UsageLogUpdateOne {
+	_u.mutation.ClearUploadMs()
+	return _u
+}
+
+// SetSiteMs sets the "site_ms" field.
+func (_u *UsageLogUpdateOne) SetSiteMs(v int) *UsageLogUpdateOne {
+	_u.mutation.ResetSiteMs()
+	_u.mutation.SetSiteMs(v)
+	return _u
+}
+
+// SetNillableSiteMs sets the "site_ms" field if the given value is not nil.
+func (_u *UsageLogUpdateOne) SetNillableSiteMs(v *int) *UsageLogUpdateOne {
+	if v != nil {
+		_u.SetSiteMs(*v)
+	}
+	return _u
+}
+
+// AddSiteMs adds value to the "site_ms" field.
+func (_u *UsageLogUpdateOne) AddSiteMs(v int) *UsageLogUpdateOne {
+	_u.mutation.AddSiteMs(v)
+	return _u
+}
+
+// ClearSiteMs clears the value of the "site_ms" field.
+func (_u *UsageLogUpdateOne) ClearSiteMs() *UsageLogUpdateOne {
+	_u.mutation.ClearSiteMs()
+	return _u
+}
+
+// SetUpstreamMs sets the "upstream_ms" field.
+func (_u *UsageLogUpdateOne) SetUpstreamMs(v int) *UsageLogUpdateOne {
+	_u.mutation.ResetUpstreamMs()
+	_u.mutation.SetUpstreamMs(v)
+	return _u
+}
+
+// SetNillableUpstreamMs sets the "upstream_ms" field if the given value is not nil.
+func (_u *UsageLogUpdateOne) SetNillableUpstreamMs(v *int) *UsageLogUpdateOne {
+	if v != nil {
+		_u.SetUpstreamMs(*v)
+	}
+	return _u
+}
+
+// AddUpstreamMs adds value to the "upstream_ms" field.
+func (_u *UsageLogUpdateOne) AddUpstreamMs(v int) *UsageLogUpdateOne {
+	_u.mutation.AddUpstreamMs(v)
+	return _u
+}
+
+// ClearUpstreamMs clears the value of the "upstream_ms" field.
+func (_u *UsageLogUpdateOne) ClearUpstreamMs() *UsageLogUpdateOne {
+	_u.mutation.ClearUpstreamMs()
+	return _u
+}
+
 // SetUserAgent sets the "user_agent" field.
 func (_u *UsageLogUpdateOne) SetUserAgent(v string) *UsageLogUpdateOne {
 	_u.mutation.SetUserAgent(v)
@@ -2960,6 +3149,33 @@ func (_u *UsageLogUpdateOne) sqlSave(ctx context.Context) (_node *UsageLog, err 
 	}
 	if _u.mutation.FirstTokenMsCleared() {
 		_spec.ClearField(usagelog.FieldFirstTokenMs, field.TypeInt)
+	}
+	if value, ok := _u.mutation.UploadMs(); ok {
+		_spec.SetField(usagelog.FieldUploadMs, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedUploadMs(); ok {
+		_spec.AddField(usagelog.FieldUploadMs, field.TypeInt, value)
+	}
+	if _u.mutation.UploadMsCleared() {
+		_spec.ClearField(usagelog.FieldUploadMs, field.TypeInt)
+	}
+	if value, ok := _u.mutation.SiteMs(); ok {
+		_spec.SetField(usagelog.FieldSiteMs, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedSiteMs(); ok {
+		_spec.AddField(usagelog.FieldSiteMs, field.TypeInt, value)
+	}
+	if _u.mutation.SiteMsCleared() {
+		_spec.ClearField(usagelog.FieldSiteMs, field.TypeInt)
+	}
+	if value, ok := _u.mutation.UpstreamMs(); ok {
+		_spec.SetField(usagelog.FieldUpstreamMs, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedUpstreamMs(); ok {
+		_spec.AddField(usagelog.FieldUpstreamMs, field.TypeInt, value)
+	}
+	if _u.mutation.UpstreamMsCleared() {
+		_spec.ClearField(usagelog.FieldUpstreamMs, field.TypeInt)
 	}
 	if value, ok := _u.mutation.UserAgent(); ok {
 		_spec.SetField(usagelog.FieldUserAgent, field.TypeString, value)

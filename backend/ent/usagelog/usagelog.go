@@ -86,6 +86,12 @@ const (
 	FieldDurationMs = "duration_ms"
 	// FieldFirstTokenMs holds the string denoting the first_token_ms field in the database.
 	FieldFirstTokenMs = "first_token_ms"
+	// FieldUploadMs holds the string denoting the upload_ms field in the database.
+	FieldUploadMs = "upload_ms"
+	// FieldSiteMs holds the string denoting the site_ms field in the database.
+	FieldSiteMs = "site_ms"
+	// FieldUpstreamMs holds the string denoting the upstream_ms field in the database.
+	FieldUpstreamMs = "upstream_ms"
 	// FieldUserAgent holds the string denoting the user_agent field in the database.
 	FieldUserAgent = "user_agent"
 	// FieldIPAddress holds the string denoting the ip_address field in the database.
@@ -200,6 +206,9 @@ var Columns = []string{
 	FieldStream,
 	FieldDurationMs,
 	FieldFirstTokenMs,
+	FieldUploadMs,
+	FieldSiteMs,
+	FieldUpstreamMs,
 	FieldUserAgent,
 	FieldIPAddress,
 	FieldImageCount,
@@ -488,6 +497,21 @@ func ByDurationMs(opts ...sql.OrderTermOption) OrderOption {
 // ByFirstTokenMs orders the results by the first_token_ms field.
 func ByFirstTokenMs(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldFirstTokenMs, opts...).ToFunc()
+}
+
+// ByUploadMs orders the results by the upload_ms field.
+func ByUploadMs(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUploadMs, opts...).ToFunc()
+}
+
+// BySiteMs orders the results by the site_ms field.
+func BySiteMs(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSiteMs, opts...).ToFunc()
+}
+
+// ByUpstreamMs orders the results by the upstream_ms field.
+func ByUpstreamMs(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUpstreamMs, opts...).ToFunc()
 }
 
 // ByUserAgent orders the results by the user_agent field.

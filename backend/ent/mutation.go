@@ -44917,6 +44917,12 @@ type UsageLogMutation struct {
 	addduration_ms               *int
 	first_token_ms               *int
 	addfirst_token_ms            *int
+	upload_ms                    *int
+	addupload_ms                 *int
+	site_ms                      *int
+	addsite_ms                   *int
+	upstream_ms                  *int
+	addupstream_ms               *int
 	user_agent                   *string
 	ip_address                   *string
 	image_count                  *int
@@ -46916,6 +46922,216 @@ func (m *UsageLogMutation) ResetFirstTokenMs() {
 	delete(m.clearedFields, usagelog.FieldFirstTokenMs)
 }
 
+// SetUploadMs sets the "upload_ms" field.
+func (m *UsageLogMutation) SetUploadMs(i int) {
+	m.upload_ms = &i
+	m.addupload_ms = nil
+}
+
+// UploadMs returns the value of the "upload_ms" field in the mutation.
+func (m *UsageLogMutation) UploadMs() (r int, exists bool) {
+	v := m.upload_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUploadMs returns the old "upload_ms" field's value of the UsageLog entity.
+// If the UsageLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLogMutation) OldUploadMs(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUploadMs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUploadMs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUploadMs: %w", err)
+	}
+	return oldValue.UploadMs, nil
+}
+
+// AddUploadMs adds i to the "upload_ms" field.
+func (m *UsageLogMutation) AddUploadMs(i int) {
+	if m.addupload_ms != nil {
+		*m.addupload_ms += i
+	} else {
+		m.addupload_ms = &i
+	}
+}
+
+// AddedUploadMs returns the value that was added to the "upload_ms" field in this mutation.
+func (m *UsageLogMutation) AddedUploadMs() (r int, exists bool) {
+	v := m.addupload_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearUploadMs clears the value of the "upload_ms" field.
+func (m *UsageLogMutation) ClearUploadMs() {
+	m.upload_ms = nil
+	m.addupload_ms = nil
+	m.clearedFields[usagelog.FieldUploadMs] = struct{}{}
+}
+
+// UploadMsCleared returns if the "upload_ms" field was cleared in this mutation.
+func (m *UsageLogMutation) UploadMsCleared() bool {
+	_, ok := m.clearedFields[usagelog.FieldUploadMs]
+	return ok
+}
+
+// ResetUploadMs resets all changes to the "upload_ms" field.
+func (m *UsageLogMutation) ResetUploadMs() {
+	m.upload_ms = nil
+	m.addupload_ms = nil
+	delete(m.clearedFields, usagelog.FieldUploadMs)
+}
+
+// SetSiteMs sets the "site_ms" field.
+func (m *UsageLogMutation) SetSiteMs(i int) {
+	m.site_ms = &i
+	m.addsite_ms = nil
+}
+
+// SiteMs returns the value of the "site_ms" field in the mutation.
+func (m *UsageLogMutation) SiteMs() (r int, exists bool) {
+	v := m.site_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSiteMs returns the old "site_ms" field's value of the UsageLog entity.
+// If the UsageLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLogMutation) OldSiteMs(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSiteMs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSiteMs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSiteMs: %w", err)
+	}
+	return oldValue.SiteMs, nil
+}
+
+// AddSiteMs adds i to the "site_ms" field.
+func (m *UsageLogMutation) AddSiteMs(i int) {
+	if m.addsite_ms != nil {
+		*m.addsite_ms += i
+	} else {
+		m.addsite_ms = &i
+	}
+}
+
+// AddedSiteMs returns the value that was added to the "site_ms" field in this mutation.
+func (m *UsageLogMutation) AddedSiteMs() (r int, exists bool) {
+	v := m.addsite_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSiteMs clears the value of the "site_ms" field.
+func (m *UsageLogMutation) ClearSiteMs() {
+	m.site_ms = nil
+	m.addsite_ms = nil
+	m.clearedFields[usagelog.FieldSiteMs] = struct{}{}
+}
+
+// SiteMsCleared returns if the "site_ms" field was cleared in this mutation.
+func (m *UsageLogMutation) SiteMsCleared() bool {
+	_, ok := m.clearedFields[usagelog.FieldSiteMs]
+	return ok
+}
+
+// ResetSiteMs resets all changes to the "site_ms" field.
+func (m *UsageLogMutation) ResetSiteMs() {
+	m.site_ms = nil
+	m.addsite_ms = nil
+	delete(m.clearedFields, usagelog.FieldSiteMs)
+}
+
+// SetUpstreamMs sets the "upstream_ms" field.
+func (m *UsageLogMutation) SetUpstreamMs(i int) {
+	m.upstream_ms = &i
+	m.addupstream_ms = nil
+}
+
+// UpstreamMs returns the value of the "upstream_ms" field in the mutation.
+func (m *UsageLogMutation) UpstreamMs() (r int, exists bool) {
+	v := m.upstream_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpstreamMs returns the old "upstream_ms" field's value of the UsageLog entity.
+// If the UsageLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UsageLogMutation) OldUpstreamMs(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpstreamMs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpstreamMs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpstreamMs: %w", err)
+	}
+	return oldValue.UpstreamMs, nil
+}
+
+// AddUpstreamMs adds i to the "upstream_ms" field.
+func (m *UsageLogMutation) AddUpstreamMs(i int) {
+	if m.addupstream_ms != nil {
+		*m.addupstream_ms += i
+	} else {
+		m.addupstream_ms = &i
+	}
+}
+
+// AddedUpstreamMs returns the value that was added to the "upstream_ms" field in this mutation.
+func (m *UsageLogMutation) AddedUpstreamMs() (r int, exists bool) {
+	v := m.addupstream_ms
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearUpstreamMs clears the value of the "upstream_ms" field.
+func (m *UsageLogMutation) ClearUpstreamMs() {
+	m.upstream_ms = nil
+	m.addupstream_ms = nil
+	m.clearedFields[usagelog.FieldUpstreamMs] = struct{}{}
+}
+
+// UpstreamMsCleared returns if the "upstream_ms" field was cleared in this mutation.
+func (m *UsageLogMutation) UpstreamMsCleared() bool {
+	_, ok := m.clearedFields[usagelog.FieldUpstreamMs]
+	return ok
+}
+
+// ResetUpstreamMs resets all changes to the "upstream_ms" field.
+func (m *UsageLogMutation) ResetUpstreamMs() {
+	m.upstream_ms = nil
+	m.addupstream_ms = nil
+	delete(m.clearedFields, usagelog.FieldUpstreamMs)
+}
+
 // SetUserAgent sets the "user_agent" field.
 func (m *UsageLogMutation) SetUserAgent(s string) {
 	m.user_agent = &s
@@ -47731,7 +47947,7 @@ func (m *UsageLogMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UsageLogMutation) Fields() []string {
-	fields := make([]string, 0, 49)
+	fields := make([]string, 0, 52)
 	if m.user != nil {
 		fields = append(fields, usagelog.FieldUserID)
 	}
@@ -47839,6 +48055,15 @@ func (m *UsageLogMutation) Fields() []string {
 	}
 	if m.first_token_ms != nil {
 		fields = append(fields, usagelog.FieldFirstTokenMs)
+	}
+	if m.upload_ms != nil {
+		fields = append(fields, usagelog.FieldUploadMs)
+	}
+	if m.site_ms != nil {
+		fields = append(fields, usagelog.FieldSiteMs)
+	}
+	if m.upstream_ms != nil {
+		fields = append(fields, usagelog.FieldUpstreamMs)
 	}
 	if m.user_agent != nil {
 		fields = append(fields, usagelog.FieldUserAgent)
@@ -47959,6 +48184,12 @@ func (m *UsageLogMutation) Field(name string) (ent.Value, bool) {
 		return m.DurationMs()
 	case usagelog.FieldFirstTokenMs:
 		return m.FirstTokenMs()
+	case usagelog.FieldUploadMs:
+		return m.UploadMs()
+	case usagelog.FieldSiteMs:
+		return m.SiteMs()
+	case usagelog.FieldUpstreamMs:
+		return m.UpstreamMs()
 	case usagelog.FieldUserAgent:
 		return m.UserAgent()
 	case usagelog.FieldIPAddress:
@@ -48066,6 +48297,12 @@ func (m *UsageLogMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldDurationMs(ctx)
 	case usagelog.FieldFirstTokenMs:
 		return m.OldFirstTokenMs(ctx)
+	case usagelog.FieldUploadMs:
+		return m.OldUploadMs(ctx)
+	case usagelog.FieldSiteMs:
+		return m.OldSiteMs(ctx)
+	case usagelog.FieldUpstreamMs:
+		return m.OldUpstreamMs(ctx)
 	case usagelog.FieldUserAgent:
 		return m.OldUserAgent(ctx)
 	case usagelog.FieldIPAddress:
@@ -48353,6 +48590,27 @@ func (m *UsageLogMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetFirstTokenMs(v)
 		return nil
+	case usagelog.FieldUploadMs:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUploadMs(v)
+		return nil
+	case usagelog.FieldSiteMs:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSiteMs(v)
+		return nil
+	case usagelog.FieldUpstreamMs:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpstreamMs(v)
+		return nil
 	case usagelog.FieldUserAgent:
 		v, ok := value.(string)
 		if !ok {
@@ -48512,6 +48770,15 @@ func (m *UsageLogMutation) AddedFields() []string {
 	if m.addfirst_token_ms != nil {
 		fields = append(fields, usagelog.FieldFirstTokenMs)
 	}
+	if m.addupload_ms != nil {
+		fields = append(fields, usagelog.FieldUploadMs)
+	}
+	if m.addsite_ms != nil {
+		fields = append(fields, usagelog.FieldSiteMs)
+	}
+	if m.addupstream_ms != nil {
+		fields = append(fields, usagelog.FieldUpstreamMs)
+	}
 	if m.addimage_count != nil {
 		fields = append(fields, usagelog.FieldImageCount)
 	}
@@ -48569,6 +48836,12 @@ func (m *UsageLogMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedDurationMs()
 	case usagelog.FieldFirstTokenMs:
 		return m.AddedFirstTokenMs()
+	case usagelog.FieldUploadMs:
+		return m.AddedUploadMs()
+	case usagelog.FieldSiteMs:
+		return m.AddedSiteMs()
+	case usagelog.FieldUpstreamMs:
+		return m.AddedUpstreamMs()
 	case usagelog.FieldImageCount:
 		return m.AddedImageCount()
 	case usagelog.FieldVideoCount:
@@ -48724,6 +48997,27 @@ func (m *UsageLogMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddFirstTokenMs(v)
 		return nil
+	case usagelog.FieldUploadMs:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUploadMs(v)
+		return nil
+	case usagelog.FieldSiteMs:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSiteMs(v)
+		return nil
+	case usagelog.FieldUpstreamMs:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUpstreamMs(v)
+		return nil
 	case usagelog.FieldImageCount:
 		v, ok := value.(int)
 		if !ok {
@@ -48791,6 +49085,15 @@ func (m *UsageLogMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(usagelog.FieldFirstTokenMs) {
 		fields = append(fields, usagelog.FieldFirstTokenMs)
+	}
+	if m.FieldCleared(usagelog.FieldUploadMs) {
+		fields = append(fields, usagelog.FieldUploadMs)
+	}
+	if m.FieldCleared(usagelog.FieldSiteMs) {
+		fields = append(fields, usagelog.FieldSiteMs)
+	}
+	if m.FieldCleared(usagelog.FieldUpstreamMs) {
+		fields = append(fields, usagelog.FieldUpstreamMs)
 	}
 	if m.FieldCleared(usagelog.FieldUserAgent) {
 		fields = append(fields, usagelog.FieldUserAgent)
@@ -48871,6 +49174,15 @@ func (m *UsageLogMutation) ClearField(name string) error {
 		return nil
 	case usagelog.FieldFirstTokenMs:
 		m.ClearFirstTokenMs()
+		return nil
+	case usagelog.FieldUploadMs:
+		m.ClearUploadMs()
+		return nil
+	case usagelog.FieldSiteMs:
+		m.ClearSiteMs()
+		return nil
+	case usagelog.FieldUpstreamMs:
+		m.ClearUpstreamMs()
 		return nil
 	case usagelog.FieldUserAgent:
 		m.ClearUserAgent()
@@ -49014,6 +49326,15 @@ func (m *UsageLogMutation) ResetField(name string) error {
 		return nil
 	case usagelog.FieldFirstTokenMs:
 		m.ResetFirstTokenMs()
+		return nil
+	case usagelog.FieldUploadMs:
+		m.ResetUploadMs()
+		return nil
+	case usagelog.FieldSiteMs:
+		m.ResetSiteMs()
+		return nil
+	case usagelog.FieldUpstreamMs:
+		m.ResetUpstreamMs()
 		return nil
 	case usagelog.FieldUserAgent:
 		m.ResetUserAgent()
