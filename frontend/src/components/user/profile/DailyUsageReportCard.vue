@@ -52,31 +52,18 @@ import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDailyUsageReportPreference } from '@/features/usage-report/useDailyUsageReportPreference'
 
-const { locale } = useI18n()
+const { t } = useI18n()
 const { preferences, loading, saving, error, load, setEnabled } = useDailyUsageReportPreference()
 
-const isChinese = computed(() => locale.value.toLowerCase().startsWith('zh'))
-const copy = computed(() =>
-  isChinese.value
-    ? {
-        title: '每日用量日报',
-        description: '每天北京时间 22:00 统计当日 00:00 至 22:00 的用量并发送汇总，可在本页关闭。',
-        switchLabel: '接收每日用量日报',
-        switchHint: '关闭后，尚未发送的日报快照会立即取消。',
-        windowNote: '统计窗口为北京时间 00:00 至 22:00，窗口结束后发送给已验证的通知邮箱。',
-        recipientsLabel: '日报收件邮箱',
-        noRecipient: '当前没有已验证且启用的通知邮箱。邮箱绑定提醒设置与日报开关互不影响。',
-      }
-    : {
-        title: 'Daily usage report',
-        description: 'Receive a daily summary of the completed usage window by email.',
-        switchLabel: 'Receive daily usage report',
-        switchHint: 'Turning this off cancels snapshots that have not been sent yet.',
-        windowNote: 'The window runs from 00:00 to 22:00 UTC+8 and is sent to verified notification emails after it closes.',
-        recipientsLabel: 'Report recipients',
-        noRecipient: 'No verified, enabled notification email is available. Email binding reminder settings are independent of this switch.',
-      },
-)
+const copy = computed(() => ({
+  title: t('profile.dailyUsageReport.title'),
+  description: t('profile.dailyUsageReport.description'),
+  switchLabel: t('profile.dailyUsageReport.switchLabel'),
+  switchHint: t('profile.dailyUsageReport.switchHint'),
+  windowNote: t('profile.dailyUsageReport.windowNote'),
+  recipientsLabel: t('profile.dailyUsageReport.recipientsLabel'),
+  noRecipient: t('profile.dailyUsageReport.noRecipient'),
+}))
 
 const enabled = computed(() => preferences.value?.usage_report_enabled ?? false)
 const recipients = computed(() => preferences.value?.email_binding_prompt.verified_emails ?? [])

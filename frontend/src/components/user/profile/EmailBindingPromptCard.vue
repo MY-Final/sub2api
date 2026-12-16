@@ -58,29 +58,17 @@ const emit = defineEmits<{
   (event: 'bind-email'): void
 }>()
 
-const { locale } = useI18n()
+const { t } = useI18n()
 const { state, acting, error, load, act: applyAction } = useEmailBindingPrompt()
 
-const isChinese = computed(() => locale.value.toLowerCase().startsWith('zh'))
-const copy = computed(() =>
-  isChinese.value
-    ? {
-        title: '绑定通知邮箱',
-        description: '当前没有已验证的通知邮箱，绑定后可接收每日用量日报与重要通知。',
-        bind: '前往绑定邮箱',
-        snoozeToday: '稍后（今日）',
-        snoozeWeek: '稍后（本周）',
-        off: '不再提示',
-      }
-    : {
-        title: 'Bind a notification email',
-        description: 'No verified notification email is available yet. Bind one to receive daily usage reports and important notices.',
-        bind: 'Bind email',
-        snoozeToday: 'Later today',
-        snoozeWeek: 'Later this week',
-        off: 'Do not remind me',
-      },
-)
+const copy = computed(() => ({
+  title: t('profile.emailBindingPrompt.title'),
+  description: t('profile.emailBindingPrompt.description'),
+  bind: t('profile.emailBindingPrompt.bind'),
+  snoozeToday: t('profile.emailBindingPrompt.snoozeToday'),
+  snoozeWeek: t('profile.emailBindingPrompt.snoozeWeek'),
+  off: t('profile.emailBindingPrompt.off'),
+}))
 
 async function act(action: EmailReminderAction) {
   await applyAction(action)

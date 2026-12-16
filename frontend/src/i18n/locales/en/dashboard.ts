@@ -1114,7 +1114,24 @@ export default {
         avatar: 'Avatar is currently synced from {providerName}',
         username: 'Nickname is currently synced from {providerName}',
       },
-    }
+    },
+    dailyUsageReport: {
+      title: 'Daily usage report',
+      description: 'Receive a daily summary of the completed usage window by email.',
+      switchLabel: 'Receive daily usage report',
+      switchHint: 'Turning this off cancels snapshots that have not been sent yet.',
+      windowNote: 'The window runs from 00:00 to 22:00 UTC+8 and is sent to verified notification emails after it closes.',
+      recipientsLabel: 'Report recipients',
+      noRecipient: 'No verified, enabled notification email is available. Email binding reminder settings are independent of this switch.',
+    },
+    emailBindingPrompt: {
+      title: 'Bind a notification email',
+      description: 'No verified notification email is available yet. Bind one to receive daily usage reports and important notices.',
+      bind: 'Bind email',
+      snoozeToday: 'Later today',
+      snoozeWeek: 'Later this week',
+      off: 'Do not remind me',
+    },
   },
 
   // Empty States

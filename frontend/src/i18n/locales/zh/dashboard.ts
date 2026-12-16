@@ -1118,7 +1118,24 @@ export default {
         avatar: '头像当前来自 {providerName}',
         username: '昵称当前来自 {providerName}',
       },
-    }
+    },
+    dailyUsageReport: {
+      title: '每日用量日报',
+      description: '每天北京时间 22:00 统计当日 00:00 至 22:00 的用量并发送汇总，可在本页关闭。',
+      switchLabel: '接收每日用量日报',
+      switchHint: '关闭后，尚未发送的日报快照会立即取消。',
+      windowNote: '统计窗口为北京时间 00:00 至 22:00，窗口结束后发送给已验证的通知邮箱。',
+      recipientsLabel: '日报收件邮箱',
+      noRecipient: '当前没有已验证且启用的通知邮箱。邮箱绑定提醒设置与日报开关互不影响。',
+    },
+    emailBindingPrompt: {
+      title: '绑定通知邮箱',
+      description: '当前没有已验证的通知邮箱，绑定后可接收每日用量日报与重要通知。',
+      bind: '前往绑定邮箱',
+      snoozeToday: '稍后（今日）',
+      snoozeWeek: '稍后（本周）',
+      off: '不再提示',
+    },
   },
 
   // Empty States

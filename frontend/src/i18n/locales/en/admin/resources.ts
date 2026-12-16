@@ -427,6 +427,10 @@ export default {
         balanceValue: 'Balance threshold',
         selectPackages: 'Select packages'
       },
+      imageEditor: {
+        label: 'Announcement images',
+        limitExceeded: 'An announcement can contain at most {max} images'
+      },
       operators: {
         gt: '>',
         gte: '≥',

@@ -424,6 +424,10 @@ export default {
         balanceValue: '余额阈值',
         selectPackages: '选择套餐'
       },
+      imageEditor: {
+        label: '公告图片',
+        limitExceeded: '每条公告最多上传 {max} 张图片'
+      },
       operators: {
         gt: '>',
         gte: '≥',

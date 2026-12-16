@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-2">
     <div class="flex items-center justify-between gap-2">
-      <label class="input-label">{{ imageLabel }}</label>
+      <label class="input-label">{{ t('admin.announcements.imageEditor.label') }}</label>
       <span class="text-xs text-gray-500 dark:text-dark-400">
         {{ modelValue.length }}/{{ ANNOUNCEMENT_IMAGE_MAX_COUNT }}
       </span>
@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'
 import Icon from '@/components/icons/Icon.vue'
@@ -68,15 +68,11 @@ const emit = defineEmits<{
   'uploading-change': [value: boolean]
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const appStore = useAppStore()
 
 const fileInput = ref<HTMLInputElement | null>(null)
 const uploading = ref(false)
-const isChinese = computed(() =>
-  String(locale?.value ?? '').toLowerCase().startsWith('zh')
-)
-const imageLabel = computed(() => (isChinese.value ? '公告图片' : 'Announcement images'))
 
 function chooseFiles() {
   if (props.disabled || uploading.value) return
@@ -149,9 +145,9 @@ async function uploadFiles(files: File[]) {
   if (files.length > remaining) {
     showUploadError(
       new Error(
-        isChinese.value
-          ? `每条公告最多上传 ${ANNOUNCEMENT_IMAGE_MAX_COUNT} 张图片`
-          : `An announcement can contain at most ${ANNOUNCEMENT_IMAGE_MAX_COUNT} images`
+        t('admin.announcements.imageEditor.limitExceeded', {
+          max: ANNOUNCEMENT_IMAGE_MAX_COUNT
+        })
       )
     )
     return
