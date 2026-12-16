@@ -10,7 +10,7 @@ export default {
       typeLink: "链接",
       typeText: "文本",
       value: "展示内容",
-      valuePlaceholder: "例如：support@example.com",
+      valuePlaceholder: "例如：support{'@'}example.com",
       valueLinkPlaceholder: "https://example.com/support",
       qr: "二维码",
       qrHint: "支持 PNG 或 JPEG，最大 5 MB；二维码仅在被有效联系方式引用时保留。",

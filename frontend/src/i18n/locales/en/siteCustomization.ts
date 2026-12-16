@@ -10,7 +10,7 @@ export default {
       typeLink: "Link",
       typeText: "Text",
       value: "Value",
-      valuePlaceholder: "e.g. support@example.com",
+      valuePlaceholder: "e.g. support{'@'}example.com",
       valueLinkPlaceholder: "https://example.com/support",
       qr: "QR Code",
       qrHint: "Supports PNG or JPEG up to 5 MB. QR images are retained only while referenced by a saved contact method.",
