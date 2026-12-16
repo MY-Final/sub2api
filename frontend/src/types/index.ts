@@ -2057,6 +2057,23 @@ export interface BatchUpdateRedeemCodesRequest {
   fields: BatchUpdateRedeemCodeFields
 }
 
+export interface RedeemCodeStats {
+  total: number
+  unused: number
+  used: number
+  expired: number
+  disabled: number
+  issued_amount: number
+  available_amount: number
+  available_paid_amount: number
+  available_bonus_amount: number
+  redeemed_amount: number
+  redeemed_paid_amount: number
+  redeemed_bonus_amount: number
+  expired_amount: number
+  disabled_amount: number
+}
+
 export interface RedeemCodeRequest {
   code: string
 }

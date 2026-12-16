@@ -9,6 +9,7 @@ import type {
   GenerateRedeemCodesRequest,
   BatchUpdateRedeemCodeFields,
   RedeemCodeType,
+  RedeemCodeStats,
   PaginatedResponse
 } from '@/types'
 
@@ -153,26 +154,20 @@ export async function expire(id: number): Promise<RedeemCode> {
   return data
 }
 
-/**
- * Get redeem code statistics
- * @returns Statistics about redeem codes
- */
-export async function getStats(): Promise<{
-  total_codes: number
-  active_codes: number
-  used_codes: number
-  expired_codes: number
-  total_value_distributed: number
-  by_type: Record<RedeemCodeType, number>
-}> {
-  const { data } = await apiClient.get<{
-    total_codes: number
-    active_codes: number
-    used_codes: number
-    expired_codes: number
-    total_value_distributed: number
-    by_type: Record<RedeemCodeType, number>
-  }>('/admin/redeem-codes/stats')
+export async function getStats(
+  filters?: {
+    type?: RedeemCodeType
+    status?: 'used' | 'expired' | 'unused' | 'disabled'
+    search?: string
+  },
+  options?: {
+    signal?: AbortSignal
+  }
+): Promise<RedeemCodeStats> {
+  const { data } = await apiClient.get<RedeemCodeStats>('/admin/redeem-codes/stats', {
+    params: filters,
+    signal: options?.signal
+  })
   return data
 }
 
