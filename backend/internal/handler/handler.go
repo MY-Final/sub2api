@@ -14,6 +14,7 @@ type AdminHandlers struct {
 	Announcement           *admin.AnnouncementHandler
 	Site                   *admin.SiteHandler
 	SiteImage              *admin.SiteImageHandler
+	Finance                *admin.FinanceHandler
 	DataManagement         *admin.DataManagementHandler
 	Backup                 *admin.BackupHandler
 	OAuth                  *admin.OAuthHandler

@@ -26,9 +26,12 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/dailyusagereportrun"
 	"github.com/Wei-Shaw/sub2api/ent/emailsendstat"
 	"github.com/Wei-Shaw/sub2api/ent/errorpassthroughrule"
+	"github.com/Wei-Shaw/sub2api/ent/financialoperation"
 	"github.com/Wei-Shaw/sub2api/ent/group"
 	"github.com/Wei-Shaw/sub2api/ent/idempotencyrecord"
 	"github.com/Wei-Shaw/sub2api/ent/identityadoptiondecision"
+	"github.com/Wei-Shaw/sub2api/ent/manualcredit"
+	"github.com/Wei-Shaw/sub2api/ent/manualcreditreversal"
 	"github.com/Wei-Shaw/sub2api/ent/paymentauditlog"
 	"github.com/Wei-Shaw/sub2api/ent/paymentorder"
 	"github.com/Wei-Shaw/sub2api/ent/paymentproviderinstance"
@@ -1217,6 +1220,34 @@ func init() {
 	errorpassthroughruleDescSkipMonitoring := errorpassthroughruleFields[11].Descriptor()
 	// errorpassthroughrule.DefaultSkipMonitoring holds the default value on creation for the skip_monitoring field.
 	errorpassthroughrule.DefaultSkipMonitoring = errorpassthroughruleDescSkipMonitoring.Default.(bool)
+	financialoperationFields := schema.FinancialOperation{}.Fields()
+	_ = financialoperationFields
+	// financialoperationDescOperationType is the schema descriptor for operation_type field.
+	financialoperationDescOperationType := financialoperationFields[0].Descriptor()
+	// financialoperation.OperationTypeValidator is a validator for the "operation_type" field. It is called by the builders before save.
+	financialoperation.OperationTypeValidator = func() func(string) error {
+		validators := financialoperationDescOperationType.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(operation_type string) error {
+			for _, fn := range fns {
+				if err := fn(operation_type); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// financialoperationDescReason is the schema descriptor for reason field.
+	financialoperationDescReason := financialoperationFields[11].Descriptor()
+	// financialoperation.ReasonValidator is a validator for the "reason" field. It is called by the builders before save.
+	financialoperation.ReasonValidator = financialoperationDescReason.Validators[0].(func(string) error)
+	// financialoperationDescCreatedAt is the schema descriptor for created_at field.
+	financialoperationDescCreatedAt := financialoperationFields[12].Descriptor()
+	// financialoperation.DefaultCreatedAt holds the default value on creation for the created_at field.
+	financialoperation.DefaultCreatedAt = financialoperationDescCreatedAt.Default.(func() time.Time)
 	groupMixin := schema.Group{}.Mixin()
 	groupMixinHooks1 := groupMixin[1].Hooks()
 	group.Hooks[0] = groupMixinHooks1[0]
@@ -1528,6 +1559,42 @@ func init() {
 	identityadoptiondecisionDescDecidedAt := identityadoptiondecisionFields[4].Descriptor()
 	// identityadoptiondecision.DefaultDecidedAt holds the default value on creation for the decided_at field.
 	identityadoptiondecision.DefaultDecidedAt = identityadoptiondecisionDescDecidedAt.Default.(func() time.Time)
+	manualcreditFields := schema.ManualCredit{}.Fields()
+	_ = manualcreditFields
+	// manualcreditDescReason is the schema descriptor for reason field.
+	manualcreditDescReason := manualcreditFields[3].Descriptor()
+	// manualcredit.ReasonValidator is a validator for the "reason" field. It is called by the builders before save.
+	manualcredit.ReasonValidator = manualcreditDescReason.Validators[0].(func(string) error)
+	// manualcreditDescReference is the schema descriptor for reference field.
+	manualcreditDescReference := manualcreditFields[4].Descriptor()
+	// manualcredit.DefaultReference holds the default value on creation for the reference field.
+	manualcredit.DefaultReference = manualcreditDescReference.Default.(string)
+	// manualcredit.ReferenceValidator is a validator for the "reference" field. It is called by the builders before save.
+	manualcredit.ReferenceValidator = manualcreditDescReference.Validators[0].(func(string) error)
+	// manualcreditDescRemark is the schema descriptor for remark field.
+	manualcreditDescRemark := manualcreditFields[5].Descriptor()
+	// manualcredit.DefaultRemark holds the default value on creation for the remark field.
+	manualcredit.DefaultRemark = manualcreditDescRemark.Default.(string)
+	// manualcredit.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
+	manualcredit.RemarkValidator = manualcreditDescRemark.Validators[0].(func(string) error)
+	// manualcreditDescIdempotencyKey is the schema descriptor for idempotency_key field.
+	manualcreditDescIdempotencyKey := manualcreditFields[6].Descriptor()
+	// manualcredit.IdempotencyKeyValidator is a validator for the "idempotency_key" field. It is called by the builders before save.
+	manualcredit.IdempotencyKeyValidator = manualcreditDescIdempotencyKey.Validators[0].(func(string) error)
+	// manualcreditDescCreatedAt is the schema descriptor for created_at field.
+	manualcreditDescCreatedAt := manualcreditFields[8].Descriptor()
+	// manualcredit.DefaultCreatedAt holds the default value on creation for the created_at field.
+	manualcredit.DefaultCreatedAt = manualcreditDescCreatedAt.Default.(func() time.Time)
+	manualcreditreversalFields := schema.ManualCreditReversal{}.Fields()
+	_ = manualcreditreversalFields
+	// manualcreditreversalDescReason is the schema descriptor for reason field.
+	manualcreditreversalDescReason := manualcreditreversalFields[2].Descriptor()
+	// manualcreditreversal.ReasonValidator is a validator for the "reason" field. It is called by the builders before save.
+	manualcreditreversal.ReasonValidator = manualcreditreversalDescReason.Validators[0].(func(string) error)
+	// manualcreditreversalDescCreatedAt is the schema descriptor for created_at field.
+	manualcreditreversalDescCreatedAt := manualcreditreversalFields[3].Descriptor()
+	// manualcreditreversal.DefaultCreatedAt holds the default value on creation for the created_at field.
+	manualcreditreversal.DefaultCreatedAt = manualcreditreversalDescCreatedAt.Default.(func() time.Time)
 	paymentauditlogFields := schema.PaymentAuditLog{}.Fields()
 	_ = paymentauditlogFields
 	// paymentauditlogDescOrderID is the schema descriptor for order_id field.

@@ -29,9 +29,12 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/dailyusagereportrun"
 	"github.com/Wei-Shaw/sub2api/ent/emailsendstat"
 	"github.com/Wei-Shaw/sub2api/ent/errorpassthroughrule"
+	"github.com/Wei-Shaw/sub2api/ent/financialoperation"
 	"github.com/Wei-Shaw/sub2api/ent/group"
 	"github.com/Wei-Shaw/sub2api/ent/idempotencyrecord"
 	"github.com/Wei-Shaw/sub2api/ent/identityadoptiondecision"
+	"github.com/Wei-Shaw/sub2api/ent/manualcredit"
+	"github.com/Wei-Shaw/sub2api/ent/manualcreditreversal"
 	"github.com/Wei-Shaw/sub2api/ent/paymentauditlog"
 	"github.com/Wei-Shaw/sub2api/ent/paymentorder"
 	"github.com/Wei-Shaw/sub2api/ent/paymentproviderinstance"
@@ -686,6 +689,33 @@ func (f TraverseErrorPassthroughRule) Traverse(ctx context.Context, q ent.Query)
 	return fmt.Errorf("unexpected query type %T. expect *ent.ErrorPassthroughRuleQuery", q)
 }
 
+// The FinancialOperationFunc type is an adapter to allow the use of ordinary function as a Querier.
+type FinancialOperationFunc func(context.Context, *ent.FinancialOperationQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f FinancialOperationFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.FinancialOperationQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.FinancialOperationQuery", q)
+}
+
+// The TraverseFinancialOperation type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseFinancialOperation func(context.Context, *ent.FinancialOperationQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseFinancialOperation) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseFinancialOperation) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.FinancialOperationQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.FinancialOperationQuery", q)
+}
+
 // The GroupFunc type is an adapter to allow the use of ordinary function as a Querier.
 type GroupFunc func(context.Context, *ent.GroupQuery) (ent.Value, error)
 
@@ -765,6 +795,60 @@ func (f TraverseIdentityAdoptionDecision) Traverse(ctx context.Context, q ent.Qu
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *ent.IdentityAdoptionDecisionQuery", q)
+}
+
+// The ManualCreditFunc type is an adapter to allow the use of ordinary function as a Querier.
+type ManualCreditFunc func(context.Context, *ent.ManualCreditQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f ManualCreditFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.ManualCreditQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.ManualCreditQuery", q)
+}
+
+// The TraverseManualCredit type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseManualCredit func(context.Context, *ent.ManualCreditQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseManualCredit) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseManualCredit) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.ManualCreditQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.ManualCreditQuery", q)
+}
+
+// The ManualCreditReversalFunc type is an adapter to allow the use of ordinary function as a Querier.
+type ManualCreditReversalFunc func(context.Context, *ent.ManualCreditReversalQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f ManualCreditReversalFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.ManualCreditReversalQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.ManualCreditReversalQuery", q)
+}
+
+// The TraverseManualCreditReversal type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseManualCreditReversal func(context.Context, *ent.ManualCreditReversalQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseManualCreditReversal) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseManualCreditReversal) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.ManualCreditReversalQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.ManualCreditReversalQuery", q)
 }
 
 // The PaymentAuditLogFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -1568,12 +1652,18 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.EmailSendStatQuery, predicate.EmailSendStat, emailsendstat.OrderOption]{typ: ent.TypeEmailSendStat, tq: q}, nil
 	case *ent.ErrorPassthroughRuleQuery:
 		return &query[*ent.ErrorPassthroughRuleQuery, predicate.ErrorPassthroughRule, errorpassthroughrule.OrderOption]{typ: ent.TypeErrorPassthroughRule, tq: q}, nil
+	case *ent.FinancialOperationQuery:
+		return &query[*ent.FinancialOperationQuery, predicate.FinancialOperation, financialoperation.OrderOption]{typ: ent.TypeFinancialOperation, tq: q}, nil
 	case *ent.GroupQuery:
 		return &query[*ent.GroupQuery, predicate.Group, group.OrderOption]{typ: ent.TypeGroup, tq: q}, nil
 	case *ent.IdempotencyRecordQuery:
 		return &query[*ent.IdempotencyRecordQuery, predicate.IdempotencyRecord, idempotencyrecord.OrderOption]{typ: ent.TypeIdempotencyRecord, tq: q}, nil
 	case *ent.IdentityAdoptionDecisionQuery:
 		return &query[*ent.IdentityAdoptionDecisionQuery, predicate.IdentityAdoptionDecision, identityadoptiondecision.OrderOption]{typ: ent.TypeIdentityAdoptionDecision, tq: q}, nil
+	case *ent.ManualCreditQuery:
+		return &query[*ent.ManualCreditQuery, predicate.ManualCredit, manualcredit.OrderOption]{typ: ent.TypeManualCredit, tq: q}, nil
+	case *ent.ManualCreditReversalQuery:
+		return &query[*ent.ManualCreditReversalQuery, predicate.ManualCreditReversal, manualcreditreversal.OrderOption]{typ: ent.TypeManualCreditReversal, tq: q}, nil
 	case *ent.PaymentAuditLogQuery:
 		return &query[*ent.PaymentAuditLogQuery, predicate.PaymentAuditLog, paymentauditlog.OrderOption]{typ: ent.TypePaymentAuditLog, tq: q}, nil
 	case *ent.PaymentOrderQuery:

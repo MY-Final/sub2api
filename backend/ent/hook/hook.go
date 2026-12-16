@@ -261,6 +261,18 @@ func (f ErrorPassthroughRuleFunc) Mutate(ctx context.Context, m ent.Mutation) (e
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ErrorPassthroughRuleMutation", m)
 }
 
+// The FinancialOperationFunc type is an adapter to allow the use of ordinary
+// function as FinancialOperation mutator.
+type FinancialOperationFunc func(context.Context, *ent.FinancialOperationMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f FinancialOperationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.FinancialOperationMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.FinancialOperationMutation", m)
+}
+
 // The GroupFunc type is an adapter to allow the use of ordinary
 // function as Group mutator.
 type GroupFunc func(context.Context, *ent.GroupMutation) (ent.Value, error)
@@ -295,6 +307,30 @@ func (f IdentityAdoptionDecisionFunc) Mutate(ctx context.Context, m ent.Mutation
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IdentityAdoptionDecisionMutation", m)
+}
+
+// The ManualCreditFunc type is an adapter to allow the use of ordinary
+// function as ManualCredit mutator.
+type ManualCreditFunc func(context.Context, *ent.ManualCreditMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ManualCreditFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ManualCreditMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ManualCreditMutation", m)
+}
+
+// The ManualCreditReversalFunc type is an adapter to allow the use of ordinary
+// function as ManualCreditReversal mutator.
+type ManualCreditReversalFunc func(context.Context, *ent.ManualCreditReversalMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ManualCreditReversalFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ManualCreditReversalMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ManualCreditReversalMutation", m)
 }
 
 // The PaymentAuditLogFunc type is an adapter to allow the use of ordinary

@@ -870,6 +870,16 @@ func ProvideSiteImageService(
 	return svc
 }
 
+func ProvideFinanceService(
+	repo FinanceRepository,
+	authCacheInvalidator APIKeyAuthCacheInvalidator,
+	billingCacheService *BillingCacheService,
+) *FinanceService {
+	svc := NewFinanceService(repo)
+	svc.SetBalanceCacheInvalidation(authCacheInvalidator, billingCacheService)
+	return svc
+}
+
 // ProvideBillingCacheService wires BillingCacheService with its RPM dependencies.
 func ProvideBillingCacheService(
 	cache BillingCache,
@@ -927,6 +937,7 @@ var ProviderSet = wire.NewSet(
 	NewSiteCustomizationService,
 	ProvideSiteImageService,
 	NewSiteImageCleanupScheduler,
+	ProvideFinanceService,
 	NewAdminService,
 	NewGatewayService,
 	NewOpenAIGatewayService,

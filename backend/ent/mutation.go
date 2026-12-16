@@ -33,9 +33,12 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/dailyusagereportrun"
 	"github.com/Wei-Shaw/sub2api/ent/emailsendstat"
 	"github.com/Wei-Shaw/sub2api/ent/errorpassthroughrule"
+	"github.com/Wei-Shaw/sub2api/ent/financialoperation"
 	"github.com/Wei-Shaw/sub2api/ent/group"
 	"github.com/Wei-Shaw/sub2api/ent/idempotencyrecord"
 	"github.com/Wei-Shaw/sub2api/ent/identityadoptiondecision"
+	"github.com/Wei-Shaw/sub2api/ent/manualcredit"
+	"github.com/Wei-Shaw/sub2api/ent/manualcreditreversal"
 	"github.com/Wei-Shaw/sub2api/ent/paymentauditlog"
 	"github.com/Wei-Shaw/sub2api/ent/paymentorder"
 	"github.com/Wei-Shaw/sub2api/ent/paymentproviderinstance"
@@ -98,9 +101,12 @@ const (
 	TypeDailyUsageReportRun           = "DailyUsageReportRun"
 	TypeEmailSendStat                 = "EmailSendStat"
 	TypeErrorPassthroughRule          = "ErrorPassthroughRule"
+	TypeFinancialOperation            = "FinancialOperation"
 	TypeGroup                         = "Group"
 	TypeIdempotencyRecord             = "IdempotencyRecord"
 	TypeIdentityAdoptionDecision      = "IdentityAdoptionDecision"
+	TypeManualCredit                  = "ManualCredit"
+	TypeManualCreditReversal          = "ManualCreditReversal"
 	TypePaymentAuditLog               = "PaymentAuditLog"
 	TypePaymentOrder                  = "PaymentOrder"
 	TypePaymentProviderInstance       = "PaymentProviderInstance"
@@ -26894,6 +26900,1336 @@ func (m *ErrorPassthroughRuleMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown ErrorPassthroughRule edge %s", name)
 }
 
+// FinancialOperationMutation represents an operation that mutates the FinancialOperation nodes in the graph.
+type FinancialOperationMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *int64
+	operation_type      *string
+	operator_id         *int64
+	addoperator_id      *int64
+	target_user_id      *int64
+	addtarget_user_id   *int64
+	manual_credit_id    *int64
+	addmanual_credit_id *int64
+	reversal_id         *int64
+	addreversal_id      *int64
+	paid_delta          *float64
+	addpaid_delta       *float64
+	bonus_delta         *float64
+	addbonus_delta      *float64
+	paid_before         *float64
+	addpaid_before      *float64
+	bonus_before        *float64
+	addbonus_before     *float64
+	paid_after          *float64
+	addpaid_after       *float64
+	bonus_after         *float64
+	addbonus_after      *float64
+	reason              *string
+	created_at          *time.Time
+	clearedFields       map[string]struct{}
+	done                bool
+	oldValue            func(context.Context) (*FinancialOperation, error)
+	predicates          []predicate.FinancialOperation
+}
+
+var _ ent.Mutation = (*FinancialOperationMutation)(nil)
+
+// financialoperationOption allows management of the mutation configuration using functional options.
+type financialoperationOption func(*FinancialOperationMutation)
+
+// newFinancialOperationMutation creates new mutation for the FinancialOperation entity.
+func newFinancialOperationMutation(c config, op Op, opts ...financialoperationOption) *FinancialOperationMutation {
+	m := &FinancialOperationMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeFinancialOperation,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withFinancialOperationID sets the ID field of the mutation.
+func withFinancialOperationID(id int64) financialoperationOption {
+	return func(m *FinancialOperationMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *FinancialOperation
+		)
+		m.oldValue = func(ctx context.Context) (*FinancialOperation, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().FinancialOperation.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withFinancialOperation sets the old FinancialOperation of the mutation.
+func withFinancialOperation(node *FinancialOperation) financialoperationOption {
+	return func(m *FinancialOperationMutation) {
+		m.oldValue = func(context.Context) (*FinancialOperation, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m FinancialOperationMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m FinancialOperationMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *FinancialOperationMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *FinancialOperationMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().FinancialOperation.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOperationType sets the "operation_type" field.
+func (m *FinancialOperationMutation) SetOperationType(s string) {
+	m.operation_type = &s
+}
+
+// OperationType returns the value of the "operation_type" field in the mutation.
+func (m *FinancialOperationMutation) OperationType() (r string, exists bool) {
+	v := m.operation_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperationType returns the old "operation_type" field's value of the FinancialOperation entity.
+// If the FinancialOperation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinancialOperationMutation) OldOperationType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperationType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperationType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperationType: %w", err)
+	}
+	return oldValue.OperationType, nil
+}
+
+// ResetOperationType resets all changes to the "operation_type" field.
+func (m *FinancialOperationMutation) ResetOperationType() {
+	m.operation_type = nil
+}
+
+// SetOperatorID sets the "operator_id" field.
+func (m *FinancialOperationMutation) SetOperatorID(i int64) {
+	m.operator_id = &i
+	m.addoperator_id = nil
+}
+
+// OperatorID returns the value of the "operator_id" field in the mutation.
+func (m *FinancialOperationMutation) OperatorID() (r int64, exists bool) {
+	v := m.operator_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperatorID returns the old "operator_id" field's value of the FinancialOperation entity.
+// If the FinancialOperation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinancialOperationMutation) OldOperatorID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperatorID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperatorID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperatorID: %w", err)
+	}
+	return oldValue.OperatorID, nil
+}
+
+// AddOperatorID adds i to the "operator_id" field.
+func (m *FinancialOperationMutation) AddOperatorID(i int64) {
+	if m.addoperator_id != nil {
+		*m.addoperator_id += i
+	} else {
+		m.addoperator_id = &i
+	}
+}
+
+// AddedOperatorID returns the value that was added to the "operator_id" field in this mutation.
+func (m *FinancialOperationMutation) AddedOperatorID() (r int64, exists bool) {
+	v := m.addoperator_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOperatorID resets all changes to the "operator_id" field.
+func (m *FinancialOperationMutation) ResetOperatorID() {
+	m.operator_id = nil
+	m.addoperator_id = nil
+}
+
+// SetTargetUserID sets the "target_user_id" field.
+func (m *FinancialOperationMutation) SetTargetUserID(i int64) {
+	m.target_user_id = &i
+	m.addtarget_user_id = nil
+}
+
+// TargetUserID returns the value of the "target_user_id" field in the mutation.
+func (m *FinancialOperationMutation) TargetUserID() (r int64, exists bool) {
+	v := m.target_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTargetUserID returns the old "target_user_id" field's value of the FinancialOperation entity.
+// If the FinancialOperation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinancialOperationMutation) OldTargetUserID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTargetUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTargetUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTargetUserID: %w", err)
+	}
+	return oldValue.TargetUserID, nil
+}
+
+// AddTargetUserID adds i to the "target_user_id" field.
+func (m *FinancialOperationMutation) AddTargetUserID(i int64) {
+	if m.addtarget_user_id != nil {
+		*m.addtarget_user_id += i
+	} else {
+		m.addtarget_user_id = &i
+	}
+}
+
+// AddedTargetUserID returns the value that was added to the "target_user_id" field in this mutation.
+func (m *FinancialOperationMutation) AddedTargetUserID() (r int64, exists bool) {
+	v := m.addtarget_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTargetUserID resets all changes to the "target_user_id" field.
+func (m *FinancialOperationMutation) ResetTargetUserID() {
+	m.target_user_id = nil
+	m.addtarget_user_id = nil
+}
+
+// SetManualCreditID sets the "manual_credit_id" field.
+func (m *FinancialOperationMutation) SetManualCreditID(i int64) {
+	m.manual_credit_id = &i
+	m.addmanual_credit_id = nil
+}
+
+// ManualCreditID returns the value of the "manual_credit_id" field in the mutation.
+func (m *FinancialOperationMutation) ManualCreditID() (r int64, exists bool) {
+	v := m.manual_credit_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManualCreditID returns the old "manual_credit_id" field's value of the FinancialOperation entity.
+// If the FinancialOperation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinancialOperationMutation) OldManualCreditID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManualCreditID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManualCreditID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManualCreditID: %w", err)
+	}
+	return oldValue.ManualCreditID, nil
+}
+
+// AddManualCreditID adds i to the "manual_credit_id" field.
+func (m *FinancialOperationMutation) AddManualCreditID(i int64) {
+	if m.addmanual_credit_id != nil {
+		*m.addmanual_credit_id += i
+	} else {
+		m.addmanual_credit_id = &i
+	}
+}
+
+// AddedManualCreditID returns the value that was added to the "manual_credit_id" field in this mutation.
+func (m *FinancialOperationMutation) AddedManualCreditID() (r int64, exists bool) {
+	v := m.addmanual_credit_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetManualCreditID resets all changes to the "manual_credit_id" field.
+func (m *FinancialOperationMutation) ResetManualCreditID() {
+	m.manual_credit_id = nil
+	m.addmanual_credit_id = nil
+}
+
+// SetReversalID sets the "reversal_id" field.
+func (m *FinancialOperationMutation) SetReversalID(i int64) {
+	m.reversal_id = &i
+	m.addreversal_id = nil
+}
+
+// ReversalID returns the value of the "reversal_id" field in the mutation.
+func (m *FinancialOperationMutation) ReversalID() (r int64, exists bool) {
+	v := m.reversal_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReversalID returns the old "reversal_id" field's value of the FinancialOperation entity.
+// If the FinancialOperation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinancialOperationMutation) OldReversalID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReversalID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReversalID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReversalID: %w", err)
+	}
+	return oldValue.ReversalID, nil
+}
+
+// AddReversalID adds i to the "reversal_id" field.
+func (m *FinancialOperationMutation) AddReversalID(i int64) {
+	if m.addreversal_id != nil {
+		*m.addreversal_id += i
+	} else {
+		m.addreversal_id = &i
+	}
+}
+
+// AddedReversalID returns the value that was added to the "reversal_id" field in this mutation.
+func (m *FinancialOperationMutation) AddedReversalID() (r int64, exists bool) {
+	v := m.addreversal_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearReversalID clears the value of the "reversal_id" field.
+func (m *FinancialOperationMutation) ClearReversalID() {
+	m.reversal_id = nil
+	m.addreversal_id = nil
+	m.clearedFields[financialoperation.FieldReversalID] = struct{}{}
+}
+
+// ReversalIDCleared returns if the "reversal_id" field was cleared in this mutation.
+func (m *FinancialOperationMutation) ReversalIDCleared() bool {
+	_, ok := m.clearedFields[financialoperation.FieldReversalID]
+	return ok
+}
+
+// ResetReversalID resets all changes to the "reversal_id" field.
+func (m *FinancialOperationMutation) ResetReversalID() {
+	m.reversal_id = nil
+	m.addreversal_id = nil
+	delete(m.clearedFields, financialoperation.FieldReversalID)
+}
+
+// SetPaidDelta sets the "paid_delta" field.
+func (m *FinancialOperationMutation) SetPaidDelta(f float64) {
+	m.paid_delta = &f
+	m.addpaid_delta = nil
+}
+
+// PaidDelta returns the value of the "paid_delta" field in the mutation.
+func (m *FinancialOperationMutation) PaidDelta() (r float64, exists bool) {
+	v := m.paid_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPaidDelta returns the old "paid_delta" field's value of the FinancialOperation entity.
+// If the FinancialOperation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinancialOperationMutation) OldPaidDelta(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPaidDelta is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPaidDelta requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaidDelta: %w", err)
+	}
+	return oldValue.PaidDelta, nil
+}
+
+// AddPaidDelta adds f to the "paid_delta" field.
+func (m *FinancialOperationMutation) AddPaidDelta(f float64) {
+	if m.addpaid_delta != nil {
+		*m.addpaid_delta += f
+	} else {
+		m.addpaid_delta = &f
+	}
+}
+
+// AddedPaidDelta returns the value that was added to the "paid_delta" field in this mutation.
+func (m *FinancialOperationMutation) AddedPaidDelta() (r float64, exists bool) {
+	v := m.addpaid_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPaidDelta resets all changes to the "paid_delta" field.
+func (m *FinancialOperationMutation) ResetPaidDelta() {
+	m.paid_delta = nil
+	m.addpaid_delta = nil
+}
+
+// SetBonusDelta sets the "bonus_delta" field.
+func (m *FinancialOperationMutation) SetBonusDelta(f float64) {
+	m.bonus_delta = &f
+	m.addbonus_delta = nil
+}
+
+// BonusDelta returns the value of the "bonus_delta" field in the mutation.
+func (m *FinancialOperationMutation) BonusDelta() (r float64, exists bool) {
+	v := m.bonus_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBonusDelta returns the old "bonus_delta" field's value of the FinancialOperation entity.
+// If the FinancialOperation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinancialOperationMutation) OldBonusDelta(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBonusDelta is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBonusDelta requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBonusDelta: %w", err)
+	}
+	return oldValue.BonusDelta, nil
+}
+
+// AddBonusDelta adds f to the "bonus_delta" field.
+func (m *FinancialOperationMutation) AddBonusDelta(f float64) {
+	if m.addbonus_delta != nil {
+		*m.addbonus_delta += f
+	} else {
+		m.addbonus_delta = &f
+	}
+}
+
+// AddedBonusDelta returns the value that was added to the "bonus_delta" field in this mutation.
+func (m *FinancialOperationMutation) AddedBonusDelta() (r float64, exists bool) {
+	v := m.addbonus_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBonusDelta resets all changes to the "bonus_delta" field.
+func (m *FinancialOperationMutation) ResetBonusDelta() {
+	m.bonus_delta = nil
+	m.addbonus_delta = nil
+}
+
+// SetPaidBefore sets the "paid_before" field.
+func (m *FinancialOperationMutation) SetPaidBefore(f float64) {
+	m.paid_before = &f
+	m.addpaid_before = nil
+}
+
+// PaidBefore returns the value of the "paid_before" field in the mutation.
+func (m *FinancialOperationMutation) PaidBefore() (r float64, exists bool) {
+	v := m.paid_before
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPaidBefore returns the old "paid_before" field's value of the FinancialOperation entity.
+// If the FinancialOperation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinancialOperationMutation) OldPaidBefore(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPaidBefore is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPaidBefore requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaidBefore: %w", err)
+	}
+	return oldValue.PaidBefore, nil
+}
+
+// AddPaidBefore adds f to the "paid_before" field.
+func (m *FinancialOperationMutation) AddPaidBefore(f float64) {
+	if m.addpaid_before != nil {
+		*m.addpaid_before += f
+	} else {
+		m.addpaid_before = &f
+	}
+}
+
+// AddedPaidBefore returns the value that was added to the "paid_before" field in this mutation.
+func (m *FinancialOperationMutation) AddedPaidBefore() (r float64, exists bool) {
+	v := m.addpaid_before
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPaidBefore resets all changes to the "paid_before" field.
+func (m *FinancialOperationMutation) ResetPaidBefore() {
+	m.paid_before = nil
+	m.addpaid_before = nil
+}
+
+// SetBonusBefore sets the "bonus_before" field.
+func (m *FinancialOperationMutation) SetBonusBefore(f float64) {
+	m.bonus_before = &f
+	m.addbonus_before = nil
+}
+
+// BonusBefore returns the value of the "bonus_before" field in the mutation.
+func (m *FinancialOperationMutation) BonusBefore() (r float64, exists bool) {
+	v := m.bonus_before
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBonusBefore returns the old "bonus_before" field's value of the FinancialOperation entity.
+// If the FinancialOperation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinancialOperationMutation) OldBonusBefore(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBonusBefore is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBonusBefore requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBonusBefore: %w", err)
+	}
+	return oldValue.BonusBefore, nil
+}
+
+// AddBonusBefore adds f to the "bonus_before" field.
+func (m *FinancialOperationMutation) AddBonusBefore(f float64) {
+	if m.addbonus_before != nil {
+		*m.addbonus_before += f
+	} else {
+		m.addbonus_before = &f
+	}
+}
+
+// AddedBonusBefore returns the value that was added to the "bonus_before" field in this mutation.
+func (m *FinancialOperationMutation) AddedBonusBefore() (r float64, exists bool) {
+	v := m.addbonus_before
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBonusBefore resets all changes to the "bonus_before" field.
+func (m *FinancialOperationMutation) ResetBonusBefore() {
+	m.bonus_before = nil
+	m.addbonus_before = nil
+}
+
+// SetPaidAfter sets the "paid_after" field.
+func (m *FinancialOperationMutation) SetPaidAfter(f float64) {
+	m.paid_after = &f
+	m.addpaid_after = nil
+}
+
+// PaidAfter returns the value of the "paid_after" field in the mutation.
+func (m *FinancialOperationMutation) PaidAfter() (r float64, exists bool) {
+	v := m.paid_after
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPaidAfter returns the old "paid_after" field's value of the FinancialOperation entity.
+// If the FinancialOperation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinancialOperationMutation) OldPaidAfter(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPaidAfter is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPaidAfter requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaidAfter: %w", err)
+	}
+	return oldValue.PaidAfter, nil
+}
+
+// AddPaidAfter adds f to the "paid_after" field.
+func (m *FinancialOperationMutation) AddPaidAfter(f float64) {
+	if m.addpaid_after != nil {
+		*m.addpaid_after += f
+	} else {
+		m.addpaid_after = &f
+	}
+}
+
+// AddedPaidAfter returns the value that was added to the "paid_after" field in this mutation.
+func (m *FinancialOperationMutation) AddedPaidAfter() (r float64, exists bool) {
+	v := m.addpaid_after
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPaidAfter resets all changes to the "paid_after" field.
+func (m *FinancialOperationMutation) ResetPaidAfter() {
+	m.paid_after = nil
+	m.addpaid_after = nil
+}
+
+// SetBonusAfter sets the "bonus_after" field.
+func (m *FinancialOperationMutation) SetBonusAfter(f float64) {
+	m.bonus_after = &f
+	m.addbonus_after = nil
+}
+
+// BonusAfter returns the value of the "bonus_after" field in the mutation.
+func (m *FinancialOperationMutation) BonusAfter() (r float64, exists bool) {
+	v := m.bonus_after
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBonusAfter returns the old "bonus_after" field's value of the FinancialOperation entity.
+// If the FinancialOperation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinancialOperationMutation) OldBonusAfter(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBonusAfter is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBonusAfter requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBonusAfter: %w", err)
+	}
+	return oldValue.BonusAfter, nil
+}
+
+// AddBonusAfter adds f to the "bonus_after" field.
+func (m *FinancialOperationMutation) AddBonusAfter(f float64) {
+	if m.addbonus_after != nil {
+		*m.addbonus_after += f
+	} else {
+		m.addbonus_after = &f
+	}
+}
+
+// AddedBonusAfter returns the value that was added to the "bonus_after" field in this mutation.
+func (m *FinancialOperationMutation) AddedBonusAfter() (r float64, exists bool) {
+	v := m.addbonus_after
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBonusAfter resets all changes to the "bonus_after" field.
+func (m *FinancialOperationMutation) ResetBonusAfter() {
+	m.bonus_after = nil
+	m.addbonus_after = nil
+}
+
+// SetReason sets the "reason" field.
+func (m *FinancialOperationMutation) SetReason(s string) {
+	m.reason = &s
+}
+
+// Reason returns the value of the "reason" field in the mutation.
+func (m *FinancialOperationMutation) Reason() (r string, exists bool) {
+	v := m.reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReason returns the old "reason" field's value of the FinancialOperation entity.
+// If the FinancialOperation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinancialOperationMutation) OldReason(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReason: %w", err)
+	}
+	return oldValue.Reason, nil
+}
+
+// ResetReason resets all changes to the "reason" field.
+func (m *FinancialOperationMutation) ResetReason() {
+	m.reason = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *FinancialOperationMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *FinancialOperationMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the FinancialOperation entity.
+// If the FinancialOperation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FinancialOperationMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *FinancialOperationMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the FinancialOperationMutation builder.
+func (m *FinancialOperationMutation) Where(ps ...predicate.FinancialOperation) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the FinancialOperationMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *FinancialOperationMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.FinancialOperation, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *FinancialOperationMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *FinancialOperationMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (FinancialOperation).
+func (m *FinancialOperationMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *FinancialOperationMutation) Fields() []string {
+	fields := make([]string, 0, 13)
+	if m.operation_type != nil {
+		fields = append(fields, financialoperation.FieldOperationType)
+	}
+	if m.operator_id != nil {
+		fields = append(fields, financialoperation.FieldOperatorID)
+	}
+	if m.target_user_id != nil {
+		fields = append(fields, financialoperation.FieldTargetUserID)
+	}
+	if m.manual_credit_id != nil {
+		fields = append(fields, financialoperation.FieldManualCreditID)
+	}
+	if m.reversal_id != nil {
+		fields = append(fields, financialoperation.FieldReversalID)
+	}
+	if m.paid_delta != nil {
+		fields = append(fields, financialoperation.FieldPaidDelta)
+	}
+	if m.bonus_delta != nil {
+		fields = append(fields, financialoperation.FieldBonusDelta)
+	}
+	if m.paid_before != nil {
+		fields = append(fields, financialoperation.FieldPaidBefore)
+	}
+	if m.bonus_before != nil {
+		fields = append(fields, financialoperation.FieldBonusBefore)
+	}
+	if m.paid_after != nil {
+		fields = append(fields, financialoperation.FieldPaidAfter)
+	}
+	if m.bonus_after != nil {
+		fields = append(fields, financialoperation.FieldBonusAfter)
+	}
+	if m.reason != nil {
+		fields = append(fields, financialoperation.FieldReason)
+	}
+	if m.created_at != nil {
+		fields = append(fields, financialoperation.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *FinancialOperationMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case financialoperation.FieldOperationType:
+		return m.OperationType()
+	case financialoperation.FieldOperatorID:
+		return m.OperatorID()
+	case financialoperation.FieldTargetUserID:
+		return m.TargetUserID()
+	case financialoperation.FieldManualCreditID:
+		return m.ManualCreditID()
+	case financialoperation.FieldReversalID:
+		return m.ReversalID()
+	case financialoperation.FieldPaidDelta:
+		return m.PaidDelta()
+	case financialoperation.FieldBonusDelta:
+		return m.BonusDelta()
+	case financialoperation.FieldPaidBefore:
+		return m.PaidBefore()
+	case financialoperation.FieldBonusBefore:
+		return m.BonusBefore()
+	case financialoperation.FieldPaidAfter:
+		return m.PaidAfter()
+	case financialoperation.FieldBonusAfter:
+		return m.BonusAfter()
+	case financialoperation.FieldReason:
+		return m.Reason()
+	case financialoperation.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *FinancialOperationMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case financialoperation.FieldOperationType:
+		return m.OldOperationType(ctx)
+	case financialoperation.FieldOperatorID:
+		return m.OldOperatorID(ctx)
+	case financialoperation.FieldTargetUserID:
+		return m.OldTargetUserID(ctx)
+	case financialoperation.FieldManualCreditID:
+		return m.OldManualCreditID(ctx)
+	case financialoperation.FieldReversalID:
+		return m.OldReversalID(ctx)
+	case financialoperation.FieldPaidDelta:
+		return m.OldPaidDelta(ctx)
+	case financialoperation.FieldBonusDelta:
+		return m.OldBonusDelta(ctx)
+	case financialoperation.FieldPaidBefore:
+		return m.OldPaidBefore(ctx)
+	case financialoperation.FieldBonusBefore:
+		return m.OldBonusBefore(ctx)
+	case financialoperation.FieldPaidAfter:
+		return m.OldPaidAfter(ctx)
+	case financialoperation.FieldBonusAfter:
+		return m.OldBonusAfter(ctx)
+	case financialoperation.FieldReason:
+		return m.OldReason(ctx)
+	case financialoperation.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown FinancialOperation field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *FinancialOperationMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case financialoperation.FieldOperationType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperationType(v)
+		return nil
+	case financialoperation.FieldOperatorID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperatorID(v)
+		return nil
+	case financialoperation.FieldTargetUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTargetUserID(v)
+		return nil
+	case financialoperation.FieldManualCreditID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManualCreditID(v)
+		return nil
+	case financialoperation.FieldReversalID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReversalID(v)
+		return nil
+	case financialoperation.FieldPaidDelta:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPaidDelta(v)
+		return nil
+	case financialoperation.FieldBonusDelta:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBonusDelta(v)
+		return nil
+	case financialoperation.FieldPaidBefore:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPaidBefore(v)
+		return nil
+	case financialoperation.FieldBonusBefore:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBonusBefore(v)
+		return nil
+	case financialoperation.FieldPaidAfter:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPaidAfter(v)
+		return nil
+	case financialoperation.FieldBonusAfter:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBonusAfter(v)
+		return nil
+	case financialoperation.FieldReason:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReason(v)
+		return nil
+	case financialoperation.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown FinancialOperation field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *FinancialOperationMutation) AddedFields() []string {
+	var fields []string
+	if m.addoperator_id != nil {
+		fields = append(fields, financialoperation.FieldOperatorID)
+	}
+	if m.addtarget_user_id != nil {
+		fields = append(fields, financialoperation.FieldTargetUserID)
+	}
+	if m.addmanual_credit_id != nil {
+		fields = append(fields, financialoperation.FieldManualCreditID)
+	}
+	if m.addreversal_id != nil {
+		fields = append(fields, financialoperation.FieldReversalID)
+	}
+	if m.addpaid_delta != nil {
+		fields = append(fields, financialoperation.FieldPaidDelta)
+	}
+	if m.addbonus_delta != nil {
+		fields = append(fields, financialoperation.FieldBonusDelta)
+	}
+	if m.addpaid_before != nil {
+		fields = append(fields, financialoperation.FieldPaidBefore)
+	}
+	if m.addbonus_before != nil {
+		fields = append(fields, financialoperation.FieldBonusBefore)
+	}
+	if m.addpaid_after != nil {
+		fields = append(fields, financialoperation.FieldPaidAfter)
+	}
+	if m.addbonus_after != nil {
+		fields = append(fields, financialoperation.FieldBonusAfter)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *FinancialOperationMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case financialoperation.FieldOperatorID:
+		return m.AddedOperatorID()
+	case financialoperation.FieldTargetUserID:
+		return m.AddedTargetUserID()
+	case financialoperation.FieldManualCreditID:
+		return m.AddedManualCreditID()
+	case financialoperation.FieldReversalID:
+		return m.AddedReversalID()
+	case financialoperation.FieldPaidDelta:
+		return m.AddedPaidDelta()
+	case financialoperation.FieldBonusDelta:
+		return m.AddedBonusDelta()
+	case financialoperation.FieldPaidBefore:
+		return m.AddedPaidBefore()
+	case financialoperation.FieldBonusBefore:
+		return m.AddedBonusBefore()
+	case financialoperation.FieldPaidAfter:
+		return m.AddedPaidAfter()
+	case financialoperation.FieldBonusAfter:
+		return m.AddedBonusAfter()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *FinancialOperationMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case financialoperation.FieldOperatorID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOperatorID(v)
+		return nil
+	case financialoperation.FieldTargetUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTargetUserID(v)
+		return nil
+	case financialoperation.FieldManualCreditID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddManualCreditID(v)
+		return nil
+	case financialoperation.FieldReversalID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddReversalID(v)
+		return nil
+	case financialoperation.FieldPaidDelta:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPaidDelta(v)
+		return nil
+	case financialoperation.FieldBonusDelta:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBonusDelta(v)
+		return nil
+	case financialoperation.FieldPaidBefore:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPaidBefore(v)
+		return nil
+	case financialoperation.FieldBonusBefore:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBonusBefore(v)
+		return nil
+	case financialoperation.FieldPaidAfter:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPaidAfter(v)
+		return nil
+	case financialoperation.FieldBonusAfter:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBonusAfter(v)
+		return nil
+	}
+	return fmt.Errorf("unknown FinancialOperation numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *FinancialOperationMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(financialoperation.FieldReversalID) {
+		fields = append(fields, financialoperation.FieldReversalID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *FinancialOperationMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *FinancialOperationMutation) ClearField(name string) error {
+	switch name {
+	case financialoperation.FieldReversalID:
+		m.ClearReversalID()
+		return nil
+	}
+	return fmt.Errorf("unknown FinancialOperation nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *FinancialOperationMutation) ResetField(name string) error {
+	switch name {
+	case financialoperation.FieldOperationType:
+		m.ResetOperationType()
+		return nil
+	case financialoperation.FieldOperatorID:
+		m.ResetOperatorID()
+		return nil
+	case financialoperation.FieldTargetUserID:
+		m.ResetTargetUserID()
+		return nil
+	case financialoperation.FieldManualCreditID:
+		m.ResetManualCreditID()
+		return nil
+	case financialoperation.FieldReversalID:
+		m.ResetReversalID()
+		return nil
+	case financialoperation.FieldPaidDelta:
+		m.ResetPaidDelta()
+		return nil
+	case financialoperation.FieldBonusDelta:
+		m.ResetBonusDelta()
+		return nil
+	case financialoperation.FieldPaidBefore:
+		m.ResetPaidBefore()
+		return nil
+	case financialoperation.FieldBonusBefore:
+		m.ResetBonusBefore()
+		return nil
+	case financialoperation.FieldPaidAfter:
+		m.ResetPaidAfter()
+		return nil
+	case financialoperation.FieldBonusAfter:
+		m.ResetBonusAfter()
+		return nil
+	case financialoperation.FieldReason:
+		m.ResetReason()
+		return nil
+	case financialoperation.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown FinancialOperation field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *FinancialOperationMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *FinancialOperationMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *FinancialOperationMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *FinancialOperationMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *FinancialOperationMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *FinancialOperationMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *FinancialOperationMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown FinancialOperation unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *FinancialOperationMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown FinancialOperation edge %s", name)
+}
+
 // GroupMutation represents an operation that mutates the Group nodes in the graph.
 type GroupMutation struct {
 	config
@@ -34535,6 +35871,1456 @@ func (m *IdentityAdoptionDecisionMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown IdentityAdoptionDecision edge %s", name)
+}
+
+// ManualCreditMutation represents an operation that mutates the ManualCredit nodes in the graph.
+type ManualCreditMutation struct {
+	config
+	op              Op
+	typ             string
+	id              *int64
+	user_id         *int64
+	adduser_id      *int64
+	paid_amount     *float64
+	addpaid_amount  *float64
+	bonus_amount    *float64
+	addbonus_amount *float64
+	reason          *string
+	reference       *string
+	remark          *string
+	idempotency_key *string
+	operator_id     *int64
+	addoperator_id  *int64
+	created_at      *time.Time
+	clearedFields   map[string]struct{}
+	done            bool
+	oldValue        func(context.Context) (*ManualCredit, error)
+	predicates      []predicate.ManualCredit
+}
+
+var _ ent.Mutation = (*ManualCreditMutation)(nil)
+
+// manualcreditOption allows management of the mutation configuration using functional options.
+type manualcreditOption func(*ManualCreditMutation)
+
+// newManualCreditMutation creates new mutation for the ManualCredit entity.
+func newManualCreditMutation(c config, op Op, opts ...manualcreditOption) *ManualCreditMutation {
+	m := &ManualCreditMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeManualCredit,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withManualCreditID sets the ID field of the mutation.
+func withManualCreditID(id int64) manualcreditOption {
+	return func(m *ManualCreditMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ManualCredit
+		)
+		m.oldValue = func(ctx context.Context) (*ManualCredit, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ManualCredit.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withManualCredit sets the old ManualCredit of the mutation.
+func withManualCredit(node *ManualCredit) manualcreditOption {
+	return func(m *ManualCreditMutation) {
+		m.oldValue = func(context.Context) (*ManualCredit, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ManualCreditMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ManualCreditMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ManualCreditMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ManualCreditMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ManualCredit.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *ManualCreditMutation) SetUserID(i int64) {
+	m.user_id = &i
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *ManualCreditMutation) UserID() (r int64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the ManualCredit entity.
+// If the ManualCredit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ManualCreditMutation) OldUserID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds i to the "user_id" field.
+func (m *ManualCreditMutation) AddUserID(i int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += i
+	} else {
+		m.adduser_id = &i
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *ManualCreditMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *ManualCreditMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetPaidAmount sets the "paid_amount" field.
+func (m *ManualCreditMutation) SetPaidAmount(f float64) {
+	m.paid_amount = &f
+	m.addpaid_amount = nil
+}
+
+// PaidAmount returns the value of the "paid_amount" field in the mutation.
+func (m *ManualCreditMutation) PaidAmount() (r float64, exists bool) {
+	v := m.paid_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPaidAmount returns the old "paid_amount" field's value of the ManualCredit entity.
+// If the ManualCredit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ManualCreditMutation) OldPaidAmount(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPaidAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPaidAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaidAmount: %w", err)
+	}
+	return oldValue.PaidAmount, nil
+}
+
+// AddPaidAmount adds f to the "paid_amount" field.
+func (m *ManualCreditMutation) AddPaidAmount(f float64) {
+	if m.addpaid_amount != nil {
+		*m.addpaid_amount += f
+	} else {
+		m.addpaid_amount = &f
+	}
+}
+
+// AddedPaidAmount returns the value that was added to the "paid_amount" field in this mutation.
+func (m *ManualCreditMutation) AddedPaidAmount() (r float64, exists bool) {
+	v := m.addpaid_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPaidAmount resets all changes to the "paid_amount" field.
+func (m *ManualCreditMutation) ResetPaidAmount() {
+	m.paid_amount = nil
+	m.addpaid_amount = nil
+}
+
+// SetBonusAmount sets the "bonus_amount" field.
+func (m *ManualCreditMutation) SetBonusAmount(f float64) {
+	m.bonus_amount = &f
+	m.addbonus_amount = nil
+}
+
+// BonusAmount returns the value of the "bonus_amount" field in the mutation.
+func (m *ManualCreditMutation) BonusAmount() (r float64, exists bool) {
+	v := m.bonus_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBonusAmount returns the old "bonus_amount" field's value of the ManualCredit entity.
+// If the ManualCredit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ManualCreditMutation) OldBonusAmount(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBonusAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBonusAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBonusAmount: %w", err)
+	}
+	return oldValue.BonusAmount, nil
+}
+
+// AddBonusAmount adds f to the "bonus_amount" field.
+func (m *ManualCreditMutation) AddBonusAmount(f float64) {
+	if m.addbonus_amount != nil {
+		*m.addbonus_amount += f
+	} else {
+		m.addbonus_amount = &f
+	}
+}
+
+// AddedBonusAmount returns the value that was added to the "bonus_amount" field in this mutation.
+func (m *ManualCreditMutation) AddedBonusAmount() (r float64, exists bool) {
+	v := m.addbonus_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBonusAmount resets all changes to the "bonus_amount" field.
+func (m *ManualCreditMutation) ResetBonusAmount() {
+	m.bonus_amount = nil
+	m.addbonus_amount = nil
+}
+
+// SetReason sets the "reason" field.
+func (m *ManualCreditMutation) SetReason(s string) {
+	m.reason = &s
+}
+
+// Reason returns the value of the "reason" field in the mutation.
+func (m *ManualCreditMutation) Reason() (r string, exists bool) {
+	v := m.reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReason returns the old "reason" field's value of the ManualCredit entity.
+// If the ManualCredit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ManualCreditMutation) OldReason(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReason: %w", err)
+	}
+	return oldValue.Reason, nil
+}
+
+// ResetReason resets all changes to the "reason" field.
+func (m *ManualCreditMutation) ResetReason() {
+	m.reason = nil
+}
+
+// SetReference sets the "reference" field.
+func (m *ManualCreditMutation) SetReference(s string) {
+	m.reference = &s
+}
+
+// Reference returns the value of the "reference" field in the mutation.
+func (m *ManualCreditMutation) Reference() (r string, exists bool) {
+	v := m.reference
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReference returns the old "reference" field's value of the ManualCredit entity.
+// If the ManualCredit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ManualCreditMutation) OldReference(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReference is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReference requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReference: %w", err)
+	}
+	return oldValue.Reference, nil
+}
+
+// ResetReference resets all changes to the "reference" field.
+func (m *ManualCreditMutation) ResetReference() {
+	m.reference = nil
+}
+
+// SetRemark sets the "remark" field.
+func (m *ManualCreditMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *ManualCreditMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the ManualCredit entity.
+// If the ManualCredit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ManualCreditMutation) OldRemark(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *ManualCreditMutation) ResetRemark() {
+	m.remark = nil
+}
+
+// SetIdempotencyKey sets the "idempotency_key" field.
+func (m *ManualCreditMutation) SetIdempotencyKey(s string) {
+	m.idempotency_key = &s
+}
+
+// IdempotencyKey returns the value of the "idempotency_key" field in the mutation.
+func (m *ManualCreditMutation) IdempotencyKey() (r string, exists bool) {
+	v := m.idempotency_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIdempotencyKey returns the old "idempotency_key" field's value of the ManualCredit entity.
+// If the ManualCredit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ManualCreditMutation) OldIdempotencyKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIdempotencyKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIdempotencyKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIdempotencyKey: %w", err)
+	}
+	return oldValue.IdempotencyKey, nil
+}
+
+// ResetIdempotencyKey resets all changes to the "idempotency_key" field.
+func (m *ManualCreditMutation) ResetIdempotencyKey() {
+	m.idempotency_key = nil
+}
+
+// SetOperatorID sets the "operator_id" field.
+func (m *ManualCreditMutation) SetOperatorID(i int64) {
+	m.operator_id = &i
+	m.addoperator_id = nil
+}
+
+// OperatorID returns the value of the "operator_id" field in the mutation.
+func (m *ManualCreditMutation) OperatorID() (r int64, exists bool) {
+	v := m.operator_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperatorID returns the old "operator_id" field's value of the ManualCredit entity.
+// If the ManualCredit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ManualCreditMutation) OldOperatorID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperatorID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperatorID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperatorID: %w", err)
+	}
+	return oldValue.OperatorID, nil
+}
+
+// AddOperatorID adds i to the "operator_id" field.
+func (m *ManualCreditMutation) AddOperatorID(i int64) {
+	if m.addoperator_id != nil {
+		*m.addoperator_id += i
+	} else {
+		m.addoperator_id = &i
+	}
+}
+
+// AddedOperatorID returns the value that was added to the "operator_id" field in this mutation.
+func (m *ManualCreditMutation) AddedOperatorID() (r int64, exists bool) {
+	v := m.addoperator_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOperatorID resets all changes to the "operator_id" field.
+func (m *ManualCreditMutation) ResetOperatorID() {
+	m.operator_id = nil
+	m.addoperator_id = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ManualCreditMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ManualCreditMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ManualCredit entity.
+// If the ManualCredit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ManualCreditMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ManualCreditMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the ManualCreditMutation builder.
+func (m *ManualCreditMutation) Where(ps ...predicate.ManualCredit) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ManualCreditMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ManualCreditMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ManualCredit, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ManualCreditMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ManualCreditMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ManualCredit).
+func (m *ManualCreditMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ManualCreditMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.user_id != nil {
+		fields = append(fields, manualcredit.FieldUserID)
+	}
+	if m.paid_amount != nil {
+		fields = append(fields, manualcredit.FieldPaidAmount)
+	}
+	if m.bonus_amount != nil {
+		fields = append(fields, manualcredit.FieldBonusAmount)
+	}
+	if m.reason != nil {
+		fields = append(fields, manualcredit.FieldReason)
+	}
+	if m.reference != nil {
+		fields = append(fields, manualcredit.FieldReference)
+	}
+	if m.remark != nil {
+		fields = append(fields, manualcredit.FieldRemark)
+	}
+	if m.idempotency_key != nil {
+		fields = append(fields, manualcredit.FieldIdempotencyKey)
+	}
+	if m.operator_id != nil {
+		fields = append(fields, manualcredit.FieldOperatorID)
+	}
+	if m.created_at != nil {
+		fields = append(fields, manualcredit.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ManualCreditMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case manualcredit.FieldUserID:
+		return m.UserID()
+	case manualcredit.FieldPaidAmount:
+		return m.PaidAmount()
+	case manualcredit.FieldBonusAmount:
+		return m.BonusAmount()
+	case manualcredit.FieldReason:
+		return m.Reason()
+	case manualcredit.FieldReference:
+		return m.Reference()
+	case manualcredit.FieldRemark:
+		return m.Remark()
+	case manualcredit.FieldIdempotencyKey:
+		return m.IdempotencyKey()
+	case manualcredit.FieldOperatorID:
+		return m.OperatorID()
+	case manualcredit.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ManualCreditMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case manualcredit.FieldUserID:
+		return m.OldUserID(ctx)
+	case manualcredit.FieldPaidAmount:
+		return m.OldPaidAmount(ctx)
+	case manualcredit.FieldBonusAmount:
+		return m.OldBonusAmount(ctx)
+	case manualcredit.FieldReason:
+		return m.OldReason(ctx)
+	case manualcredit.FieldReference:
+		return m.OldReference(ctx)
+	case manualcredit.FieldRemark:
+		return m.OldRemark(ctx)
+	case manualcredit.FieldIdempotencyKey:
+		return m.OldIdempotencyKey(ctx)
+	case manualcredit.FieldOperatorID:
+		return m.OldOperatorID(ctx)
+	case manualcredit.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown ManualCredit field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ManualCreditMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case manualcredit.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case manualcredit.FieldPaidAmount:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPaidAmount(v)
+		return nil
+	case manualcredit.FieldBonusAmount:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBonusAmount(v)
+		return nil
+	case manualcredit.FieldReason:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReason(v)
+		return nil
+	case manualcredit.FieldReference:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReference(v)
+		return nil
+	case manualcredit.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	case manualcredit.FieldIdempotencyKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIdempotencyKey(v)
+		return nil
+	case manualcredit.FieldOperatorID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperatorID(v)
+		return nil
+	case manualcredit.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ManualCredit field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ManualCreditMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, manualcredit.FieldUserID)
+	}
+	if m.addpaid_amount != nil {
+		fields = append(fields, manualcredit.FieldPaidAmount)
+	}
+	if m.addbonus_amount != nil {
+		fields = append(fields, manualcredit.FieldBonusAmount)
+	}
+	if m.addoperator_id != nil {
+		fields = append(fields, manualcredit.FieldOperatorID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ManualCreditMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case manualcredit.FieldUserID:
+		return m.AddedUserID()
+	case manualcredit.FieldPaidAmount:
+		return m.AddedPaidAmount()
+	case manualcredit.FieldBonusAmount:
+		return m.AddedBonusAmount()
+	case manualcredit.FieldOperatorID:
+		return m.AddedOperatorID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ManualCreditMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case manualcredit.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case manualcredit.FieldPaidAmount:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPaidAmount(v)
+		return nil
+	case manualcredit.FieldBonusAmount:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBonusAmount(v)
+		return nil
+	case manualcredit.FieldOperatorID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOperatorID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ManualCredit numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ManualCreditMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ManualCreditMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ManualCreditMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown ManualCredit nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ManualCreditMutation) ResetField(name string) error {
+	switch name {
+	case manualcredit.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case manualcredit.FieldPaidAmount:
+		m.ResetPaidAmount()
+		return nil
+	case manualcredit.FieldBonusAmount:
+		m.ResetBonusAmount()
+		return nil
+	case manualcredit.FieldReason:
+		m.ResetReason()
+		return nil
+	case manualcredit.FieldReference:
+		m.ResetReference()
+		return nil
+	case manualcredit.FieldRemark:
+		m.ResetRemark()
+		return nil
+	case manualcredit.FieldIdempotencyKey:
+		m.ResetIdempotencyKey()
+		return nil
+	case manualcredit.FieldOperatorID:
+		m.ResetOperatorID()
+		return nil
+	case manualcredit.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ManualCredit field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ManualCreditMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ManualCreditMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ManualCreditMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ManualCreditMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ManualCreditMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ManualCreditMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ManualCreditMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown ManualCredit unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ManualCreditMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown ManualCredit edge %s", name)
+}
+
+// ManualCreditReversalMutation represents an operation that mutates the ManualCreditReversal nodes in the graph.
+type ManualCreditReversalMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *int64
+	manual_credit_id    *int64
+	addmanual_credit_id *int64
+	operator_id         *int64
+	addoperator_id      *int64
+	reason              *string
+	created_at          *time.Time
+	clearedFields       map[string]struct{}
+	done                bool
+	oldValue            func(context.Context) (*ManualCreditReversal, error)
+	predicates          []predicate.ManualCreditReversal
+}
+
+var _ ent.Mutation = (*ManualCreditReversalMutation)(nil)
+
+// manualcreditreversalOption allows management of the mutation configuration using functional options.
+type manualcreditreversalOption func(*ManualCreditReversalMutation)
+
+// newManualCreditReversalMutation creates new mutation for the ManualCreditReversal entity.
+func newManualCreditReversalMutation(c config, op Op, opts ...manualcreditreversalOption) *ManualCreditReversalMutation {
+	m := &ManualCreditReversalMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeManualCreditReversal,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withManualCreditReversalID sets the ID field of the mutation.
+func withManualCreditReversalID(id int64) manualcreditreversalOption {
+	return func(m *ManualCreditReversalMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ManualCreditReversal
+		)
+		m.oldValue = func(ctx context.Context) (*ManualCreditReversal, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ManualCreditReversal.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withManualCreditReversal sets the old ManualCreditReversal of the mutation.
+func withManualCreditReversal(node *ManualCreditReversal) manualcreditreversalOption {
+	return func(m *ManualCreditReversalMutation) {
+		m.oldValue = func(context.Context) (*ManualCreditReversal, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ManualCreditReversalMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ManualCreditReversalMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ManualCreditReversalMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ManualCreditReversalMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ManualCreditReversal.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetManualCreditID sets the "manual_credit_id" field.
+func (m *ManualCreditReversalMutation) SetManualCreditID(i int64) {
+	m.manual_credit_id = &i
+	m.addmanual_credit_id = nil
+}
+
+// ManualCreditID returns the value of the "manual_credit_id" field in the mutation.
+func (m *ManualCreditReversalMutation) ManualCreditID() (r int64, exists bool) {
+	v := m.manual_credit_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManualCreditID returns the old "manual_credit_id" field's value of the ManualCreditReversal entity.
+// If the ManualCreditReversal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ManualCreditReversalMutation) OldManualCreditID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManualCreditID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManualCreditID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManualCreditID: %w", err)
+	}
+	return oldValue.ManualCreditID, nil
+}
+
+// AddManualCreditID adds i to the "manual_credit_id" field.
+func (m *ManualCreditReversalMutation) AddManualCreditID(i int64) {
+	if m.addmanual_credit_id != nil {
+		*m.addmanual_credit_id += i
+	} else {
+		m.addmanual_credit_id = &i
+	}
+}
+
+// AddedManualCreditID returns the value that was added to the "manual_credit_id" field in this mutation.
+func (m *ManualCreditReversalMutation) AddedManualCreditID() (r int64, exists bool) {
+	v := m.addmanual_credit_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetManualCreditID resets all changes to the "manual_credit_id" field.
+func (m *ManualCreditReversalMutation) ResetManualCreditID() {
+	m.manual_credit_id = nil
+	m.addmanual_credit_id = nil
+}
+
+// SetOperatorID sets the "operator_id" field.
+func (m *ManualCreditReversalMutation) SetOperatorID(i int64) {
+	m.operator_id = &i
+	m.addoperator_id = nil
+}
+
+// OperatorID returns the value of the "operator_id" field in the mutation.
+func (m *ManualCreditReversalMutation) OperatorID() (r int64, exists bool) {
+	v := m.operator_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOperatorID returns the old "operator_id" field's value of the ManualCreditReversal entity.
+// If the ManualCreditReversal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ManualCreditReversalMutation) OldOperatorID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOperatorID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOperatorID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperatorID: %w", err)
+	}
+	return oldValue.OperatorID, nil
+}
+
+// AddOperatorID adds i to the "operator_id" field.
+func (m *ManualCreditReversalMutation) AddOperatorID(i int64) {
+	if m.addoperator_id != nil {
+		*m.addoperator_id += i
+	} else {
+		m.addoperator_id = &i
+	}
+}
+
+// AddedOperatorID returns the value that was added to the "operator_id" field in this mutation.
+func (m *ManualCreditReversalMutation) AddedOperatorID() (r int64, exists bool) {
+	v := m.addoperator_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOperatorID resets all changes to the "operator_id" field.
+func (m *ManualCreditReversalMutation) ResetOperatorID() {
+	m.operator_id = nil
+	m.addoperator_id = nil
+}
+
+// SetReason sets the "reason" field.
+func (m *ManualCreditReversalMutation) SetReason(s string) {
+	m.reason = &s
+}
+
+// Reason returns the value of the "reason" field in the mutation.
+func (m *ManualCreditReversalMutation) Reason() (r string, exists bool) {
+	v := m.reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReason returns the old "reason" field's value of the ManualCreditReversal entity.
+// If the ManualCreditReversal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ManualCreditReversalMutation) OldReason(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReason: %w", err)
+	}
+	return oldValue.Reason, nil
+}
+
+// ResetReason resets all changes to the "reason" field.
+func (m *ManualCreditReversalMutation) ResetReason() {
+	m.reason = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ManualCreditReversalMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ManualCreditReversalMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ManualCreditReversal entity.
+// If the ManualCreditReversal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ManualCreditReversalMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ManualCreditReversalMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the ManualCreditReversalMutation builder.
+func (m *ManualCreditReversalMutation) Where(ps ...predicate.ManualCreditReversal) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ManualCreditReversalMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ManualCreditReversalMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ManualCreditReversal, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ManualCreditReversalMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ManualCreditReversalMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ManualCreditReversal).
+func (m *ManualCreditReversalMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ManualCreditReversalMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.manual_credit_id != nil {
+		fields = append(fields, manualcreditreversal.FieldManualCreditID)
+	}
+	if m.operator_id != nil {
+		fields = append(fields, manualcreditreversal.FieldOperatorID)
+	}
+	if m.reason != nil {
+		fields = append(fields, manualcreditreversal.FieldReason)
+	}
+	if m.created_at != nil {
+		fields = append(fields, manualcreditreversal.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ManualCreditReversalMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case manualcreditreversal.FieldManualCreditID:
+		return m.ManualCreditID()
+	case manualcreditreversal.FieldOperatorID:
+		return m.OperatorID()
+	case manualcreditreversal.FieldReason:
+		return m.Reason()
+	case manualcreditreversal.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ManualCreditReversalMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case manualcreditreversal.FieldManualCreditID:
+		return m.OldManualCreditID(ctx)
+	case manualcreditreversal.FieldOperatorID:
+		return m.OldOperatorID(ctx)
+	case manualcreditreversal.FieldReason:
+		return m.OldReason(ctx)
+	case manualcreditreversal.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown ManualCreditReversal field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ManualCreditReversalMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case manualcreditreversal.FieldManualCreditID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManualCreditID(v)
+		return nil
+	case manualcreditreversal.FieldOperatorID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperatorID(v)
+		return nil
+	case manualcreditreversal.FieldReason:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReason(v)
+		return nil
+	case manualcreditreversal.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ManualCreditReversal field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ManualCreditReversalMutation) AddedFields() []string {
+	var fields []string
+	if m.addmanual_credit_id != nil {
+		fields = append(fields, manualcreditreversal.FieldManualCreditID)
+	}
+	if m.addoperator_id != nil {
+		fields = append(fields, manualcreditreversal.FieldOperatorID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ManualCreditReversalMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case manualcreditreversal.FieldManualCreditID:
+		return m.AddedManualCreditID()
+	case manualcreditreversal.FieldOperatorID:
+		return m.AddedOperatorID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ManualCreditReversalMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case manualcreditreversal.FieldManualCreditID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddManualCreditID(v)
+		return nil
+	case manualcreditreversal.FieldOperatorID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOperatorID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ManualCreditReversal numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ManualCreditReversalMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ManualCreditReversalMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ManualCreditReversalMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown ManualCreditReversal nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ManualCreditReversalMutation) ResetField(name string) error {
+	switch name {
+	case manualcreditreversal.FieldManualCreditID:
+		m.ResetManualCreditID()
+		return nil
+	case manualcreditreversal.FieldOperatorID:
+		m.ResetOperatorID()
+		return nil
+	case manualcreditreversal.FieldReason:
+		m.ResetReason()
+		return nil
+	case manualcreditreversal.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ManualCreditReversal field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ManualCreditReversalMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ManualCreditReversalMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ManualCreditReversalMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ManualCreditReversalMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ManualCreditReversalMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ManualCreditReversalMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ManualCreditReversalMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown ManualCreditReversal unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ManualCreditReversalMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown ManualCreditReversal edge %s", name)
 }
 
 // PaymentAuditLogMutation represents an operation that mutates the PaymentAuditLog nodes in the graph.

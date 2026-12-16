@@ -1059,6 +1059,51 @@ var (
 			},
 		},
 	}
+	// FinancialOperationsColumns holds the columns for the "financial_operations" table.
+	FinancialOperationsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "operation_type", Type: field.TypeString, Size: 32},
+		{Name: "operator_id", Type: field.TypeInt64},
+		{Name: "target_user_id", Type: field.TypeInt64},
+		{Name: "manual_credit_id", Type: field.TypeInt64},
+		{Name: "reversal_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "paid_delta", Type: field.TypeFloat64, SchemaType: map[string]string{"postgres": "decimal(20,8)"}},
+		{Name: "bonus_delta", Type: field.TypeFloat64, SchemaType: map[string]string{"postgres": "decimal(20,8)"}},
+		{Name: "paid_before", Type: field.TypeFloat64, SchemaType: map[string]string{"postgres": "decimal(20,8)"}},
+		{Name: "bonus_before", Type: field.TypeFloat64, SchemaType: map[string]string{"postgres": "decimal(20,8)"}},
+		{Name: "paid_after", Type: field.TypeFloat64, SchemaType: map[string]string{"postgres": "decimal(20,8)"}},
+		{Name: "bonus_after", Type: field.TypeFloat64, SchemaType: map[string]string{"postgres": "decimal(20,8)"}},
+		{Name: "reason", Type: field.TypeString, Size: 500},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// FinancialOperationsTable holds the schema information for the "financial_operations" table.
+	FinancialOperationsTable = &schema.Table{
+		Name:       "financial_operations",
+		Columns:    FinancialOperationsColumns,
+		PrimaryKey: []*schema.Column{FinancialOperationsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "financialoperation_manual_credit_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{FinancialOperationsColumns[4], FinancialOperationsColumns[0]},
+			},
+			{
+				Name:    "financialoperation_target_user_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{FinancialOperationsColumns[3], FinancialOperationsColumns[0]},
+			},
+			{
+				Name:    "financialoperation_operator_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{FinancialOperationsColumns[2], FinancialOperationsColumns[0]},
+			},
+			{
+				Name:    "financialoperation_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{FinancialOperationsColumns[13]},
+			},
+		},
+	}
 	// GroupsColumns holds the columns for the "groups" table.
 	GroupsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -1256,6 +1301,78 @@ var (
 				Name:    "identityadoptiondecision_identity_id",
 				Unique:  false,
 				Columns: []*schema.Column{IdentityAdoptionDecisionsColumns[6]},
+			},
+		},
+	}
+	// ManualCreditsColumns holds the columns for the "manual_credits" table.
+	ManualCreditsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "user_id", Type: field.TypeInt64},
+		{Name: "paid_amount", Type: field.TypeFloat64, SchemaType: map[string]string{"postgres": "decimal(20,8)"}},
+		{Name: "bonus_amount", Type: field.TypeFloat64, SchemaType: map[string]string{"postgres": "decimal(20,8)"}},
+		{Name: "reason", Type: field.TypeString, Size: 500},
+		{Name: "reference", Type: field.TypeString, Size: 128, Default: ""},
+		{Name: "remark", Type: field.TypeString, Size: 500, Default: ""},
+		{Name: "idempotency_key", Type: field.TypeString, Size: 128},
+		{Name: "operator_id", Type: field.TypeInt64},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// ManualCreditsTable holds the schema information for the "manual_credits" table.
+	ManualCreditsTable = &schema.Table{
+		Name:       "manual_credits",
+		Columns:    ManualCreditsColumns,
+		PrimaryKey: []*schema.Column{ManualCreditsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "manualcredit_operator_id_idempotency_key",
+				Unique:  true,
+				Columns: []*schema.Column{ManualCreditsColumns[8], ManualCreditsColumns[7]},
+			},
+			{
+				Name:    "manualcredit_user_id_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{ManualCreditsColumns[1], ManualCreditsColumns[9]},
+			},
+			{
+				Name:    "manualcredit_operator_id_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{ManualCreditsColumns[8], ManualCreditsColumns[9]},
+			},
+			{
+				Name:    "manualcredit_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{ManualCreditsColumns[9]},
+			},
+		},
+	}
+	// ManualCreditReversalsColumns holds the columns for the "manual_credit_reversals" table.
+	ManualCreditReversalsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "manual_credit_id", Type: field.TypeInt64},
+		{Name: "operator_id", Type: field.TypeInt64},
+		{Name: "reason", Type: field.TypeString, Size: 500},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// ManualCreditReversalsTable holds the schema information for the "manual_credit_reversals" table.
+	ManualCreditReversalsTable = &schema.Table{
+		Name:       "manual_credit_reversals",
+		Columns:    ManualCreditReversalsColumns,
+		PrimaryKey: []*schema.Column{ManualCreditReversalsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "manualcreditreversal_manual_credit_id",
+				Unique:  true,
+				Columns: []*schema.Column{ManualCreditReversalsColumns[1]},
+			},
+			{
+				Name:    "manualcreditreversal_operator_id_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{ManualCreditReversalsColumns[2], ManualCreditReversalsColumns[4]},
+			},
+			{
+				Name:    "manualcreditreversal_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{ManualCreditReversalsColumns[4]},
 			},
 		},
 	}
@@ -2547,9 +2664,12 @@ var (
 		DailyUsageReportRunsTable,
 		EmailSendStatsTable,
 		ErrorPassthroughRulesTable,
+		FinancialOperationsTable,
 		GroupsTable,
 		IdempotencyRecordsTable,
 		IdentityAdoptionDecisionsTable,
+		ManualCreditsTable,
+		ManualCreditReversalsTable,
 		PaymentAuditLogsTable,
 		PaymentOrdersTable,
 		PaymentProviderInstancesTable,
@@ -2659,6 +2779,9 @@ func init() {
 	ErrorPassthroughRulesTable.Annotation = &entsql.Annotation{
 		Table: "error_passthrough_rules",
 	}
+	FinancialOperationsTable.Annotation = &entsql.Annotation{
+		Table: "financial_operations",
+	}
 	GroupsTable.Annotation = &entsql.Annotation{
 		Table: "groups",
 	}
@@ -2669,6 +2792,12 @@ func init() {
 	IdentityAdoptionDecisionsTable.ForeignKeys[1].RefTable = PendingAuthSessionsTable
 	IdentityAdoptionDecisionsTable.Annotation = &entsql.Annotation{
 		Table: "identity_adoption_decisions",
+	}
+	ManualCreditsTable.Annotation = &entsql.Annotation{
+		Table: "manual_credits",
+	}
+	ManualCreditReversalsTable.Annotation = &entsql.Annotation{
+		Table: "manual_credit_reversals",
 	}
 	PaymentAuditLogsTable.Annotation = &entsql.Annotation{
 		Table: "payment_audit_logs",

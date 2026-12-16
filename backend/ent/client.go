@@ -36,9 +36,12 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/dailyusagereportrun"
 	"github.com/Wei-Shaw/sub2api/ent/emailsendstat"
 	"github.com/Wei-Shaw/sub2api/ent/errorpassthroughrule"
+	"github.com/Wei-Shaw/sub2api/ent/financialoperation"
 	"github.com/Wei-Shaw/sub2api/ent/group"
 	"github.com/Wei-Shaw/sub2api/ent/idempotencyrecord"
 	"github.com/Wei-Shaw/sub2api/ent/identityadoptiondecision"
+	"github.com/Wei-Shaw/sub2api/ent/manualcredit"
+	"github.com/Wei-Shaw/sub2api/ent/manualcreditreversal"
 	"github.com/Wei-Shaw/sub2api/ent/paymentauditlog"
 	"github.com/Wei-Shaw/sub2api/ent/paymentorder"
 	"github.com/Wei-Shaw/sub2api/ent/paymentproviderinstance"
@@ -118,12 +121,18 @@ type Client struct {
 	EmailSendStat *EmailSendStatClient
 	// ErrorPassthroughRule is the client for interacting with the ErrorPassthroughRule builders.
 	ErrorPassthroughRule *ErrorPassthroughRuleClient
+	// FinancialOperation is the client for interacting with the FinancialOperation builders.
+	FinancialOperation *FinancialOperationClient
 	// Group is the client for interacting with the Group builders.
 	Group *GroupClient
 	// IdempotencyRecord is the client for interacting with the IdempotencyRecord builders.
 	IdempotencyRecord *IdempotencyRecordClient
 	// IdentityAdoptionDecision is the client for interacting with the IdentityAdoptionDecision builders.
 	IdentityAdoptionDecision *IdentityAdoptionDecisionClient
+	// ManualCredit is the client for interacting with the ManualCredit builders.
+	ManualCredit *ManualCreditClient
+	// ManualCreditReversal is the client for interacting with the ManualCreditReversal builders.
+	ManualCreditReversal *ManualCreditReversalClient
 	// PaymentAuditLog is the client for interacting with the PaymentAuditLog builders.
 	PaymentAuditLog *PaymentAuditLogClient
 	// PaymentOrder is the client for interacting with the PaymentOrder builders.
@@ -212,9 +221,12 @@ func (c *Client) init() {
 	c.DailyUsageReportRun = NewDailyUsageReportRunClient(c.config)
 	c.EmailSendStat = NewEmailSendStatClient(c.config)
 	c.ErrorPassthroughRule = NewErrorPassthroughRuleClient(c.config)
+	c.FinancialOperation = NewFinancialOperationClient(c.config)
 	c.Group = NewGroupClient(c.config)
 	c.IdempotencyRecord = NewIdempotencyRecordClient(c.config)
 	c.IdentityAdoptionDecision = NewIdentityAdoptionDecisionClient(c.config)
+	c.ManualCredit = NewManualCreditClient(c.config)
+	c.ManualCreditReversal = NewManualCreditReversalClient(c.config)
 	c.PaymentAuditLog = NewPaymentAuditLogClient(c.config)
 	c.PaymentOrder = NewPaymentOrderClient(c.config)
 	c.PaymentProviderInstance = NewPaymentProviderInstanceClient(c.config)
@@ -356,9 +368,12 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		DailyUsageReportRun:           NewDailyUsageReportRunClient(cfg),
 		EmailSendStat:                 NewEmailSendStatClient(cfg),
 		ErrorPassthroughRule:          NewErrorPassthroughRuleClient(cfg),
+		FinancialOperation:            NewFinancialOperationClient(cfg),
 		Group:                         NewGroupClient(cfg),
 		IdempotencyRecord:             NewIdempotencyRecordClient(cfg),
 		IdentityAdoptionDecision:      NewIdentityAdoptionDecisionClient(cfg),
+		ManualCredit:                  NewManualCreditClient(cfg),
+		ManualCreditReversal:          NewManualCreditReversalClient(cfg),
 		PaymentAuditLog:               NewPaymentAuditLogClient(cfg),
 		PaymentOrder:                  NewPaymentOrderClient(cfg),
 		PaymentProviderInstance:       NewPaymentProviderInstanceClient(cfg),
@@ -427,9 +442,12 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		DailyUsageReportRun:           NewDailyUsageReportRunClient(cfg),
 		EmailSendStat:                 NewEmailSendStatClient(cfg),
 		ErrorPassthroughRule:          NewErrorPassthroughRuleClient(cfg),
+		FinancialOperation:            NewFinancialOperationClient(cfg),
 		Group:                         NewGroupClient(cfg),
 		IdempotencyRecord:             NewIdempotencyRecordClient(cfg),
 		IdentityAdoptionDecision:      NewIdentityAdoptionDecisionClient(cfg),
+		ManualCredit:                  NewManualCreditClient(cfg),
+		ManualCreditReversal:          NewManualCreditReversalClient(cfg),
 		PaymentAuditLog:               NewPaymentAuditLogClient(cfg),
 		PaymentOrder:                  NewPaymentOrderClient(cfg),
 		PaymentProviderInstance:       NewPaymentProviderInstanceClient(cfg),
@@ -493,15 +511,16 @@ func (c *Client) Use(hooks ...Hook) {
 		c.ChannelMonitorDailyRollup, c.ChannelMonitorHistory,
 		c.ChannelMonitorRequestTemplate, c.CompositeModelRoute, c.DailyUsageReport,
 		c.DailyUsageReportRecipient, c.DailyUsageReportRun, c.EmailSendStat,
-		c.ErrorPassthroughRule, c.Group, c.IdempotencyRecord,
-		c.IdentityAdoptionDecision, c.PaymentAuditLog, c.PaymentOrder,
-		c.PaymentProviderInstance, c.PendingAuthSession, c.PromoCode, c.PromoCodeUsage,
-		c.Proxy, c.RedeemCode, c.SecuritySecret, c.Setting, c.SiteImage,
-		c.SubscriptionPlan, c.TLSFingerprintProfile, c.Ticket, c.TicketAttachment,
-		c.TicketEvent, c.TicketMessage, c.TicketRead, c.TicketStoredObject,
-		c.UsageCleanupTask, c.UsageLog, c.User, c.UserAllowedGroup,
-		c.UserAttributeDefinition, c.UserAttributeValue, c.UserNotificationPreference,
-		c.UserPlatformQuota, c.UserSubscription,
+		c.ErrorPassthroughRule, c.FinancialOperation, c.Group, c.IdempotencyRecord,
+		c.IdentityAdoptionDecision, c.ManualCredit, c.ManualCreditReversal,
+		c.PaymentAuditLog, c.PaymentOrder, c.PaymentProviderInstance,
+		c.PendingAuthSession, c.PromoCode, c.PromoCodeUsage, c.Proxy, c.RedeemCode,
+		c.SecuritySecret, c.Setting, c.SiteImage, c.SubscriptionPlan,
+		c.TLSFingerprintProfile, c.Ticket, c.TicketAttachment, c.TicketEvent,
+		c.TicketMessage, c.TicketRead, c.TicketStoredObject, c.UsageCleanupTask,
+		c.UsageLog, c.User, c.UserAllowedGroup, c.UserAttributeDefinition,
+		c.UserAttributeValue, c.UserNotificationPreference, c.UserPlatformQuota,
+		c.UserSubscription,
 	} {
 		n.Use(hooks...)
 	}
@@ -517,15 +536,16 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.ChannelMonitorDailyRollup, c.ChannelMonitorHistory,
 		c.ChannelMonitorRequestTemplate, c.CompositeModelRoute, c.DailyUsageReport,
 		c.DailyUsageReportRecipient, c.DailyUsageReportRun, c.EmailSendStat,
-		c.ErrorPassthroughRule, c.Group, c.IdempotencyRecord,
-		c.IdentityAdoptionDecision, c.PaymentAuditLog, c.PaymentOrder,
-		c.PaymentProviderInstance, c.PendingAuthSession, c.PromoCode, c.PromoCodeUsage,
-		c.Proxy, c.RedeemCode, c.SecuritySecret, c.Setting, c.SiteImage,
-		c.SubscriptionPlan, c.TLSFingerprintProfile, c.Ticket, c.TicketAttachment,
-		c.TicketEvent, c.TicketMessage, c.TicketRead, c.TicketStoredObject,
-		c.UsageCleanupTask, c.UsageLog, c.User, c.UserAllowedGroup,
-		c.UserAttributeDefinition, c.UserAttributeValue, c.UserNotificationPreference,
-		c.UserPlatformQuota, c.UserSubscription,
+		c.ErrorPassthroughRule, c.FinancialOperation, c.Group, c.IdempotencyRecord,
+		c.IdentityAdoptionDecision, c.ManualCredit, c.ManualCreditReversal,
+		c.PaymentAuditLog, c.PaymentOrder, c.PaymentProviderInstance,
+		c.PendingAuthSession, c.PromoCode, c.PromoCodeUsage, c.Proxy, c.RedeemCode,
+		c.SecuritySecret, c.Setting, c.SiteImage, c.SubscriptionPlan,
+		c.TLSFingerprintProfile, c.Ticket, c.TicketAttachment, c.TicketEvent,
+		c.TicketMessage, c.TicketRead, c.TicketStoredObject, c.UsageCleanupTask,
+		c.UsageLog, c.User, c.UserAllowedGroup, c.UserAttributeDefinition,
+		c.UserAttributeValue, c.UserNotificationPreference, c.UserPlatformQuota,
+		c.UserSubscription,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -576,12 +596,18 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.EmailSendStat.mutate(ctx, m)
 	case *ErrorPassthroughRuleMutation:
 		return c.ErrorPassthroughRule.mutate(ctx, m)
+	case *FinancialOperationMutation:
+		return c.FinancialOperation.mutate(ctx, m)
 	case *GroupMutation:
 		return c.Group.mutate(ctx, m)
 	case *IdempotencyRecordMutation:
 		return c.IdempotencyRecord.mutate(ctx, m)
 	case *IdentityAdoptionDecisionMutation:
 		return c.IdentityAdoptionDecision.mutate(ctx, m)
+	case *ManualCreditMutation:
+		return c.ManualCredit.mutate(ctx, m)
+	case *ManualCreditReversalMutation:
+		return c.ManualCreditReversal.mutate(ctx, m)
 	case *PaymentAuditLogMutation:
 		return c.PaymentAuditLog.mutate(ctx, m)
 	case *PaymentOrderMutation:
@@ -3793,6 +3819,139 @@ func (c *ErrorPassthroughRuleClient) mutate(ctx context.Context, m *ErrorPassthr
 	}
 }
 
+// FinancialOperationClient is a client for the FinancialOperation schema.
+type FinancialOperationClient struct {
+	config
+}
+
+// NewFinancialOperationClient returns a client for the FinancialOperation from the given config.
+func NewFinancialOperationClient(c config) *FinancialOperationClient {
+	return &FinancialOperationClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `financialoperation.Hooks(f(g(h())))`.
+func (c *FinancialOperationClient) Use(hooks ...Hook) {
+	c.hooks.FinancialOperation = append(c.hooks.FinancialOperation, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `financialoperation.Intercept(f(g(h())))`.
+func (c *FinancialOperationClient) Intercept(interceptors ...Interceptor) {
+	c.inters.FinancialOperation = append(c.inters.FinancialOperation, interceptors...)
+}
+
+// Create returns a builder for creating a FinancialOperation entity.
+func (c *FinancialOperationClient) Create() *FinancialOperationCreate {
+	mutation := newFinancialOperationMutation(c.config, OpCreate)
+	return &FinancialOperationCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of FinancialOperation entities.
+func (c *FinancialOperationClient) CreateBulk(builders ...*FinancialOperationCreate) *FinancialOperationCreateBulk {
+	return &FinancialOperationCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *FinancialOperationClient) MapCreateBulk(slice any, setFunc func(*FinancialOperationCreate, int)) *FinancialOperationCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &FinancialOperationCreateBulk{err: fmt.Errorf("calling to FinancialOperationClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*FinancialOperationCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &FinancialOperationCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for FinancialOperation.
+func (c *FinancialOperationClient) Update() *FinancialOperationUpdate {
+	mutation := newFinancialOperationMutation(c.config, OpUpdate)
+	return &FinancialOperationUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *FinancialOperationClient) UpdateOne(_m *FinancialOperation) *FinancialOperationUpdateOne {
+	mutation := newFinancialOperationMutation(c.config, OpUpdateOne, withFinancialOperation(_m))
+	return &FinancialOperationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *FinancialOperationClient) UpdateOneID(id int64) *FinancialOperationUpdateOne {
+	mutation := newFinancialOperationMutation(c.config, OpUpdateOne, withFinancialOperationID(id))
+	return &FinancialOperationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for FinancialOperation.
+func (c *FinancialOperationClient) Delete() *FinancialOperationDelete {
+	mutation := newFinancialOperationMutation(c.config, OpDelete)
+	return &FinancialOperationDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *FinancialOperationClient) DeleteOne(_m *FinancialOperation) *FinancialOperationDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *FinancialOperationClient) DeleteOneID(id int64) *FinancialOperationDeleteOne {
+	builder := c.Delete().Where(financialoperation.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &FinancialOperationDeleteOne{builder}
+}
+
+// Query returns a query builder for FinancialOperation.
+func (c *FinancialOperationClient) Query() *FinancialOperationQuery {
+	return &FinancialOperationQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeFinancialOperation},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a FinancialOperation entity by its id.
+func (c *FinancialOperationClient) Get(ctx context.Context, id int64) (*FinancialOperation, error) {
+	return c.Query().Where(financialoperation.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *FinancialOperationClient) GetX(ctx context.Context, id int64) *FinancialOperation {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *FinancialOperationClient) Hooks() []Hook {
+	return c.hooks.FinancialOperation
+}
+
+// Interceptors returns the client interceptors.
+func (c *FinancialOperationClient) Interceptors() []Interceptor {
+	return c.inters.FinancialOperation
+}
+
+func (c *FinancialOperationClient) mutate(ctx context.Context, m *FinancialOperationMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&FinancialOperationCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&FinancialOperationUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&FinancialOperationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&FinancialOperationDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown FinancialOperation mutation op: %q", m.Op())
+	}
+}
+
 // GroupClient is a client for the Group schema.
 type GroupClient struct {
 	config
@@ -4351,6 +4510,272 @@ func (c *IdentityAdoptionDecisionClient) mutate(ctx context.Context, m *Identity
 		return (&IdentityAdoptionDecisionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown IdentityAdoptionDecision mutation op: %q", m.Op())
+	}
+}
+
+// ManualCreditClient is a client for the ManualCredit schema.
+type ManualCreditClient struct {
+	config
+}
+
+// NewManualCreditClient returns a client for the ManualCredit from the given config.
+func NewManualCreditClient(c config) *ManualCreditClient {
+	return &ManualCreditClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `manualcredit.Hooks(f(g(h())))`.
+func (c *ManualCreditClient) Use(hooks ...Hook) {
+	c.hooks.ManualCredit = append(c.hooks.ManualCredit, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `manualcredit.Intercept(f(g(h())))`.
+func (c *ManualCreditClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ManualCredit = append(c.inters.ManualCredit, interceptors...)
+}
+
+// Create returns a builder for creating a ManualCredit entity.
+func (c *ManualCreditClient) Create() *ManualCreditCreate {
+	mutation := newManualCreditMutation(c.config, OpCreate)
+	return &ManualCreditCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ManualCredit entities.
+func (c *ManualCreditClient) CreateBulk(builders ...*ManualCreditCreate) *ManualCreditCreateBulk {
+	return &ManualCreditCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ManualCreditClient) MapCreateBulk(slice any, setFunc func(*ManualCreditCreate, int)) *ManualCreditCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ManualCreditCreateBulk{err: fmt.Errorf("calling to ManualCreditClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ManualCreditCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ManualCreditCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ManualCredit.
+func (c *ManualCreditClient) Update() *ManualCreditUpdate {
+	mutation := newManualCreditMutation(c.config, OpUpdate)
+	return &ManualCreditUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ManualCreditClient) UpdateOne(_m *ManualCredit) *ManualCreditUpdateOne {
+	mutation := newManualCreditMutation(c.config, OpUpdateOne, withManualCredit(_m))
+	return &ManualCreditUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ManualCreditClient) UpdateOneID(id int64) *ManualCreditUpdateOne {
+	mutation := newManualCreditMutation(c.config, OpUpdateOne, withManualCreditID(id))
+	return &ManualCreditUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ManualCredit.
+func (c *ManualCreditClient) Delete() *ManualCreditDelete {
+	mutation := newManualCreditMutation(c.config, OpDelete)
+	return &ManualCreditDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ManualCreditClient) DeleteOne(_m *ManualCredit) *ManualCreditDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ManualCreditClient) DeleteOneID(id int64) *ManualCreditDeleteOne {
+	builder := c.Delete().Where(manualcredit.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ManualCreditDeleteOne{builder}
+}
+
+// Query returns a query builder for ManualCredit.
+func (c *ManualCreditClient) Query() *ManualCreditQuery {
+	return &ManualCreditQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeManualCredit},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ManualCredit entity by its id.
+func (c *ManualCreditClient) Get(ctx context.Context, id int64) (*ManualCredit, error) {
+	return c.Query().Where(manualcredit.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ManualCreditClient) GetX(ctx context.Context, id int64) *ManualCredit {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ManualCreditClient) Hooks() []Hook {
+	return c.hooks.ManualCredit
+}
+
+// Interceptors returns the client interceptors.
+func (c *ManualCreditClient) Interceptors() []Interceptor {
+	return c.inters.ManualCredit
+}
+
+func (c *ManualCreditClient) mutate(ctx context.Context, m *ManualCreditMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ManualCreditCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ManualCreditUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ManualCreditUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ManualCreditDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ManualCredit mutation op: %q", m.Op())
+	}
+}
+
+// ManualCreditReversalClient is a client for the ManualCreditReversal schema.
+type ManualCreditReversalClient struct {
+	config
+}
+
+// NewManualCreditReversalClient returns a client for the ManualCreditReversal from the given config.
+func NewManualCreditReversalClient(c config) *ManualCreditReversalClient {
+	return &ManualCreditReversalClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `manualcreditreversal.Hooks(f(g(h())))`.
+func (c *ManualCreditReversalClient) Use(hooks ...Hook) {
+	c.hooks.ManualCreditReversal = append(c.hooks.ManualCreditReversal, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `manualcreditreversal.Intercept(f(g(h())))`.
+func (c *ManualCreditReversalClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ManualCreditReversal = append(c.inters.ManualCreditReversal, interceptors...)
+}
+
+// Create returns a builder for creating a ManualCreditReversal entity.
+func (c *ManualCreditReversalClient) Create() *ManualCreditReversalCreate {
+	mutation := newManualCreditReversalMutation(c.config, OpCreate)
+	return &ManualCreditReversalCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ManualCreditReversal entities.
+func (c *ManualCreditReversalClient) CreateBulk(builders ...*ManualCreditReversalCreate) *ManualCreditReversalCreateBulk {
+	return &ManualCreditReversalCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ManualCreditReversalClient) MapCreateBulk(slice any, setFunc func(*ManualCreditReversalCreate, int)) *ManualCreditReversalCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ManualCreditReversalCreateBulk{err: fmt.Errorf("calling to ManualCreditReversalClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ManualCreditReversalCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ManualCreditReversalCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ManualCreditReversal.
+func (c *ManualCreditReversalClient) Update() *ManualCreditReversalUpdate {
+	mutation := newManualCreditReversalMutation(c.config, OpUpdate)
+	return &ManualCreditReversalUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ManualCreditReversalClient) UpdateOne(_m *ManualCreditReversal) *ManualCreditReversalUpdateOne {
+	mutation := newManualCreditReversalMutation(c.config, OpUpdateOne, withManualCreditReversal(_m))
+	return &ManualCreditReversalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ManualCreditReversalClient) UpdateOneID(id int64) *ManualCreditReversalUpdateOne {
+	mutation := newManualCreditReversalMutation(c.config, OpUpdateOne, withManualCreditReversalID(id))
+	return &ManualCreditReversalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ManualCreditReversal.
+func (c *ManualCreditReversalClient) Delete() *ManualCreditReversalDelete {
+	mutation := newManualCreditReversalMutation(c.config, OpDelete)
+	return &ManualCreditReversalDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ManualCreditReversalClient) DeleteOne(_m *ManualCreditReversal) *ManualCreditReversalDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ManualCreditReversalClient) DeleteOneID(id int64) *ManualCreditReversalDeleteOne {
+	builder := c.Delete().Where(manualcreditreversal.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ManualCreditReversalDeleteOne{builder}
+}
+
+// Query returns a query builder for ManualCreditReversal.
+func (c *ManualCreditReversalClient) Query() *ManualCreditReversalQuery {
+	return &ManualCreditReversalQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeManualCreditReversal},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ManualCreditReversal entity by its id.
+func (c *ManualCreditReversalClient) Get(ctx context.Context, id int64) (*ManualCreditReversal, error) {
+	return c.Query().Where(manualcreditreversal.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ManualCreditReversalClient) GetX(ctx context.Context, id int64) *ManualCreditReversal {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ManualCreditReversalClient) Hooks() []Hook {
+	return c.hooks.ManualCreditReversal
+}
+
+// Interceptors returns the client interceptors.
+func (c *ManualCreditReversalClient) Interceptors() []Interceptor {
+	return c.inters.ManualCreditReversal
+}
+
+func (c *ManualCreditReversalClient) mutate(ctx context.Context, m *ManualCreditReversalMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ManualCreditReversalCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ManualCreditReversalUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ManualCreditReversalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ManualCreditReversalDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ManualCreditReversal mutation op: %q", m.Op())
 	}
 }
 
@@ -8687,14 +9112,15 @@ type (
 		BatchImageItem, BatchImageJob, ChannelMonitor, ChannelMonitorDailyRollup,
 		ChannelMonitorHistory, ChannelMonitorRequestTemplate, CompositeModelRoute,
 		DailyUsageReport, DailyUsageReportRecipient, DailyUsageReportRun,
-		EmailSendStat, ErrorPassthroughRule, Group, IdempotencyRecord,
-		IdentityAdoptionDecision, PaymentAuditLog, PaymentOrder,
-		PaymentProviderInstance, PendingAuthSession, PromoCode, PromoCodeUsage, Proxy,
-		RedeemCode, SecuritySecret, Setting, SiteImage, SubscriptionPlan,
-		TLSFingerprintProfile, Ticket, TicketAttachment, TicketEvent, TicketMessage,
-		TicketRead, TicketStoredObject, UsageCleanupTask, UsageLog, User,
-		UserAllowedGroup, UserAttributeDefinition, UserAttributeValue,
-		UserNotificationPreference, UserPlatformQuota, UserSubscription []ent.Hook
+		EmailSendStat, ErrorPassthroughRule, FinancialOperation, Group,
+		IdempotencyRecord, IdentityAdoptionDecision, ManualCredit,
+		ManualCreditReversal, PaymentAuditLog, PaymentOrder, PaymentProviderInstance,
+		PendingAuthSession, PromoCode, PromoCodeUsage, Proxy, RedeemCode,
+		SecuritySecret, Setting, SiteImage, SubscriptionPlan, TLSFingerprintProfile,
+		Ticket, TicketAttachment, TicketEvent, TicketMessage, TicketRead,
+		TicketStoredObject, UsageCleanupTask, UsageLog, User, UserAllowedGroup,
+		UserAttributeDefinition, UserAttributeValue, UserNotificationPreference,
+		UserPlatformQuota, UserSubscription []ent.Hook
 	}
 	inters struct {
 		APIKey, Account, AccountGroup, Announcement, AnnouncementImage,
@@ -8702,15 +9128,15 @@ type (
 		BatchImageItem, BatchImageJob, ChannelMonitor, ChannelMonitorDailyRollup,
 		ChannelMonitorHistory, ChannelMonitorRequestTemplate, CompositeModelRoute,
 		DailyUsageReport, DailyUsageReportRecipient, DailyUsageReportRun,
-		EmailSendStat, ErrorPassthroughRule, Group, IdempotencyRecord,
-		IdentityAdoptionDecision, PaymentAuditLog, PaymentOrder,
-		PaymentProviderInstance, PendingAuthSession, PromoCode, PromoCodeUsage, Proxy,
-		RedeemCode, SecuritySecret, Setting, SiteImage, SubscriptionPlan,
-		TLSFingerprintProfile, Ticket, TicketAttachment, TicketEvent, TicketMessage,
-		TicketRead, TicketStoredObject, UsageCleanupTask, UsageLog, User,
-		UserAllowedGroup, UserAttributeDefinition, UserAttributeValue,
-		UserNotificationPreference, UserPlatformQuota,
-		UserSubscription []ent.Interceptor
+		EmailSendStat, ErrorPassthroughRule, FinancialOperation, Group,
+		IdempotencyRecord, IdentityAdoptionDecision, ManualCredit,
+		ManualCreditReversal, PaymentAuditLog, PaymentOrder, PaymentProviderInstance,
+		PendingAuthSession, PromoCode, PromoCodeUsage, Proxy, RedeemCode,
+		SecuritySecret, Setting, SiteImage, SubscriptionPlan, TLSFingerprintProfile,
+		Ticket, TicketAttachment, TicketEvent, TicketMessage, TicketRead,
+		TicketStoredObject, UsageCleanupTask, UsageLog, User, UserAllowedGroup,
+		UserAttributeDefinition, UserAttributeValue, UserNotificationPreference,
+		UserPlatformQuota, UserSubscription []ent.Interceptor
 	}
 )
 
