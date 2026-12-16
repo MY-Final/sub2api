@@ -126,6 +126,7 @@ var ProviderSet = wire.NewSet(
 	NewDashboardCache,
 	NewEmailCache,
 	NewEmailSendStatisticsRepository,
+	NewTicketRepository,
 	NewIdentityCache,
 	NewRedeemCache,
 	NewUpdateCache,

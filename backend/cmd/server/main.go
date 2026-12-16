@@ -158,6 +158,10 @@ func runMainServer() {
 			log.Printf("Console event bus started in degraded mode: %v", err)
 		}
 	}
+	ticketCleanupStop := func() {}
+	if app.TicketCleanup != nil {
+		ticketCleanupStop = app.TicketCleanup.Start(context.Background())
+	}
 	if app.PluginManager != nil {
 		if err := app.PluginManager.Start(context.Background()); err != nil {
 			log.Printf("Plugin manager started in degraded state: %v", err)
@@ -195,6 +199,7 @@ func runMainServer() {
 	if app.ConsoleEvents != nil {
 		app.ConsoleEvents.Shutdown()
 	}
+	ticketCleanupStop()
 	if err := app.Server.Shutdown(ctx); err != nil {
 		log.Printf("Server forced to shutdown: %v", err)
 	}

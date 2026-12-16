@@ -57,6 +57,16 @@ func ProvideEmailService(settingRepo SettingRepository, cache EmailCache, statis
 	return NewEmailServiceWithStatistics(settingRepo, cache, statisticsRepo)
 }
 
+func ProvideTicketStorageRepository(repo TicketRepository) TicketStorageRepository {
+	return repo
+}
+
+func ProvideTicketStorageService(repo TicketStorageRepository, settings SettingRepository, storage TicketStorageBackend, consoleEvents *ConsoleEventBus) *TicketStorageService {
+	svc := NewTicketStorageService(repo, settings, storage)
+	svc.SetConsoleEventPublisher(consoleEvents)
+	return svc
+}
+
 // ProvideAuthService wires the optional captcha providers into AuthService while
 // keeping NewAuthService's public constructor compatible with existing tests.
 func ProvideAuthService(
@@ -960,6 +970,14 @@ var ProviderSet = wire.NewSet(
 	ProvideEmailService,
 	NewNotificationEmailService,
 	ProvideEmailQueueService,
+	NewTicketObjectStorage,
+	ProvideTicketStorageRepository,
+	wire.Bind(new(TicketStorageBackend), new(*TicketObjectStorage)),
+	ProvideTicketStorageService,
+	NewTicketNotifier,
+	wire.Bind(new(EmailPurposeSender), new(*EmailService)),
+	NewTicketService,
+	NewTicketCleanupScheduler,
 	NewTurnstileService,
 	NewTencentCaptchaService,
 	NewAliyunCaptchaService,

@@ -863,6 +863,35 @@ var (
 			},
 		},
 	}
+	// EmailSendStatsColumns holds the columns for the "email_send_stats" table.
+	EmailSendStatsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "stat_date", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "date"}},
+		{Name: "purpose", Type: field.TypeString, Size: 32},
+		{Name: "provider", Type: field.TypeString, Size: 16},
+		{Name: "delivered", Type: field.TypeInt64, Default: 0},
+		{Name: "failed", Type: field.TypeInt64, Default: 0},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// EmailSendStatsTable holds the schema information for the "email_send_stats" table.
+	EmailSendStatsTable = &schema.Table{
+		Name:       "email_send_stats",
+		Columns:    EmailSendStatsColumns,
+		PrimaryKey: []*schema.Column{EmailSendStatsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "emailsendstat_stat_date_purpose_provider",
+				Unique:  true,
+				Columns: []*schema.Column{EmailSendStatsColumns[1], EmailSendStatsColumns[2], EmailSendStatsColumns[3]},
+			},
+			{
+				Name:    "emailsendstat_stat_date",
+				Unique:  false,
+				Columns: []*schema.Column{EmailSendStatsColumns[1]},
+			},
+		},
+	}
 	// ErrorPassthroughRulesColumns holds the columns for the "error_passthrough_rules" table.
 	ErrorPassthroughRulesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -1600,6 +1629,226 @@ var (
 		Columns:    TLSFingerprintProfilesColumns,
 		PrimaryKey: []*schema.Column{TLSFingerprintProfilesColumns[0]},
 	}
+	// TicketsColumns holds the columns for the "tickets" table.
+	TicketsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "user_id", Type: field.TypeInt64},
+		{Name: "title", Type: field.TypeString, Size: 160},
+		{Name: "category", Type: field.TypeString, Size: 20},
+		{Name: "request_id", Type: field.TypeString, Size: 128, Default: ""},
+		{Name: "order_number", Type: field.TypeString, Size: 128, Default: ""},
+		{Name: "model_name", Type: field.TypeString, Size: 128, Default: ""},
+		{Name: "occurred_at", Type: field.TypeInt64, Default: 0},
+		{Name: "status", Type: field.TypeString, Size: 20, Default: "pending"},
+		{Name: "assignee_id", Type: field.TypeInt64, Default: 0},
+		{Name: "version", Type: field.TypeInt64, Default: 1},
+		{Name: "closed_at", Type: field.TypeInt64, Default: 0},
+		{Name: "idempotency_key", Type: field.TypeString, Size: 128},
+		{Name: "request_hash", Type: field.TypeString, Size: 64},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// TicketsTable holds the schema information for the "tickets" table.
+	TicketsTable = &schema.Table{
+		Name:       "tickets",
+		Columns:    TicketsColumns,
+		PrimaryKey: []*schema.Column{TicketsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "ticket_user_id_idempotency_key",
+				Unique:  true,
+				Columns: []*schema.Column{TicketsColumns[1], TicketsColumns[12]},
+			},
+			{
+				Name:    "ticket_user_id_status",
+				Unique:  false,
+				Columns: []*schema.Column{TicketsColumns[1], TicketsColumns[8]},
+			},
+			{
+				Name:    "ticket_status",
+				Unique:  false,
+				Columns: []*schema.Column{TicketsColumns[8]},
+			},
+			{
+				Name:    "ticket_category",
+				Unique:  false,
+				Columns: []*schema.Column{TicketsColumns[3]},
+			},
+			{
+				Name:    "ticket_assignee_id",
+				Unique:  false,
+				Columns: []*schema.Column{TicketsColumns[9]},
+			},
+			{
+				Name:    "ticket_closed_at",
+				Unique:  false,
+				Columns: []*schema.Column{TicketsColumns[11]},
+			},
+			{
+				Name:    "ticket_status_closed_at",
+				Unique:  false,
+				Columns: []*schema.Column{TicketsColumns[8], TicketsColumns[11]},
+			},
+			{
+				Name:    "ticket_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{TicketsColumns[15]},
+			},
+		},
+	}
+	// TicketAttachmentsColumns holds the columns for the "ticket_attachments" table.
+	TicketAttachmentsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "ticket_id", Type: field.TypeInt64},
+		{Name: "message_id", Type: field.TypeInt64},
+		{Name: "name", Type: field.TypeString, Size: 160},
+		{Name: "content_type", Type: field.TypeString, Size: 64},
+		{Name: "size", Type: field.TypeInt64},
+		{Name: "object_key", Type: field.TypeString, Size: 512, Default: ""},
+		{Name: "endpoint", Type: field.TypeString, Size: 255, Default: ""},
+		{Name: "bucket", Type: field.TypeString, Size: 64, Default: ""},
+		{Name: "expires_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// TicketAttachmentsTable holds the schema information for the "ticket_attachments" table.
+	TicketAttachmentsTable = &schema.Table{
+		Name:       "ticket_attachments",
+		Columns:    TicketAttachmentsColumns,
+		PrimaryKey: []*schema.Column{TicketAttachmentsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "ticketattachment_ticket_id",
+				Unique:  false,
+				Columns: []*schema.Column{TicketAttachmentsColumns[1]},
+			},
+			{
+				Name:    "ticketattachment_message_id",
+				Unique:  false,
+				Columns: []*schema.Column{TicketAttachmentsColumns[2]},
+			},
+			{
+				Name:    "ticketattachment_object_key",
+				Unique:  false,
+				Columns: []*schema.Column{TicketAttachmentsColumns[6]},
+			},
+		},
+	}
+	// TicketEventsColumns holds the columns for the "ticket_events" table.
+	TicketEventsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "ticket_id", Type: field.TypeInt64},
+		{Name: "actor_id", Type: field.TypeInt64},
+		{Name: "action", Type: field.TypeString, Size: 32},
+		{Name: "from_status", Type: field.TypeString, Size: 20, Default: ""},
+		{Name: "to_status", Type: field.TypeString, Size: 20, Default: ""},
+		{Name: "assignee_id", Type: field.TypeInt64, Default: 0},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// TicketEventsTable holds the schema information for the "ticket_events" table.
+	TicketEventsTable = &schema.Table{
+		Name:       "ticket_events",
+		Columns:    TicketEventsColumns,
+		PrimaryKey: []*schema.Column{TicketEventsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "ticketevent_ticket_id",
+				Unique:  false,
+				Columns: []*schema.Column{TicketEventsColumns[1]},
+			},
+			{
+				Name:    "ticketevent_actor_id",
+				Unique:  false,
+				Columns: []*schema.Column{TicketEventsColumns[2]},
+			},
+		},
+	}
+	// TicketMessagesColumns holds the columns for the "ticket_messages" table.
+	TicketMessagesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "ticket_id", Type: field.TypeInt64},
+		{Name: "sender_id", Type: field.TypeInt64},
+		{Name: "sender_type", Type: field.TypeString, Size: 16},
+		{Name: "content", Type: field.TypeString, SchemaType: map[string]string{"postgres": "text"}},
+		{Name: "idempotency_key", Type: field.TypeString, Size: 128},
+		{Name: "request_hash", Type: field.TypeString, Size: 64},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// TicketMessagesTable holds the schema information for the "ticket_messages" table.
+	TicketMessagesTable = &schema.Table{
+		Name:       "ticket_messages",
+		Columns:    TicketMessagesColumns,
+		PrimaryKey: []*schema.Column{TicketMessagesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "ticketmessage_ticket_id_sender_id_idempotency_key",
+				Unique:  true,
+				Columns: []*schema.Column{TicketMessagesColumns[1], TicketMessagesColumns[2], TicketMessagesColumns[5]},
+			},
+			{
+				Name:    "ticketmessage_ticket_id",
+				Unique:  false,
+				Columns: []*schema.Column{TicketMessagesColumns[1]},
+			},
+			{
+				Name:    "ticketmessage_sender_id",
+				Unique:  false,
+				Columns: []*schema.Column{TicketMessagesColumns[2]},
+			},
+		},
+	}
+	// TicketReadsColumns holds the columns for the "ticket_reads" table.
+	TicketReadsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "ticket_id", Type: field.TypeInt64},
+		{Name: "user_id", Type: field.TypeInt64},
+		{Name: "version", Type: field.TypeInt64, Default: 0},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// TicketReadsTable holds the schema information for the "ticket_reads" table.
+	TicketReadsTable = &schema.Table{
+		Name:       "ticket_reads",
+		Columns:    TicketReadsColumns,
+		PrimaryKey: []*schema.Column{TicketReadsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "ticketread_ticket_id_user_id",
+				Unique:  true,
+				Columns: []*schema.Column{TicketReadsColumns[1], TicketReadsColumns[2]},
+			},
+			{
+				Name:    "ticketread_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{TicketReadsColumns[2]},
+			},
+		},
+	}
+	// TicketStoredObjectsColumns holds the columns for the "ticket_stored_objects" table.
+	TicketStoredObjectsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "object_key", Type: field.TypeString, Unique: true, Size: 512},
+		{Name: "endpoint", Type: field.TypeString, Size: 255},
+		{Name: "bucket", Type: field.TypeString, Size: 64},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "expires_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// TicketStoredObjectsTable holds the schema information for the "ticket_stored_objects" table.
+	TicketStoredObjectsTable = &schema.Table{
+		Name:       "ticket_stored_objects",
+		Columns:    TicketStoredObjectsColumns,
+		PrimaryKey: []*schema.Column{TicketStoredObjectsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "ticketstoredobject_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{TicketStoredObjectsColumns[4]},
+			},
+			{
+				Name:    "ticketstoredobject_expires_at",
+				Unique:  false,
+				Columns: []*schema.Column{TicketStoredObjectsColumns[5]},
+			},
+		},
+	}
 	// UsageCleanupTasksColumns holds the columns for the "usage_cleanup_tasks" table.
 	UsageCleanupTasksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -2118,6 +2367,7 @@ var (
 		ChannelMonitorHistoriesTable,
 		ChannelMonitorRequestTemplatesTable,
 		CompositeModelRoutesTable,
+		EmailSendStatsTable,
 		ErrorPassthroughRulesTable,
 		GroupsTable,
 		IdempotencyRecordsTable,
@@ -2134,6 +2384,12 @@ var (
 		SettingsTable,
 		SubscriptionPlansTable,
 		TLSFingerprintProfilesTable,
+		TicketsTable,
+		TicketAttachmentsTable,
+		TicketEventsTable,
+		TicketMessagesTable,
+		TicketReadsTable,
+		TicketStoredObjectsTable,
 		UsageCleanupTasksTable,
 		UsageLogsTable,
 		UsersTable,
@@ -2205,6 +2461,9 @@ func init() {
 	CompositeModelRoutesTable.Annotation = &entsql.Annotation{
 		Table: "composite_model_routes",
 	}
+	EmailSendStatsTable.Annotation = &entsql.Annotation{
+		Table: "email_send_stats",
+	}
 	ErrorPassthroughRulesTable.Annotation = &entsql.Annotation{
 		Table: "error_passthrough_rules",
 	}
@@ -2261,6 +2520,24 @@ func init() {
 	}
 	TLSFingerprintProfilesTable.Annotation = &entsql.Annotation{
 		Table: "tls_fingerprint_profiles",
+	}
+	TicketsTable.Annotation = &entsql.Annotation{
+		Table: "tickets",
+	}
+	TicketAttachmentsTable.Annotation = &entsql.Annotation{
+		Table: "ticket_attachments",
+	}
+	TicketEventsTable.Annotation = &entsql.Annotation{
+		Table: "ticket_events",
+	}
+	TicketMessagesTable.Annotation = &entsql.Annotation{
+		Table: "ticket_messages",
+	}
+	TicketReadsTable.Annotation = &entsql.Annotation{
+		Table: "ticket_reads",
+	}
+	TicketStoredObjectsTable.Annotation = &entsql.Annotation{
+		Table: "ticket_stored_objects",
 	}
 	UsageCleanupTasksTable.Annotation = &entsql.Annotation{
 		Table: "usage_cleanup_tasks",

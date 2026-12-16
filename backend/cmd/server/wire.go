@@ -29,6 +29,7 @@ type Application struct {
 	PromptAudit   *securityaudit.PromptService
 	PluginManager *service.PluginManager
 	ConsoleEvents *service.ConsoleEventBus
+	TicketCleanup *service.TicketCleanupScheduler
 	Cleanup       func()
 }
 
@@ -59,7 +60,7 @@ func initializeApplication(buildInfo handler.BuildInfo) (*Application, error) {
 		provideCleanup,
 
 		// Application struct
-		wire.Struct(new(Application), "Server", "PromptAudit", "PluginManager", "ConsoleEvents", "Cleanup"),
+		wire.Struct(new(Application), "Server", "PromptAudit", "PluginManager", "ConsoleEvents", "TicketCleanup", "Cleanup"),
 	)
 	return nil, nil
 }

@@ -244,6 +244,7 @@ var publicSettingsKeys = []string{
 	SettingKeyAffiliateEnabled,
 	SettingKeyRiskControlEnabled,
 	SettingKeyAllowUserViewErrorRequests,
+	TicketSettingKeyEnabled,
 }
 
 var consoleEventSettingTopics = func() map[string]string {
@@ -393,6 +394,7 @@ func (s *SettingService) GetPublicSettings(ctx context.Context) (*PublicSettings
 		RiskControlEnabled: settings[SettingKeyRiskControlEnabled] == "true",
 
 		AllowUserViewErrorRequests: settings[SettingKeyAllowUserViewErrorRequests] == "true",
+		TicketEnabled:              settings[TicketSettingKeyEnabled] == "true",
 	}, nil
 }
 
@@ -662,6 +664,7 @@ type PublicSettingsInjectionPayload struct {
 	AffiliateEnabled              bool `json:"affiliate_enabled"`
 	RiskControlEnabled            bool `json:"risk_control_enabled"`
 	AllowUserViewErrorRequests    bool `json:"allow_user_view_error_requests"`
+	TicketEnabled                 bool `json:"ticket_enabled"`
 }
 
 // GetPublicSettingsForInjection returns public settings in a format suitable for HTML injection.
@@ -749,6 +752,7 @@ func (s *SettingService) GetPublicSettingsForInjection(ctx context.Context) (any
 		AffiliateEnabled:                     settings.AffiliateEnabled,
 		RiskControlEnabled:                   settings.RiskControlEnabled,
 		AllowUserViewErrorRequests:           settings.AllowUserViewErrorRequests,
+		TicketEnabled:                        settings.TicketEnabled,
 	}, nil
 }
 

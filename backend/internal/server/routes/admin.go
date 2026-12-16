@@ -79,6 +79,7 @@ func RegisterAdminRoutes(
 		registerSettingsRoutes(admin, h, stepUpAuth)
 
 		registerEmailAdminRoutes(admin, h)
+		registerTicketAdminRoutes(admin, h)
 
 		// 数据管理
 		registerDataManagementRoutes(admin, h, stepUpAuth)
@@ -154,6 +155,25 @@ func registerEmailAdminRoutes(admin *gin.RouterGroup, h *handler.Handlers) {
 		email.GET("/resend/quota", h.Admin.Email.GetResendQuota)
 		email.PUT("/resend/quota", h.Admin.Email.UpdateResendQuota)
 		email.GET("/statistics", h.Admin.Email.GetStatistics)
+	}
+}
+
+func registerTicketAdminRoutes(admin *gin.RouterGroup, h *handler.Handlers) {
+	tickets := admin.Group("/tickets")
+	{
+		tickets.GET("", h.Admin.Ticket.List)
+		tickets.GET("/stats", h.Admin.Ticket.Stats)
+		tickets.GET("/unread", h.Admin.Ticket.Unread)
+		tickets.GET("/assignees", h.Admin.Ticket.ListAssignees)
+		tickets.GET("/storage", h.Admin.Ticket.GetStorage)
+		tickets.PUT("/storage", h.Admin.Ticket.UpdateStorage)
+		tickets.POST("/cleanup", h.Admin.Ticket.Cleanup)
+		tickets.GET("/:id", h.Admin.Ticket.Get)
+		tickets.GET("/:id/attachments/:attachment_id", h.Admin.Ticket.GetAttachment)
+		tickets.POST("/:id/messages", h.Admin.Ticket.Reply)
+		tickets.POST("/:id/notes", h.Admin.Ticket.AddNote)
+		tickets.POST("/:id/read", h.Admin.Ticket.MarkRead)
+		tickets.PATCH("/:id", h.Admin.Ticket.Change)
 	}
 }
 

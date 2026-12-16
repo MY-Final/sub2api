@@ -20,6 +20,7 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/channelmonitorhistory"
 	"github.com/Wei-Shaw/sub2api/ent/channelmonitorrequesttemplate"
 	"github.com/Wei-Shaw/sub2api/ent/compositemodelroute"
+	"github.com/Wei-Shaw/sub2api/ent/emailsendstat"
 	"github.com/Wei-Shaw/sub2api/ent/errorpassthroughrule"
 	"github.com/Wei-Shaw/sub2api/ent/group"
 	"github.com/Wei-Shaw/sub2api/ent/idempotencyrecord"
@@ -36,6 +37,12 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/securitysecret"
 	"github.com/Wei-Shaw/sub2api/ent/setting"
 	"github.com/Wei-Shaw/sub2api/ent/subscriptionplan"
+	"github.com/Wei-Shaw/sub2api/ent/ticket"
+	"github.com/Wei-Shaw/sub2api/ent/ticketattachment"
+	"github.com/Wei-Shaw/sub2api/ent/ticketevent"
+	"github.com/Wei-Shaw/sub2api/ent/ticketmessage"
+	"github.com/Wei-Shaw/sub2api/ent/ticketread"
+	"github.com/Wei-Shaw/sub2api/ent/ticketstoredobject"
 	"github.com/Wei-Shaw/sub2api/ent/tlsfingerprintprofile"
 	"github.com/Wei-Shaw/sub2api/ent/usagecleanuptask"
 	"github.com/Wei-Shaw/sub2api/ent/usagelog"
@@ -941,6 +948,62 @@ func init() {
 	compositemodelrouteDescEnabled := compositemodelrouteFields[7].Descriptor()
 	// compositemodelroute.DefaultEnabled holds the default value on creation for the enabled field.
 	compositemodelroute.DefaultEnabled = compositemodelrouteDescEnabled.Default.(bool)
+	emailsendstatFields := schema.EmailSendStat{}.Fields()
+	_ = emailsendstatFields
+	// emailsendstatDescPurpose is the schema descriptor for purpose field.
+	emailsendstatDescPurpose := emailsendstatFields[1].Descriptor()
+	// emailsendstat.PurposeValidator is a validator for the "purpose" field. It is called by the builders before save.
+	emailsendstat.PurposeValidator = func() func(string) error {
+		validators := emailsendstatDescPurpose.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(purpose string) error {
+			for _, fn := range fns {
+				if err := fn(purpose); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// emailsendstatDescProvider is the schema descriptor for provider field.
+	emailsendstatDescProvider := emailsendstatFields[2].Descriptor()
+	// emailsendstat.ProviderValidator is a validator for the "provider" field. It is called by the builders before save.
+	emailsendstat.ProviderValidator = func() func(string) error {
+		validators := emailsendstatDescProvider.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(provider string) error {
+			for _, fn := range fns {
+				if err := fn(provider); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// emailsendstatDescDelivered is the schema descriptor for delivered field.
+	emailsendstatDescDelivered := emailsendstatFields[3].Descriptor()
+	// emailsendstat.DefaultDelivered holds the default value on creation for the delivered field.
+	emailsendstat.DefaultDelivered = emailsendstatDescDelivered.Default.(int64)
+	// emailsendstatDescFailed is the schema descriptor for failed field.
+	emailsendstatDescFailed := emailsendstatFields[4].Descriptor()
+	// emailsendstat.DefaultFailed holds the default value on creation for the failed field.
+	emailsendstat.DefaultFailed = emailsendstatDescFailed.Default.(int64)
+	// emailsendstatDescCreatedAt is the schema descriptor for created_at field.
+	emailsendstatDescCreatedAt := emailsendstatFields[5].Descriptor()
+	// emailsendstat.DefaultCreatedAt holds the default value on creation for the created_at field.
+	emailsendstat.DefaultCreatedAt = emailsendstatDescCreatedAt.Default.(func() time.Time)
+	// emailsendstatDescUpdatedAt is the schema descriptor for updated_at field.
+	emailsendstatDescUpdatedAt := emailsendstatFields[6].Descriptor()
+	// emailsendstat.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	emailsendstat.DefaultUpdatedAt = emailsendstatDescUpdatedAt.Default.(func() time.Time)
+	// emailsendstat.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	emailsendstat.UpdateDefaultUpdatedAt = emailsendstatDescUpdatedAt.UpdateDefault.(func() time.Time)
 	errorpassthroughruleMixin := schema.ErrorPassthroughRule{}.Mixin()
 	errorpassthroughruleMixinFields0 := errorpassthroughruleMixin[0].Fields()
 	_ = errorpassthroughruleMixinFields0
@@ -1963,6 +2026,366 @@ func init() {
 	tlsfingerprintprofileDescEnableGrease := tlsfingerprintprofileFields[2].Descriptor()
 	// tlsfingerprintprofile.DefaultEnableGrease holds the default value on creation for the enable_grease field.
 	tlsfingerprintprofile.DefaultEnableGrease = tlsfingerprintprofileDescEnableGrease.Default.(bool)
+	ticketFields := schema.Ticket{}.Fields()
+	_ = ticketFields
+	// ticketDescTitle is the schema descriptor for title field.
+	ticketDescTitle := ticketFields[1].Descriptor()
+	// ticket.TitleValidator is a validator for the "title" field. It is called by the builders before save.
+	ticket.TitleValidator = func() func(string) error {
+		validators := ticketDescTitle.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(title string) error {
+			for _, fn := range fns {
+				if err := fn(title); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// ticketDescCategory is the schema descriptor for category field.
+	ticketDescCategory := ticketFields[2].Descriptor()
+	// ticket.CategoryValidator is a validator for the "category" field. It is called by the builders before save.
+	ticket.CategoryValidator = func() func(string) error {
+		validators := ticketDescCategory.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(category string) error {
+			for _, fn := range fns {
+				if err := fn(category); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// ticketDescRequestID is the schema descriptor for request_id field.
+	ticketDescRequestID := ticketFields[3].Descriptor()
+	// ticket.DefaultRequestID holds the default value on creation for the request_id field.
+	ticket.DefaultRequestID = ticketDescRequestID.Default.(string)
+	// ticket.RequestIDValidator is a validator for the "request_id" field. It is called by the builders before save.
+	ticket.RequestIDValidator = ticketDescRequestID.Validators[0].(func(string) error)
+	// ticketDescOrderNumber is the schema descriptor for order_number field.
+	ticketDescOrderNumber := ticketFields[4].Descriptor()
+	// ticket.DefaultOrderNumber holds the default value on creation for the order_number field.
+	ticket.DefaultOrderNumber = ticketDescOrderNumber.Default.(string)
+	// ticket.OrderNumberValidator is a validator for the "order_number" field. It is called by the builders before save.
+	ticket.OrderNumberValidator = ticketDescOrderNumber.Validators[0].(func(string) error)
+	// ticketDescModelName is the schema descriptor for model_name field.
+	ticketDescModelName := ticketFields[5].Descriptor()
+	// ticket.DefaultModelName holds the default value on creation for the model_name field.
+	ticket.DefaultModelName = ticketDescModelName.Default.(string)
+	// ticket.ModelNameValidator is a validator for the "model_name" field. It is called by the builders before save.
+	ticket.ModelNameValidator = ticketDescModelName.Validators[0].(func(string) error)
+	// ticketDescOccurredAt is the schema descriptor for occurred_at field.
+	ticketDescOccurredAt := ticketFields[6].Descriptor()
+	// ticket.DefaultOccurredAt holds the default value on creation for the occurred_at field.
+	ticket.DefaultOccurredAt = ticketDescOccurredAt.Default.(int64)
+	// ticketDescStatus is the schema descriptor for status field.
+	ticketDescStatus := ticketFields[7].Descriptor()
+	// ticket.DefaultStatus holds the default value on creation for the status field.
+	ticket.DefaultStatus = ticketDescStatus.Default.(string)
+	// ticket.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	ticket.StatusValidator = ticketDescStatus.Validators[0].(func(string) error)
+	// ticketDescAssigneeID is the schema descriptor for assignee_id field.
+	ticketDescAssigneeID := ticketFields[8].Descriptor()
+	// ticket.DefaultAssigneeID holds the default value on creation for the assignee_id field.
+	ticket.DefaultAssigneeID = ticketDescAssigneeID.Default.(int64)
+	// ticketDescVersion is the schema descriptor for version field.
+	ticketDescVersion := ticketFields[9].Descriptor()
+	// ticket.DefaultVersion holds the default value on creation for the version field.
+	ticket.DefaultVersion = ticketDescVersion.Default.(int64)
+	// ticketDescClosedAt is the schema descriptor for closed_at field.
+	ticketDescClosedAt := ticketFields[10].Descriptor()
+	// ticket.DefaultClosedAt holds the default value on creation for the closed_at field.
+	ticket.DefaultClosedAt = ticketDescClosedAt.Default.(int64)
+	// ticketDescIdempotencyKey is the schema descriptor for idempotency_key field.
+	ticketDescIdempotencyKey := ticketFields[11].Descriptor()
+	// ticket.IdempotencyKeyValidator is a validator for the "idempotency_key" field. It is called by the builders before save.
+	ticket.IdempotencyKeyValidator = func() func(string) error {
+		validators := ticketDescIdempotencyKey.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(idempotency_key string) error {
+			for _, fn := range fns {
+				if err := fn(idempotency_key); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// ticketDescRequestHash is the schema descriptor for request_hash field.
+	ticketDescRequestHash := ticketFields[12].Descriptor()
+	// ticket.RequestHashValidator is a validator for the "request_hash" field. It is called by the builders before save.
+	ticket.RequestHashValidator = func() func(string) error {
+		validators := ticketDescRequestHash.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(request_hash string) error {
+			for _, fn := range fns {
+				if err := fn(request_hash); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// ticketDescCreatedAt is the schema descriptor for created_at field.
+	ticketDescCreatedAt := ticketFields[13].Descriptor()
+	// ticket.DefaultCreatedAt holds the default value on creation for the created_at field.
+	ticket.DefaultCreatedAt = ticketDescCreatedAt.Default.(func() time.Time)
+	// ticketDescUpdatedAt is the schema descriptor for updated_at field.
+	ticketDescUpdatedAt := ticketFields[14].Descriptor()
+	// ticket.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	ticket.DefaultUpdatedAt = ticketDescUpdatedAt.Default.(func() time.Time)
+	// ticket.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	ticket.UpdateDefaultUpdatedAt = ticketDescUpdatedAt.UpdateDefault.(func() time.Time)
+	ticketattachmentFields := schema.TicketAttachment{}.Fields()
+	_ = ticketattachmentFields
+	// ticketattachmentDescName is the schema descriptor for name field.
+	ticketattachmentDescName := ticketattachmentFields[2].Descriptor()
+	// ticketattachment.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	ticketattachment.NameValidator = func() func(string) error {
+		validators := ticketattachmentDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// ticketattachmentDescContentType is the schema descriptor for content_type field.
+	ticketattachmentDescContentType := ticketattachmentFields[3].Descriptor()
+	// ticketattachment.ContentTypeValidator is a validator for the "content_type" field. It is called by the builders before save.
+	ticketattachment.ContentTypeValidator = func() func(string) error {
+		validators := ticketattachmentDescContentType.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(content_type string) error {
+			for _, fn := range fns {
+				if err := fn(content_type); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// ticketattachmentDescObjectKey is the schema descriptor for object_key field.
+	ticketattachmentDescObjectKey := ticketattachmentFields[5].Descriptor()
+	// ticketattachment.DefaultObjectKey holds the default value on creation for the object_key field.
+	ticketattachment.DefaultObjectKey = ticketattachmentDescObjectKey.Default.(string)
+	// ticketattachment.ObjectKeyValidator is a validator for the "object_key" field. It is called by the builders before save.
+	ticketattachment.ObjectKeyValidator = ticketattachmentDescObjectKey.Validators[0].(func(string) error)
+	// ticketattachmentDescEndpoint is the schema descriptor for endpoint field.
+	ticketattachmentDescEndpoint := ticketattachmentFields[6].Descriptor()
+	// ticketattachment.DefaultEndpoint holds the default value on creation for the endpoint field.
+	ticketattachment.DefaultEndpoint = ticketattachmentDescEndpoint.Default.(string)
+	// ticketattachment.EndpointValidator is a validator for the "endpoint" field. It is called by the builders before save.
+	ticketattachment.EndpointValidator = ticketattachmentDescEndpoint.Validators[0].(func(string) error)
+	// ticketattachmentDescBucket is the schema descriptor for bucket field.
+	ticketattachmentDescBucket := ticketattachmentFields[7].Descriptor()
+	// ticketattachment.DefaultBucket holds the default value on creation for the bucket field.
+	ticketattachment.DefaultBucket = ticketattachmentDescBucket.Default.(string)
+	// ticketattachment.BucketValidator is a validator for the "bucket" field. It is called by the builders before save.
+	ticketattachment.BucketValidator = ticketattachmentDescBucket.Validators[0].(func(string) error)
+	// ticketattachmentDescCreatedAt is the schema descriptor for created_at field.
+	ticketattachmentDescCreatedAt := ticketattachmentFields[9].Descriptor()
+	// ticketattachment.DefaultCreatedAt holds the default value on creation for the created_at field.
+	ticketattachment.DefaultCreatedAt = ticketattachmentDescCreatedAt.Default.(func() time.Time)
+	ticketeventFields := schema.TicketEvent{}.Fields()
+	_ = ticketeventFields
+	// ticketeventDescAction is the schema descriptor for action field.
+	ticketeventDescAction := ticketeventFields[2].Descriptor()
+	// ticketevent.ActionValidator is a validator for the "action" field. It is called by the builders before save.
+	ticketevent.ActionValidator = func() func(string) error {
+		validators := ticketeventDescAction.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(action string) error {
+			for _, fn := range fns {
+				if err := fn(action); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// ticketeventDescFromStatus is the schema descriptor for from_status field.
+	ticketeventDescFromStatus := ticketeventFields[3].Descriptor()
+	// ticketevent.DefaultFromStatus holds the default value on creation for the from_status field.
+	ticketevent.DefaultFromStatus = ticketeventDescFromStatus.Default.(string)
+	// ticketevent.FromStatusValidator is a validator for the "from_status" field. It is called by the builders before save.
+	ticketevent.FromStatusValidator = ticketeventDescFromStatus.Validators[0].(func(string) error)
+	// ticketeventDescToStatus is the schema descriptor for to_status field.
+	ticketeventDescToStatus := ticketeventFields[4].Descriptor()
+	// ticketevent.DefaultToStatus holds the default value on creation for the to_status field.
+	ticketevent.DefaultToStatus = ticketeventDescToStatus.Default.(string)
+	// ticketevent.ToStatusValidator is a validator for the "to_status" field. It is called by the builders before save.
+	ticketevent.ToStatusValidator = ticketeventDescToStatus.Validators[0].(func(string) error)
+	// ticketeventDescAssigneeID is the schema descriptor for assignee_id field.
+	ticketeventDescAssigneeID := ticketeventFields[5].Descriptor()
+	// ticketevent.DefaultAssigneeID holds the default value on creation for the assignee_id field.
+	ticketevent.DefaultAssigneeID = ticketeventDescAssigneeID.Default.(int64)
+	// ticketeventDescCreatedAt is the schema descriptor for created_at field.
+	ticketeventDescCreatedAt := ticketeventFields[6].Descriptor()
+	// ticketevent.DefaultCreatedAt holds the default value on creation for the created_at field.
+	ticketevent.DefaultCreatedAt = ticketeventDescCreatedAt.Default.(func() time.Time)
+	ticketmessageFields := schema.TicketMessage{}.Fields()
+	_ = ticketmessageFields
+	// ticketmessageDescSenderType is the schema descriptor for sender_type field.
+	ticketmessageDescSenderType := ticketmessageFields[2].Descriptor()
+	// ticketmessage.SenderTypeValidator is a validator for the "sender_type" field. It is called by the builders before save.
+	ticketmessage.SenderTypeValidator = func() func(string) error {
+		validators := ticketmessageDescSenderType.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(sender_type string) error {
+			for _, fn := range fns {
+				if err := fn(sender_type); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// ticketmessageDescContent is the schema descriptor for content field.
+	ticketmessageDescContent := ticketmessageFields[3].Descriptor()
+	// ticketmessage.ContentValidator is a validator for the "content" field. It is called by the builders before save.
+	ticketmessage.ContentValidator = ticketmessageDescContent.Validators[0].(func(string) error)
+	// ticketmessageDescIdempotencyKey is the schema descriptor for idempotency_key field.
+	ticketmessageDescIdempotencyKey := ticketmessageFields[4].Descriptor()
+	// ticketmessage.IdempotencyKeyValidator is a validator for the "idempotency_key" field. It is called by the builders before save.
+	ticketmessage.IdempotencyKeyValidator = func() func(string) error {
+		validators := ticketmessageDescIdempotencyKey.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(idempotency_key string) error {
+			for _, fn := range fns {
+				if err := fn(idempotency_key); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// ticketmessageDescRequestHash is the schema descriptor for request_hash field.
+	ticketmessageDescRequestHash := ticketmessageFields[5].Descriptor()
+	// ticketmessage.RequestHashValidator is a validator for the "request_hash" field. It is called by the builders before save.
+	ticketmessage.RequestHashValidator = func() func(string) error {
+		validators := ticketmessageDescRequestHash.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(request_hash string) error {
+			for _, fn := range fns {
+				if err := fn(request_hash); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// ticketmessageDescCreatedAt is the schema descriptor for created_at field.
+	ticketmessageDescCreatedAt := ticketmessageFields[6].Descriptor()
+	// ticketmessage.DefaultCreatedAt holds the default value on creation for the created_at field.
+	ticketmessage.DefaultCreatedAt = ticketmessageDescCreatedAt.Default.(func() time.Time)
+	ticketreadFields := schema.TicketRead{}.Fields()
+	_ = ticketreadFields
+	// ticketreadDescVersion is the schema descriptor for version field.
+	ticketreadDescVersion := ticketreadFields[2].Descriptor()
+	// ticketread.DefaultVersion holds the default value on creation for the version field.
+	ticketread.DefaultVersion = ticketreadDescVersion.Default.(int64)
+	// ticketreadDescUpdatedAt is the schema descriptor for updated_at field.
+	ticketreadDescUpdatedAt := ticketreadFields[3].Descriptor()
+	// ticketread.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	ticketread.DefaultUpdatedAt = ticketreadDescUpdatedAt.Default.(func() time.Time)
+	// ticketread.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	ticketread.UpdateDefaultUpdatedAt = ticketreadDescUpdatedAt.UpdateDefault.(func() time.Time)
+	ticketstoredobjectFields := schema.TicketStoredObject{}.Fields()
+	_ = ticketstoredobjectFields
+	// ticketstoredobjectDescObjectKey is the schema descriptor for object_key field.
+	ticketstoredobjectDescObjectKey := ticketstoredobjectFields[0].Descriptor()
+	// ticketstoredobject.ObjectKeyValidator is a validator for the "object_key" field. It is called by the builders before save.
+	ticketstoredobject.ObjectKeyValidator = func() func(string) error {
+		validators := ticketstoredobjectDescObjectKey.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(object_key string) error {
+			for _, fn := range fns {
+				if err := fn(object_key); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// ticketstoredobjectDescEndpoint is the schema descriptor for endpoint field.
+	ticketstoredobjectDescEndpoint := ticketstoredobjectFields[1].Descriptor()
+	// ticketstoredobject.EndpointValidator is a validator for the "endpoint" field. It is called by the builders before save.
+	ticketstoredobject.EndpointValidator = func() func(string) error {
+		validators := ticketstoredobjectDescEndpoint.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(endpoint string) error {
+			for _, fn := range fns {
+				if err := fn(endpoint); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// ticketstoredobjectDescBucket is the schema descriptor for bucket field.
+	ticketstoredobjectDescBucket := ticketstoredobjectFields[2].Descriptor()
+	// ticketstoredobject.BucketValidator is a validator for the "bucket" field. It is called by the builders before save.
+	ticketstoredobject.BucketValidator = func() func(string) error {
+		validators := ticketstoredobjectDescBucket.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(bucket string) error {
+			for _, fn := range fns {
+				if err := fn(bucket); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// ticketstoredobjectDescCreatedAt is the schema descriptor for created_at field.
+	ticketstoredobjectDescCreatedAt := ticketstoredobjectFields[3].Descriptor()
+	// ticketstoredobject.DefaultCreatedAt holds the default value on creation for the created_at field.
+	ticketstoredobject.DefaultCreatedAt = ticketstoredobjectDescCreatedAt.Default.(func() time.Time)
 	usagecleanuptaskMixin := schema.UsageCleanupTask{}.Mixin()
 	usagecleanuptaskMixinFields0 := usagecleanuptaskMixin[0].Fields()
 	_ = usagecleanuptaskMixinFields0
