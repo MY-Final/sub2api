@@ -1,14 +1,13 @@
 <template>
   <BaseDialog
     show
-    :title="t('checkin.confirm')"
+    :title="t('checkin.verifyTitle')"
     width="narrow"
     :show-close-button="!submitting"
     :close-on-escape="!submitting"
     @close="emit('close')"
   >
     <div class="space-y-4">
-      <p class="text-sm text-gray-700 dark:text-dark-200">{{ t('checkin.confirmMessage', { reward }) }}</p>
       <p v-if="captchaMisconfigured" role="alert" class="text-sm text-red-600 dark:text-red-400">
         {{ t('checkin.captchaUnavailable') }}
       </p>
@@ -41,7 +40,7 @@
           :disabled="submitting || captchaMisconfigured || (captchaRequired && settings.turnstile_enabled && !token)"
           @click="submit"
         >
-          {{ submitting ? t('common.submitting') : t('checkin.confirm') }}
+          {{ submitting ? t('common.submitting') : t('checkin.action') }}
         </button>
       </div>
     </template>
@@ -58,8 +57,9 @@ import { useAppStore } from '@/stores'
 import type { ActionCaptchaRequestProof, PublicSettings } from '@/types'
 import { extractApiErrorMessage } from '@/utils/apiError'
 import { formatBalanceAmount } from '@/utils/balance'
+import { isCheckinCaptchaMisconfigured, isCheckinCaptchaRequired } from './checkinCaptcha'
 
-const props = defineProps<{ settings: PublicSettings; reward: string }>()
+const props = defineProps<{ settings: PublicSettings }>()
 const emit = defineEmits<{ close: []; complete: []; refresh: [] }>()
 const { t } = useI18n()
 const appStore = useAppStore()
@@ -67,19 +67,8 @@ const captcha = ref<InstanceType<typeof CaptchaChallenge> | null>(null)
 const token = ref('')
 const error = ref('')
 const submitting = ref(false)
-const captchaRequired = computed(() => {
-  const settings = props.settings
-  return settings.checkin_turnstile_enabled && (
-    settings.turnstile_enabled || settings.tencent_captcha_enabled || settings.aliyun_captcha_enabled
-  )
-})
-const captchaMisconfigured = computed(() => {
-  if (!captchaRequired.value) return false
-  const settings = props.settings
-  if (settings.turnstile_enabled) return !settings.turnstile_site_key
-  if (settings.tencent_captcha_enabled) return !settings.tencent_captcha_app_id
-  return !settings.aliyun_captcha_scene_id || !settings.aliyun_captcha_prefix
-})
+const captchaRequired = computed(() => isCheckinCaptchaRequired(props.settings))
+const captchaMisconfigured = computed(() => isCheckinCaptchaMisconfigured(props.settings))
 
 function onVerify(value: string) {
   token.value = value

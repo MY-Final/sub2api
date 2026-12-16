@@ -40,11 +40,18 @@
             <button
               type="button"
               class="btn btn-primary w-full gap-2 sm:w-auto"
-              :disabled="loading || status.stats.checked_in_today"
-              @click="confirming = true"
+              :disabled="loading || submitting || status.stats.checked_in_today"
+              data-testid="checkin-action"
+              @click="handleCheckin"
             >
               <Icon :name="status.stats.checked_in_today ? 'checkCircle' : 'gift'" size="md" />
-              {{ status.stats.checked_in_today ? t('checkin.checkedToday') : t('checkin.action') }}
+              {{
+                status.stats.checked_in_today
+                  ? t('checkin.checkedToday')
+                  : submitting
+                    ? t('common.submitting')
+                    : t('checkin.action')
+              }}
             </button>
           </div>
           <dl class="grid grid-cols-2 gap-5 p-5 sm:grid-cols-3 sm:p-6 xl:grid-cols-5">
@@ -59,10 +66,9 @@
 
         <CheckinCalendar :key="status.stats.today" :current="status.stats" @refresh="loadStatus" />
         <CheckinDialog
-          v-if="confirming && appStore.cachedPublicSettings"
+          v-if="verificationOpen && captchaRequired && appStore.cachedPublicSettings"
           :settings="appStore.cachedPublicSettings"
-          :reward="rewardRange"
-          @close="confirming = false"
+          @close="verificationOpen = false"
           @complete="refreshAfterCheckin"
           @refresh="loadStatus"
         />
@@ -81,7 +87,9 @@ import AppLayout from '@/components/layout/AppLayout.vue'
 import CheckinCalendar from '@/components/user/checkin/CheckinCalendar.vue'
 import CheckinDialog from '@/components/user/checkin/CheckinDialog.vue'
 import { useAppStore, useAuthStore } from '@/stores'
+import { extractApiErrorMessage } from '@/utils/apiError'
 import { formatBalanceAmount } from '@/utils/balance'
+import { isCheckinCaptchaRequired } from '@/components/user/checkin/checkinCaptcha'
 
 const { t } = useI18n()
 const appStore = useAppStore()
@@ -89,7 +97,11 @@ const authStore = useAuthStore()
 const status = ref<CheckinStatus | null>(null)
 const loading = ref(true)
 const failed = ref(false)
-const confirming = ref(false)
+const submitting = ref(false)
+const verificationOpen = ref(false)
+const captchaRequired = computed(() =>
+  isCheckinCaptchaRequired(appStore.cachedPublicSettings)
+)
 
 const todayAward = computed(() => {
   const current = status.value?.stats
@@ -117,7 +129,7 @@ const stats = computed(() => {
 })
 
 async function loadStatus() {
-  confirming.value = false
+  verificationOpen.value = false
   loading.value = true
   failed.value = false
   try {
@@ -136,8 +148,43 @@ async function loadStatus() {
 }
 
 function refreshAfterCheckin() {
+  verificationOpen.value = false
   void loadStatus()
   void authStore.refreshUser().catch(() => appStore.showWarning(t('checkin.refreshFailed')))
+}
+
+async function handleCheckin() {
+  if (submitting.value || status.value?.stats.checked_in_today) return
+  if (captchaRequired.value) {
+    verificationOpen.value = true
+    return
+  }
+  submitting.value = true
+  try {
+    const record = await userAPI.checkin({})
+    appStore.showSuccess(t('checkin.success', { amount: formatBalanceAmount(record.amount) }))
+    refreshAfterCheckin()
+  } catch (failure) {
+    const httpStatus = (failure as { status?: number })?.status
+    if (httpStatus === 409) {
+      appStore.showInfo(t('checkin.checkedToday'))
+      refreshAfterCheckin()
+      return
+    }
+    if (httpStatus === 403) {
+      verificationOpen.value = false
+      void loadStatus()
+      return
+    }
+    const verificationFailed = t('auth.turnstileFailed')
+    appStore.showError(extractApiErrorMessage(failure, t('checkin.submitFailed'), {
+      TURNSTILE_VERIFICATION_FAILED: verificationFailed,
+      TENCENT_CAPTCHA_VERIFICATION_FAILED: verificationFailed,
+      ALIYUN_CAPTCHA_VERIFICATION_FAILED: verificationFailed
+    }))
+  } finally {
+    submitting.value = false
+  }
 }
 
 onMounted(loadStatus)
