@@ -95,6 +95,15 @@ func SetOpsLatencyMs(c *gin.Context, key string, value int64) {
 	c.Set(key, value)
 }
 
+// MeasureUpstreamLatency 在发起上游请求前结算本站耗时，并记录上游请求往返耗时。
+func MeasureUpstreamLatency(c *gin.Context, fn func() (*http.Response, error)) (*http.Response, error) {
+	markUsageSiteLatencyBeforeUpstream(c)
+	started := time.Now()
+	resp, err := fn()
+	SetOpsLatencyMs(c, OpsUpstreamLatencyMsKey, time.Since(started).Milliseconds())
+	return resp, err
+}
+
 // SetOpsUpstreamModel stores only the effective model slug for final Ops
 // attribution. Call it immediately before an upstream attempt is dispatched.
 func SetOpsUpstreamModel(c *gin.Context, model string) {

@@ -82,7 +82,7 @@ func (s *OpenAIGatewayService) ForwardAsAnthropic(
 	}
 	SetActualOpenAIUpstreamEndpoint(c, openAIResponsesUpstreamEndpoint)
 
-	startTime := time.Now()
+	startTime := usageStartTime(c)
 
 	// 1. Parse Anthropic request
 	var anthropicReq apicompat.AnthropicRequest
@@ -454,7 +454,9 @@ func (s *OpenAIGatewayService) ForwardAsAnthropic(
 				return nil, fmt.Errorf("build grok retry request: %w", err)
 			}
 		}
-		resp, err = s.doOpenAIUpstream(upstreamReq, proxyURL, account)
+		resp, err = MeasureUpstreamLatency(c, func() (*http.Response, error) {
+			return s.doOpenAIUpstream(upstreamReq, proxyURL, account)
+		})
 		if err != nil {
 			return nil, s.handleOpenAIUpstreamTransportError(ctx, c, account, err, false)
 		}

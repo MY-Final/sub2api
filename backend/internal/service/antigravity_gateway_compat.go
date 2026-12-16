@@ -95,7 +95,7 @@ func (s *AntigravityGatewayService) ForwardAsChatCompletions(
 		originalModel:   request.Model,
 		clientStream:    request.Stream,
 		includeUsage:    request.StreamOptions != nil && request.StreamOptions.IncludeUsage,
-		startTime:       time.Now(),
+		startTime:       usageStartTime(c),
 		reasoningEffort: extractCCReasoningEffortFromBody(body),
 	})
 }
@@ -136,7 +136,7 @@ func (s *AntigravityGatewayService) ForwardAsResponses(
 		claudeBody:      claudeBody,
 		originalModel:   request.Model,
 		clientStream:    request.Stream,
-		startTime:       time.Now(),
+		startTime:       usageStartTime(c),
 		reasoningEffort: ExtractResponsesReasoningEffortFromBody(body),
 	})
 }

@@ -45,6 +45,9 @@ type OpenAIRecordUsageInput struct {
 	// the request payload and does not replace the transport request type.
 	NativeCompactionV2 bool
 	ChannelUsageFields
+	UploadMs   *int
+	SiteMs     *int
+	UpstreamMs *int
 }
 
 // CyberPolicyUsageInput 是 cyber 拒绝、未走正常 RecordUsage 的请求记录用量的入参。
@@ -566,6 +569,9 @@ func (s *OpenAIGatewayService) RecordUsage(ctx context.Context, input *OpenAIRec
 	usageLog.OpenAIWSMode = result.OpenAIWSMode
 	usageLog.DurationMs = &durationMs
 	usageLog.FirstTokenMs = result.FirstTokenMs
+	usageLog.UploadMs = input.UploadMs
+	usageLog.SiteMs = input.SiteMs
+	usageLog.UpstreamMs = input.UpstreamMs
 	usageLog.CreatedAt = time.Now()
 	// 设置渠道信息
 	usageLog.ChannelID = optionalInt64Ptr(input.ChannelID)

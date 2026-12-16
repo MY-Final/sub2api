@@ -83,7 +83,9 @@ func (s *OpenAIGatewayService) ForwardResponsesInputTokens(
 	if account.ProxyID != nil && account.Proxy != nil {
 		proxyURL = account.Proxy.URL()
 	}
-	resp, err := s.doOpenAIUpstream(upstreamReq, proxyURL, account)
+	resp, err := MeasureUpstreamLatency(c, func() (*http.Response, error) {
+		return s.doOpenAIUpstream(upstreamReq, proxyURL, account)
+	})
 	if err != nil {
 		safeErr := sanitizeUpstreamErrorMessage(err.Error())
 		setOpsUpstreamError(c, 0, safeErr, "")
@@ -327,7 +329,9 @@ func (s *OpenAIGatewayService) ForwardCountTokensAsAnthropic(
 	if account.ProxyID != nil && account.Proxy != nil {
 		proxyURL = account.Proxy.URL()
 	}
-	resp, err := s.doOpenAIUpstream(upstreamReq, proxyURL, account)
+	resp, err := MeasureUpstreamLatency(c, func() (*http.Response, error) {
+		return s.doOpenAIUpstream(upstreamReq, proxyURL, account)
+	})
 	if err != nil {
 		safeErr := sanitizeUpstreamErrorMessage(err.Error())
 		setOpsUpstreamError(c, 0, safeErr, "")

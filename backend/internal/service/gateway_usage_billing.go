@@ -56,6 +56,10 @@ type RecordUsageInput struct {
 	QuotaPlatform      string             // user×platform 配额计量平台：handler 在请求 ctx 内经 QuotaPlatform() 算定后传入（后扣运行在 worker 池 background ctx 上，取不到 ForcePlatform）
 
 	ChannelUsageFields // 渠道映射信息（由 handler 在 Forward 前解析）
+
+	UploadMs   *int
+	SiteMs     *int
+	UpstreamMs *int
 }
 
 // APIKeyQuotaUpdater defines the interface for updating API Key quota and rate limit usage
@@ -683,6 +687,9 @@ func (s *GatewayService) RecordUsage(ctx context.Context, input *RecordUsageInpu
 		APIKeyService:      input.APIKeyService,
 		QuotaPlatform:      input.QuotaPlatform,
 		ChannelUsageFields: input.ChannelUsageFields,
+		UploadMs:           input.UploadMs,
+		SiteMs:             input.SiteMs,
+		UpstreamMs:         input.UpstreamMs,
 	})
 }
 
@@ -704,6 +711,9 @@ type recordUsageCoreInput struct {
 	APIKeyService      APIKeyQuotaUpdater
 	QuotaPlatform      string
 	ChannelUsageFields
+	UploadMs   *int
+	SiteMs     *int
+	UpstreamMs *int
 }
 
 // responseModelBillingCostEpsilon 吸收两次成本计算之间的浮点末位误差，
@@ -1506,6 +1516,9 @@ func (s *GatewayService) buildRecordUsageLog(
 		Stream:                   result.Stream,
 		DurationMs:               &durationMs,
 		FirstTokenMs:             result.FirstTokenMs,
+		UploadMs:                 input.UploadMs,
+		SiteMs:                   input.SiteMs,
+		UpstreamMs:               input.UpstreamMs,
 		ImageCount:               result.ImageCount,
 		ImageSize:                optionalTrimmedStringPtr(result.ImageSize),
 		ImageInputSize:           optionalTrimmedStringPtr(result.ImageInputSize),

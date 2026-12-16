@@ -662,7 +662,7 @@ func (s *OpenAIGatewayService) ForwardGrokMedia(
 	body []byte,
 	contentType string,
 ) (*OpenAIForwardResult, error) {
-	startTime := time.Now()
+	startTime := usageStartTime(c)
 	if account == nil {
 		return nil, fmt.Errorf("grok account is required")
 	}

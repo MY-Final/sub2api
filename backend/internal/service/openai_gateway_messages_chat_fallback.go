@@ -35,7 +35,7 @@ func (s *OpenAIGatewayService) forwardAnthropicViaRawChatCompletions(
 	body []byte,
 	defaultMappedModel string,
 ) (*OpenAIForwardResult, error) {
-	startTime := time.Now()
+	startTime := usageStartTime(c)
 
 	// 1. Parse Anthropic request
 	var anthropicReq apicompat.AnthropicRequest
