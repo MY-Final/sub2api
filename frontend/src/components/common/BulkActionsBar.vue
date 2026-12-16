@@ -5,7 +5,7 @@
       role="toolbar"
       :aria-label="label"
       :data-test="dataTest"
-      class="fixed bottom-6 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 transition-all delay-100 duration-300 ease-out hover:scale-105"
+      class="fixed bottom-6 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2"
       @keydown.escape="emit('clear')"
     >
       <div
