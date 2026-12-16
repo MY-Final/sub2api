@@ -103,5 +103,8 @@ describe('ProfileView', () => {
     expect(wrapper.get('[data-testid="profile-shell"]').html()).toContain('profile-info-card')
     expect(wrapper.get('[data-testid="profile-shell"]').html()).toContain('profile-password-form')
     expect(wrapper.get('[data-testid="profile-shell"]').html()).toContain('profile-totp-card')
+    const shellHtml = wrapper.get('[data-testid="profile-shell"]').html()
+    expect(shellHtml.indexOf('profile.authBindings.title')).toBeLessThan(shellHtml.indexOf('profile-password-form'))
+    expect(shellHtml.indexOf('profile.authBindings.title')).toBeGreaterThan(shellHtml.indexOf('profile-info-card'))
   })
 })

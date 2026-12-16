@@ -102,6 +102,8 @@
       </div>
     </section>
 
+    <TokenActivityCard />
+
     <div class="space-y-6">
       <div data-testid="profile-main-column" class="space-y-6">
         <section
@@ -134,24 +136,6 @@
               />
             </div>
           </div>
-        </section>
-
-        <section
-          data-testid="profile-auth-bindings-panel"
-          class="card border border-gray-100 bg-white/90 p-6 dark:border-dark-700 dark:bg-dark-900/50"
-        >
-          <ProfileIdentityBindingsSection
-            :user="user"
-            :linuxdo-enabled="linuxdoEnabled"
-            :dingtalk-enabled="dingtalkEnabled"
-            :oidc-enabled="oidcEnabled"
-            :oidc-provider-name="oidcProviderName"
-            :wechat-enabled="wechatEnabled"
-            :wechat-open-enabled="wechatOpenEnabled"
-            :wechat-mp-enabled="wechatMpEnabled"
-            embedded
-            compact
-          />
         </section>
       </div>
 
@@ -190,26 +174,14 @@ import Icon from '@/components/icons/Icon.vue'
 import BalanceBreakdown from '@/components/common/BalanceBreakdown.vue'
 import ProfileAvatarCard from '@/components/user/profile/ProfileAvatarCard.vue'
 import ProfileEditForm from '@/components/user/profile/ProfileEditForm.vue'
-import ProfileIdentityBindingsSection from '@/components/user/profile/ProfileIdentityBindingsSection.vue'
+import TokenActivityCard from '@/components/user/profile/TokenActivityCard.vue'
 import type { User, UserAuthBindingStatus, UserAuthProvider, UserProfileSourceContext } from '@/types'
 
 const props = withDefaults(defineProps<{
   user: User | null
-  linuxdoEnabled?: boolean
-  dingtalkEnabled?: boolean
-  oidcEnabled?: boolean
   oidcProviderName?: string
-  wechatEnabled?: boolean
-  wechatOpenEnabled?: boolean
-  wechatMpEnabled?: boolean
 }>(), {
-  linuxdoEnabled: false,
-  dingtalkEnabled: false,
-  oidcEnabled: false,
   oidcProviderName: 'OIDC',
-  wechatEnabled: false,
-  wechatOpenEnabled: undefined,
-  wechatMpEnabled: undefined,
 })
 
 const { t } = useI18n()

@@ -22,6 +22,21 @@ vi.mock('@/stores/app', () => ({
   })
 }))
 
+vi.mock('@/api/usage', () => ({
+  usageAPI: {
+    getDashboardTrend: vi.fn().mockResolvedValue({ trend: [] })
+  }
+}))
+
+vi.mock('@/utils/format', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/utils/format')>()
+  return {
+    ...actual,
+    formatCompactNumber: (num: number) => String(num),
+    formatNumberLocaleString: (num: number) => String(num)
+  }
+})
+
 vi.mock('vue-i18n', async (importOriginal) => {
   const actual = await importOriginal<typeof import('vue-i18n')>()
   return {
@@ -100,7 +115,8 @@ describe('ProfileInfoCard', () => {
     expect(wrapper.text()).toContain('alice')
     expect(wrapper.text()).toContain('User')
     expect(wrapper.get('[data-testid="profile-basics-panel"]').exists()).toBe(true)
-    expect(wrapper.get('[data-testid="profile-auth-bindings-panel"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="token-activity-card"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="profile-auth-bindings-panel"]').exists()).toBe(false)
   })
 
   it('renders third-party source hints from profile sources', () => {
@@ -206,6 +222,6 @@ describe('ProfileInfoCard', () => {
     expect(wrapper.get('[data-testid="profile-main-column"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="profile-side-column"]').exists()).toBe(true)
     expect(wrapper.get('[data-testid="profile-basics-panel"]').exists()).toBe(true)
-    expect(wrapper.get('[data-testid="profile-auth-bindings-panel"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="token-activity-card"]').exists()).toBe(true)
   })
 })
