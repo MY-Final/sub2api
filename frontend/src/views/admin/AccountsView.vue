@@ -94,6 +94,29 @@
                         </span>
                         <span class="flex-1 text-left">{{ t('admin.accounts.syncFromCrs') }}</span>
                       </button>
+                      <button
+                        class="account-tools-menu-item disabled:cursor-not-allowed disabled:opacity-50"
+                        :disabled="selectingAllResults || allResultsSelected || pagination.total === 0"
+                        @click="showAccountToolsDropdown = false; void handleSelectAllResults()"
+                      >
+                        <span class="account-tools-menu-icon bg-primary-50 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400">
+                          <Icon name="check" size="sm" />
+                        </span>
+                        <span class="flex-1 text-left">{{
+                          selectingAllResults
+                            ? t('admin.accounts.bulkActions.selectingAll')
+                            : t('admin.accounts.bulkActions.selectAllResults', { count: pagination.total })
+                        }}</span>
+                      </button>
+                      <button
+                        class="account-tools-menu-item"
+                        @click="showAccountToolsDropdown = false; void openBulkEditFiltered()"
+                      >
+                        <span class="account-tools-menu-icon bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400">
+                          <Icon name="edit" size="sm" />
+                        </span>
+                        <span class="flex-1 text-left">{{ t('admin.accounts.bulkActions.editFiltered') }}</span>
+                      </button>
                       <button class="account-tools-menu-item" @click="openImportData">
                         <span class="account-tools-menu-icon bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-300">
                           <Icon name="upload" size="sm" />

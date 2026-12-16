@@ -3,7 +3,6 @@
     :count="selectedIds.length"
     :label="barLabel"
     :clear-label="t('admin.accounts.bulkActions.clear')"
-    :visible="true"
     @clear="$emit('clear')"
   >
     <button

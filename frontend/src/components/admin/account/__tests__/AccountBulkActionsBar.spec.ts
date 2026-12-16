@@ -10,11 +10,26 @@ vi.mock('vue-i18n', () => ({
 }))
 
 describe('AccountBulkActionsBar', () => {
-  it('allows selecting all results before any row is selected', async () => {
+  it('stays hidden when no row is selected', async () => {
     const wrapper = mount(AccountBulkActionsBar, {
       attachTo: document.body,
       props: {
         selectedIds: [],
+        totalResults: 45,
+        selectingAll: false,
+        allResultsSelected: false
+      }
+    })
+
+    expect(document.body.querySelector('[role="toolbar"]')).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('allows selecting all results when some rows are selected', async () => {
+    const wrapper = mount(AccountBulkActionsBar, {
+      attachTo: document.body,
+      props: {
+        selectedIds: [1],
         totalResults: 45,
         selectingAll: false,
         allResultsSelected: false
