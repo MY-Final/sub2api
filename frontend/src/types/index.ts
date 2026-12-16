@@ -225,9 +225,11 @@ export interface CustomMenuItem {
   id: string
   label: string
   icon_svg: string
+  icon_name?: string
   url: string
   page_slug?: string
   hide_open_button?: boolean
+  external_embed?: boolean
   visibility: 'user' | 'admin'
   sort_order: number
 }
@@ -281,6 +283,7 @@ export interface PublicSettings {
   risk_control_enabled: boolean
   table_default_page_size: number
   table_page_size_options: number[]
+  custom_page_max_items?: number
   custom_menu_items: CustomMenuItem[]
   custom_endpoints: CustomEndpoint[]
   linuxdo_oauth_enabled: boolean

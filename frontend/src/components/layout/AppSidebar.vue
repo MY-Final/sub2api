@@ -94,9 +94,13 @@
               "
               @click="handleMenuItemClick(item.path)"
             >
-              <span v-if="item.iconSvg" class="h-5 w-5 flex-shrink-0 sidebar-svg-icon" v-html="sanitizeSvg(item.iconSvg)"></span>
+              <Icon v-if="item.iconName" :name="item.iconName" size="sm" class="h-5 w-5 flex-shrink-0" />
+              <span v-else-if="item.iconSvg" class="h-5 w-5 flex-shrink-0 sidebar-svg-icon" v-html="sanitizeSvg(item.iconSvg)"></span>
               <component v-else :is="item.icon" class="h-5 w-5 flex-shrink-0" />
               <span class="sidebar-label" :class="{ 'sidebar-label-collapsed': sidebarCollapsed }" :aria-hidden="sidebarCollapsed ? 'true' : 'false'">{{ item.label }}</span>
+              <span v-if="item.externalEmbed" class="ml-auto text-gray-400" :title="t('admin.settings.customMenu.externalEmbed')">
+                <Icon name="externalLink" size="xs" />
+              </span>
             </router-link>
           </template>
         </div>
@@ -119,9 +123,13 @@
             :data-tour="item.path === '/keys' ? 'sidebar-my-keys' : undefined"
             @click="handleMenuItemClick(item.path)"
           >
-            <span v-if="item.iconSvg" class="h-5 w-5 flex-shrink-0 sidebar-svg-icon" v-html="sanitizeSvg(item.iconSvg)"></span>
+            <Icon v-if="item.iconName" :name="item.iconName" size="sm" class="h-5 w-5 flex-shrink-0" />
+            <span v-else-if="item.iconSvg" class="h-5 w-5 flex-shrink-0 sidebar-svg-icon" v-html="sanitizeSvg(item.iconSvg)"></span>
             <component v-else :is="item.icon" class="h-5 w-5 flex-shrink-0" />
             <span class="sidebar-label" :class="{ 'sidebar-label-collapsed': sidebarCollapsed }" :aria-hidden="sidebarCollapsed ? 'true' : 'false'">{{ item.label }}</span>
+            <span v-if="item.externalEmbed" class="ml-auto text-gray-400" :title="t('admin.settings.customMenu.externalEmbed')">
+              <Icon name="externalLink" size="xs" />
+            </span>
           </router-link>
         </div>
       </template>
@@ -139,9 +147,13 @@
             :data-tour="item.path === '/keys' ? 'sidebar-my-keys' : undefined"
             @click="handleMenuItemClick(item.path)"
           >
-            <span v-if="item.iconSvg" class="h-5 w-5 flex-shrink-0 sidebar-svg-icon" v-html="sanitizeSvg(item.iconSvg)"></span>
+            <Icon v-if="item.iconName" :name="item.iconName" size="sm" class="h-5 w-5 flex-shrink-0" />
+            <span v-else-if="item.iconSvg" class="h-5 w-5 flex-shrink-0 sidebar-svg-icon" v-html="sanitizeSvg(item.iconSvg)"></span>
             <component v-else :is="item.icon" class="h-5 w-5 flex-shrink-0" />
             <span class="sidebar-label" :class="{ 'sidebar-label-collapsed': sidebarCollapsed }" :aria-hidden="sidebarCollapsed ? 'true' : 'false'">{{ item.label }}</span>
+            <span v-if="item.externalEmbed" class="ml-auto text-gray-400" :title="t('admin.settings.customMenu.externalEmbed')">
+              <Icon name="externalLink" size="xs" />
+            </span>
           </router-link>
         </div>
       </template>
@@ -199,12 +211,15 @@ import { sanitizeUrl } from '@/utils/url'
 import { FeatureFlags, makeSidebarFlag } from '@/utils/featureFlags'
 import { resolveSiteBillingMode } from '@/utils/siteBillingMode'
 import { useBatchImageAccess } from '@/composables/useBatchImageAccess'
+import { isAllowedSiteIconName, type SiteIconName } from '@/types/site'
 
 interface NavItem {
   path: string
   label: string
   icon: unknown
   iconSvg?: string
+  iconName?: SiteIconName
+  externalEmbed?: boolean
   hideInSimpleMode?: boolean
   children?: NavItem[]
   /**
@@ -765,6 +780,8 @@ function buildSelfNavItems(withDashboard: boolean): NavItem[] {
       label: item.label,
       icon: null,
       iconSvg: item.icon_svg,
+      iconName: item.icon_name && isAllowedSiteIconName(item.icon_name) ? item.icon_name : undefined,
+      externalEmbed: item.external_embed === true,
     })),
   )
   return items
@@ -876,14 +893,28 @@ const adminNavItems = computed((): NavItem[] => {
     if (flagMCP()) filtered.push({ path: '/settings/mcp', label: t('mcp.title'), icon: MCPIcon })
     filtered.push({ path: '/admin/settings', label: t('nav.settings'), icon: CogIcon })
     for (const cm of customMenuItemsForAdmin.value) {
-      filtered.push({ path: `/custom/${cm.id}`, label: cm.label, icon: null, iconSvg: cm.icon_svg })
+      filtered.push({
+        path: `/custom/${cm.id}`,
+        label: cm.label,
+        icon: null,
+        iconSvg: cm.icon_svg,
+        iconName: cm.icon_name && isAllowedSiteIconName(cm.icon_name) ? cm.icon_name : undefined,
+        externalEmbed: cm.external_embed === true,
+      })
     }
     return filtered
   }
 
   visible.push({ path: '/admin/settings', label: t('nav.settings'), icon: CogIcon })
   for (const cm of customMenuItemsForAdmin.value) {
-    visible.push({ path: `/custom/${cm.id}`, label: cm.label, icon: null, iconSvg: cm.icon_svg })
+    visible.push({
+      path: `/custom/${cm.id}`,
+      label: cm.label,
+      icon: null,
+      iconSvg: cm.icon_svg,
+      iconName: cm.icon_name && isAllowedSiteIconName(cm.icon_name) ? cm.icon_name : undefined,
+      externalEmbed: cm.external_embed === true,
+    })
   }
   return visible
 })

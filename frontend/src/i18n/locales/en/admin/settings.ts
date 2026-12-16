@@ -12,6 +12,7 @@ export default {
         email: 'Email',
         backup: 'Backup',
         payment: 'Payment',
+        site: 'Site Customization',
       },
       features: {
         channelMonitor: {
@@ -681,6 +682,8 @@ export default {
         testNoResults: 'No results found',
       },
       site: {
+        customPageMaxItems: 'Custom Page Limit',
+        customPageMaxItemsHint: 'Maximum number of custom pages allowed, from 1 to 100.',
         title: 'Site Settings',
         description: 'Customize site branding',
         backendMode: 'Backend Mode',
@@ -753,6 +756,11 @@ export default {
         integrationDocHint: 'Covers endpoint specs, idempotency semantics, and code samples'
       },
       customMenu: {
+        iconName: 'Icon',
+        iconNameHint: 'Search by icon name or label. Leave empty to keep using the SVG icon.',
+        externalEmbed: 'External Embed Page',
+        externalEmbedHint: 'Mark this page as an external embed page for display in navigation and page views.',
+        maxItemsHint: '{current} of {max} custom pages configured. Adjust the limit in Site Settings.',
         title: 'Custom Menu Pages',
         description: 'Add custom iframe pages to the sidebar navigation. Each page can be visible to regular users or administrators.',
         itemLabel: 'Menu Item #{n}',

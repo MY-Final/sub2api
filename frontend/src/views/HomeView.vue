@@ -49,6 +49,13 @@
             <Icon name="grid" size="md" />
             <span class="hidden sm:inline">{{ t('nav.modelPlaza') }}</span>
           </router-link>
+          <SiteHeaderNavLinkItem
+            v-for="link in publicHeaderLinks"
+            :key="`compact-${link.id}`"
+            :link="link"
+            :hide-label-on-mobile="false"
+            class="flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white"
+          />
           <button
             class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:text-dark-400 dark:hover:bg-dark-800"
             :title="isDark ? t('home.switchToLight') : t('home.switchToDark')"
@@ -85,9 +92,11 @@
       </div>
     </main>
 
-    <footer class="min-w-0 border-t border-gray-200 px-4 py-5 text-center text-sm text-gray-500 [overflow-wrap:anywhere] sm:px-6 dark:border-dark-800 dark:text-dark-400">
-      &copy; {{ currentYear }} {{ siteName }}
-    </footer>
+    <SiteFooter
+      class="min-w-0 border-t border-gray-200 px-4 py-5 text-center text-sm text-gray-500 [overflow-wrap:anywhere] sm:px-6 dark:border-dark-800 dark:text-dark-400"
+    >
+      <template #default>&copy; {{ currentYear }} {{ siteName }}</template>
+    </SiteFooter>
   </div>
 
   <!-- Default Home Page -->
@@ -116,7 +125,7 @@
 
     <!-- Header -->
     <header class="relative z-20 px-6 py-4">
-      <nav class="mx-auto flex max-w-6xl items-center justify-between">
+      <nav class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
         <!-- Logo -->
         <div class="flex items-center">
           <div class="h-10 w-10 overflow-hidden rounded-xl shadow-md">
@@ -125,7 +134,7 @@
         </div>
 
         <!-- Nav Actions -->
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
           <!-- Language Switcher -->
           <LocaleSwitcher />
 
@@ -151,6 +160,14 @@
             <Icon name="grid" size="md" />
             <span class="hidden sm:inline">{{ t('nav.modelPlaza') }}</span>
           </router-link>
+
+          <SiteHeaderNavLinkItem
+            v-for="link in publicHeaderLinks"
+            :key="`home-${link.id}`"
+            :link="link"
+            :hide-label-on-mobile="false"
+            class="inline-flex items-center gap-1.5 rounded-lg p-2 text-sm text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white"
+          />
 
           <!-- Theme Toggle -->
           <button
@@ -462,7 +479,11 @@
     </main>
 
     <!-- Footer -->
-    <footer class="relative z-10 border-t border-gray-200/50 px-6 py-8 dark:border-dark-800/50">
+    <SiteFooter
+      class="relative z-10 border-t border-gray-200/50 px-6 py-8 dark:border-dark-800/50"
+      container-class="mx-auto flex max-w-6xl flex-col items-center justify-center gap-4 text-center sm:flex-row sm:text-left"
+      contact-class="mx-auto mt-4 flex justify-center"
+    >
       <div
         class="mx-auto flex max-w-6xl flex-col items-center justify-center gap-4 text-center sm:flex-row sm:text-left"
       >
@@ -489,7 +510,7 @@
           </a>
         </div>
       </div>
-    </footer>
+    </SiteFooter>
   </div>
 </template>
 
@@ -499,6 +520,9 @@ import { useI18n } from 'vue-i18n'
 import { useAuthStore, useAppStore } from '@/stores'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
 import Icon from '@/components/icons/Icon.vue'
+import SiteFooter from '@/components/layout/SiteFooter.vue'
+import SiteHeaderNavLinkItem from '@/features/site-customization/components/SiteHeaderNavLinkItem.vue'
+import { useSiteCustomization } from '@/features/site-customization/useSiteCustomization'
 import { sanitizeUrl } from '@/utils/url'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
 
@@ -516,6 +540,7 @@ const homeContent = computed(() => appStore.cachedPublicSettings?.home_content |
 const hasHomeContent = computed(() => homeContent.value.trim().length > 0)
 const compactHomeEnabled = computed(() => appStore.cachedPublicSettings?.compact_home_enabled === true)
 const modelPlazaEnabled = computed(() => isFeatureFlagEnabled(FeatureFlags.modelPlaza))
+const { headerLinks: publicHeaderLinks, fetchSiteCustomization } = useSiteCustomization()
 
 // Check if homeContent is a URL (for iframe display)
 const isHomeContentUrl = computed(() => {
@@ -569,6 +594,7 @@ function initTheme() {
 
 onMounted(() => {
   initTheme()
+  void fetchSiteCustomization()
 
   // Check auth state
   authStore.checkAuth()

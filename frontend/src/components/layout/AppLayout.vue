@@ -18,6 +18,7 @@
       <main class="p-4 md:p-6 lg:p-8">
         <slot />
       </main>
+      <SiteFooter class="px-4 pb-6 md:px-6 lg:px-8" />
     </div>
   </div>
 </template>
@@ -31,6 +32,7 @@ import { useOnboardingTour } from '@/composables/useOnboardingTour'
 import { useOnboardingStore } from '@/stores/onboarding'
 import AppSidebar from './AppSidebar.vue'
 import AppHeader from './AppHeader.vue'
+import SiteFooter from './SiteFooter.vue'
 
 const appStore = useAppStore()
 const authStore = useAuthStore()

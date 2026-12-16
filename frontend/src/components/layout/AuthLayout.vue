@@ -55,9 +55,13 @@
       </div>
 
       <!-- Copyright -->
-      <div class="mt-8 text-center text-xs text-gray-400 dark:text-dark-500">
-        &copy; {{ currentYear }} {{ siteName }}. All rights reserved.
-      </div>
+      <SiteFooter
+        class="mt-8 text-center text-xs text-gray-400 dark:text-dark-500"
+        container-class="space-y-1"
+        contact-class="mt-2 flex justify-center"
+      >
+        <span>&copy; {{ currentYear }} {{ siteName }}. All rights reserved.</span>
+      </SiteFooter>
     </div>
   </div>
 </template>
@@ -66,6 +70,8 @@
 import { computed, onMounted } from 'vue'
 import { useAppStore } from '@/stores'
 import { sanitizeUrl } from '@/utils/url'
+import SiteFooter from '@/components/layout/SiteFooter.vue'
+import { useSiteCustomization } from '@/features/site-customization/useSiteCustomization'
 
 const appStore = useAppStore()
 
@@ -75,9 +81,11 @@ const siteSubtitle = computed(() => appStore.cachedPublicSettings?.site_subtitle
 const settingsLoaded = computed(() => appStore.publicSettingsLoaded)
 
 const currentYear = computed(() => new Date().getFullYear())
+const { fetchSiteCustomization } = useSiteCustomization()
 
 onMounted(() => {
   appStore.fetchPublicSettings()
+  void fetchSiteCustomization()
 })
 </script>
 

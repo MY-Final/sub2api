@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterView, useRouter, useRoute } from 'vue-router'
 import { computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import Toast from '@/components/common/Toast.vue'
 import NavigationProgress from '@/components/common/NavigationProgress.vue'
 import AdminComplianceDialog from '@/components/admin/AdminComplianceDialog.vue'
@@ -12,6 +13,8 @@ import { updateFavicon } from '@/utils/branding'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
 import { resolveSiteBillingMode } from '@/utils/siteBillingMode'
 import { useConsoleEvents } from '@/composables/useConsoleEvents'
+import { useSiteCustomizationStore } from '@/stores/siteCustomization'
+import { SITE_CUSTOMIZATION_UPDATED_EVENT } from '@/types/site'
 
 const router = useRouter()
 const route = useRoute()
@@ -21,6 +24,8 @@ const subscriptionStore = useSubscriptionStore()
 const announcementStore = useAnnouncementStore()
 const adminComplianceStore = useAdminComplianceStore()
 const adminSettingsStore = useAdminSettingsStore()
+const siteCustomizationStore = useSiteCustomizationStore()
+const { locale } = useI18n()
 
 useConsoleEvents({
   enabled: computed(() => authStore.isAuthenticated),
@@ -43,6 +48,8 @@ function updateDocumentTitle() {
   ]
   document.title = resolveRouteDocumentTitle(route, appStore.siteName, customMenuItems, {
     billingMode: resolveSiteBillingMode(appStore.cachedPublicSettings),
+    seo: siteCustomizationStore.seo,
+    locale: locale.value,
   })
 }
 
@@ -68,6 +75,8 @@ watch(
     () => appStore.cachedPublicSettings?.payment_balance_disabled,
     () => authStore.isAdmin,
     () => adminSettingsStore.customMenuItems,
+    () => siteCustomizationStore.seo,
+    () => locale.value,
   ],
   updateDocumentTitle,
   { deep: true }
@@ -83,6 +92,10 @@ function onVisibilityChange() {
 function onAdminComplianceRequired(event: Event) {
   const detail = (event as CustomEvent<Record<string, string>>).detail || {}
   adminComplianceStore.requireAcknowledgement(detail)
+}
+
+function onSiteCustomizationUpdated() {
+  void siteCustomizationStore.refreshPublicSiteCustomization()
 }
 
 // 订阅功能开关（opt-out）。关闭后不再预加载/轮询订阅接口；开关在登录后才到达时补启动，反向则清空。
@@ -152,10 +165,12 @@ router.afterEach(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onVisibilityChange)
   window.removeEventListener('admin-compliance-required', onAdminComplianceRequired)
+  window.removeEventListener(SITE_CUSTOMIZATION_UPDATED_EVENT, onSiteCustomizationUpdated)
 })
 
 onMounted(async () => {
   window.addEventListener('admin-compliance-required', onAdminComplianceRequired)
+  window.addEventListener(SITE_CUSTOMIZATION_UPDATED_EVENT, onSiteCustomizationUpdated)
 
   // Check if setup is needed
   try {
@@ -170,6 +185,7 @@ onMounted(async () => {
 
   // Load public settings into appStore (will be cached for other components)
   await appStore.fetchPublicSettings()
+  await siteCustomizationStore.fetchPublicSiteCustomization()
 
   // Re-resolve document title now that site settings are available
   updateDocumentTitle()

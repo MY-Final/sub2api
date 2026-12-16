@@ -6481,6 +6481,26 @@
                 </div>
               </div>
 
+              <div class="border-t border-gray-100 pt-4 dark:border-dark-700">
+                <label
+                  class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
+                  {{ t("admin.settings.site.customPageMaxItems") }}
+                </label>
+                <input
+                  v-model.number="form.custom_page_max_items"
+                  type="number"
+                  :min="CUSTOM_PAGE_MAX_ITEMS_MIN"
+                  :max="CUSTOM_PAGE_MAX_ITEMS_MAX"
+                  step="1"
+                  class="input w-40"
+                  data-testid="custom-page-max-items"
+                />
+                <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                  {{ t("admin.settings.site.customPageMaxItemsHint") }}
+                </p>
+              </div>
+
               <!-- Custom Endpoints -->
               <div>
                 <label
@@ -6728,6 +6748,14 @@
               <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                 {{ t("admin.settings.customMenu.description") }}
               </p>
+              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                {{
+                  t("admin.settings.customMenu.maxItemsHint", {
+                    current: form.custom_menu_items.length,
+                    max: customPageMaxItemsLimit,
+                  })
+                }}
+              </p>
             </div>
             <div class="space-y-4 p-6">
               <!-- Existing menu items -->
@@ -6737,13 +6765,22 @@
                 class="rounded-lg border border-gray-200 p-4 dark:border-dark-600"
               >
                 <div class="mb-3 flex items-center justify-between">
-                  <span
-                    class="text-sm font-medium text-gray-700 dark:text-gray-300"
-                  >
-                    {{
-                      t("admin.settings.customMenu.itemLabel", { n: index + 1 })
-                    }}
-                  </span>
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="text-sm font-medium text-gray-700 dark:text-gray-300"
+                    >
+                      {{
+                        t("admin.settings.customMenu.itemLabel", { n: index + 1 })
+                      }}
+                    </span>
+                    <span
+                      v-if="item.external_embed"
+                      class="rounded-full bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 dark:bg-primary-900/20 dark:text-primary-300"
+                      data-testid="custom-menu-external-embed-badge"
+                    >
+                      {{ t("admin.settings.customMenu.externalEmbed") }}
+                    </span>
+                  </div>
                   <div class="flex items-center gap-2">
                     <!-- Move up -->
                     <button
@@ -6865,6 +6902,22 @@
                     />
                   </div>
 
+                  <!-- Icon Name (full width) -->
+                  <div class="sm:col-span-2">
+                    <label
+                      class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400"
+                    >
+                      {{ t("admin.settings.customMenu.iconName") }}
+                    </label>
+                    <SiteIconSelector
+                      :model-value="item.icon_name ?? ''"
+                      @update:model-value="(value: string) => (item.icon_name = value)"
+                    />
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                      {{ t("admin.settings.customMenu.iconNameHint") }}
+                    </p>
+                  </div>
+
                   <label class="flex items-center gap-2 sm:col-span-2">
                     <input
                       v-model="item.hide_open_button"
@@ -6873,6 +6926,24 @@
                     />
                     <span class="text-sm text-gray-700 dark:text-gray-300">
                       {{ t("admin.settings.customMenu.hideOpenButton") }}
+                    </span>
+                  </label>
+
+                  <label class="flex items-start gap-2 sm:col-span-2">
+                    <input
+                      :checked="item.external_embed === true"
+                      type="checkbox"
+                      class="mt-0.5"
+                      data-testid="custom-menu-external-embed"
+                      @change="setMenuItemExternalEmbed(item, $event)"
+                    />
+                    <span>
+                      <span class="block text-sm text-gray-700 dark:text-gray-300">
+                        {{ t("admin.settings.customMenu.externalEmbed") }}
+                      </span>
+                      <span class="block text-xs text-gray-500 dark:text-gray-400">
+                        {{ t("admin.settings.customMenu.externalEmbedHint") }}
+                      </span>
                     </span>
                   </label>
 
@@ -6920,6 +6991,14 @@
           </div>
 	        </div>
 	        <!-- /Tab: General -->
+
+	        <div
+	          v-if="activeTab === 'site'"
+	          class="space-y-6"
+	          data-testid="site-customization-tab"
+	        >
+	          <SiteCustomizationSettings />
+	        </div>
 
 	        <!-- Tab: Login Agreement -->
 	        <div v-show="activeTab === 'agreement'" class="space-y-6">
@@ -8708,7 +8787,7 @@
         </div>
 
         <!-- Save dock — sticky so long tabs never require scrolling to the end -->
-        <div v-show="activeTab !== 'backup'" class="settings-save-dock">
+        <div v-show="activeTab !== 'backup' && activeTab !== 'site'" class="settings-save-dock">
           <button
             type="submit"
             :disabled="saving || loadFailed"
@@ -8855,6 +8934,17 @@ import {
   stepUpBlockReason,
 } from "@/composables/useStepUp";
 import AdminAccessKeysSettings from "@/components/admin/settings/AdminAccessKeysSettings.vue";
+import SiteCustomizationSettings from "@/features/site-customization/components/SiteCustomizationSettings.vue";
+import SiteIconSelector from "@/features/site-customization/components/SiteIconSelector.vue";
+import type { SiteCustomMenuItem } from "@/types/site";
+import {
+  CUSTOM_PAGE_MAX_ITEMS_DEFAULT,
+  CUSTOM_PAGE_MAX_ITEMS_MAX,
+  CUSTOM_PAGE_MAX_ITEMS_MIN,
+  isValidCustomPageMaxItems,
+  normalizeCustomPageMaxItems,
+  validateCustomPageItems,
+} from "@/utils/customPages";
 import TotpStepUpDialog from "@/components/auth/TotpStepUpDialog.vue";
 import { affiliatesAPI, type AffiliateAdminEntry, type SimpleUser as AffiliateSimpleUser } from "@/api/admin/affiliates";
 import { extractApiErrorMessage, extractI18nErrorMessage } from "@/utils/apiError";
@@ -8900,6 +8990,7 @@ const paymentMethodsHref = computed(() =>
 
 type SettingsTab =
   | "general"
+  | "site"
   | "agreement"
   | "features"
   | "security"
@@ -8911,6 +9002,7 @@ type SettingsTab =
 const activeTab = ref<SettingsTab>("general");
 const settingsTabs = [
   { key: "general" as SettingsTab, icon: "home" as const },
+  { key: "site" as SettingsTab, icon: "globe" as const },
   { key: "agreement" as SettingsTab, icon: "document" as const },
   { key: "features" as SettingsTab, icon: "bolt" as const },
   { key: "security" as SettingsTab, icon: "shield" as const },
@@ -9520,7 +9612,10 @@ type SettingsForm = Omit<
   | "wechat_connect_mp_enabled"
   | "wechat_connect_mobile_enabled"
   | "openai_oauth_scheduling_rate_multiplier"
+  | "custom_menu_items"
 > & {
+  custom_menu_items: SiteCustomMenuItem[];
+  custom_page_max_items: number;
   /** Form always binds a concrete boolean (SystemSettings marks this optional). */
   channel_monitor_hide_throughput: boolean;
   channel_monitor_show_quota: boolean;
@@ -9566,6 +9661,11 @@ type SettingsForm = Omit<
   // 系统全局平台限额 map；form 内始终归一化为全部平台对象（模板非空绑定依赖此不变量）
   default_platform_quotas: DefaultPlatformQuotasMap;
   account_scheduling_thresholds: ReturnType<typeof normalizeAccountSchedulingThresholdsMap>;
+};
+
+type SettingsUpdatePayload = Omit<UpdateSettingsRequest, "custom_menu_items"> & {
+  custom_menu_items?: SiteCustomMenuItem[];
+  custom_page_max_items?: number;
 };
 
 const schedulingThresholdPlatforms = SCHEDULING_THRESHOLD_PLATFORMS;
@@ -9651,15 +9751,8 @@ const form = reactive<SettingsForm>({
   payment_alipay_mobile_precreate_deep_link: false,
   table_default_page_size: tablePageSizeDefault,
   table_page_size_options: [10, 20, 50, 100],
-  custom_menu_items: [] as Array<{
-    id: string;
-    label: string;
-    icon_svg: string;
-    url: string;
-    visibility: "user" | "admin";
-    sort_order: number;
-    hide_open_button?: boolean;
-  }>,
+  custom_page_max_items: CUSTOM_PAGE_MAX_ITEMS_DEFAULT,
+  custom_menu_items: [] as SiteCustomMenuItem[],
   custom_endpoints: [] as Array<{
     name: string;
     endpoint: string;
@@ -10647,15 +10740,61 @@ async function setAndCopyOIDCRedirectUrl() {
 }
 
 // Custom menu item management
+const customPageMaxItemsLimit = computed(() =>
+  normalizeCustomPageMaxItems(form.custom_page_max_items),
+);
+
+let customPageIdCounter = 0;
+
+function generateCustomPageId(seen: Set<string>): string {
+  let id = "";
+  do {
+    customPageIdCounter += 1;
+    id = `custom-${Date.now().toString(36)}-${customPageIdCounter}`.slice(0, 32);
+  } while (seen.has(id));
+  return id;
+}
+
+function ensureCustomPageItemIds() {
+  const seen = new Set(
+    form.custom_menu_items
+      .map((item) => item.id?.trim())
+      .filter((id): id is string => Boolean(id)),
+  );
+  for (const item of form.custom_menu_items) {
+    const id = item.id?.trim();
+    if (!id) {
+      item.id = generateCustomPageId(seen);
+      seen.add(item.id);
+    }
+  }
+}
+
 function addMenuItem() {
+  if (form.custom_menu_items.length >= customPageMaxItemsLimit.value) {
+    appStore.showError(
+      t("siteCustomization.errors.customPageLimitExceeded", {
+        max: customPageMaxItemsLimit.value,
+      }),
+    );
+    return;
+  }
   form.custom_menu_items.push({
-    id: "",
+    id: generateCustomPageId(
+      new Set(form.custom_menu_items.map((item) => item.id).filter(Boolean)),
+    ),
     label: "",
     icon_svg: "",
+    icon_name: "",
     url: "",
     visibility: "user",
     sort_order: form.custom_menu_items.length,
+    external_embed: false,
   });
+}
+
+function setMenuItemExternalEmbed(item: SiteCustomMenuItem, event: Event) {
+  item.external_embed = (event.target as HTMLInputElement).checked;
 }
 
 function removeMenuItem(index: number) {
@@ -10921,6 +11060,14 @@ async function loadSettings() {
       settings.account_scheduling_thresholds,
     );
     form.backend_mode_enabled = settings.backend_mode_enabled;
+    const rawCustomPageMaxItems = (
+      settings as SystemSettings & { custom_page_max_items?: number | string }
+    ).custom_page_max_items;
+    if (rawCustomPageMaxItems !== undefined && rawCustomPageMaxItems !== null) {
+      form.custom_page_max_items = normalizeCustomPageMaxItems(
+        rawCustomPageMaxItems,
+      );
+    }
     form.default_subscriptions = normalizeDefaultSubscriptionSettings(
       settings.default_subscriptions,
     );
@@ -11169,6 +11316,31 @@ async function saveSettings() {
     form.table_default_page_size = normalizedTableDefaultPageSize;
     form.table_page_size_options = normalizedTablePageSizeOptions;
 
+    if (!isValidCustomPageMaxItems(form.custom_page_max_items)) {
+      appStore.showError(
+        t("siteCustomization.errors.customPageMaxItemsInvalid", {
+          min: CUSTOM_PAGE_MAX_ITEMS_MIN,
+          max: CUSTOM_PAGE_MAX_ITEMS_MAX,
+        }),
+      );
+      return;
+    }
+
+    ensureCustomPageItemIds();
+    const customPageValidation = validateCustomPageItems(
+      form.custom_menu_items,
+      form.custom_page_max_items,
+    );
+    if (!customPageValidation.valid) {
+      appStore.showError(
+        t(
+          customPageValidation.error.messageKey,
+          customPageValidation.error.params ?? {},
+        ),
+      );
+      return;
+    }
+
     const normalizedLoginAgreementDocuments =
       normalizeLoginAgreementDocumentsForSave();
     if (form.login_agreement_enabled && normalizedLoginAgreementDocuments.length === 0) {
@@ -11292,7 +11464,7 @@ async function saveSettings() {
       return;
     }
 
-    const payload: UpdateSettingsRequest = {
+    const payload: SettingsUpdatePayload = {
       registration_enabled: form.registration_enabled,
       email_verify_enabled: form.email_verify_enabled,
       registration_email_suffix_whitelist:
@@ -11342,7 +11514,8 @@ async function saveSettings() {
       hide_ccs_import_button: form.hide_ccs_import_button,
       table_default_page_size: form.table_default_page_size,
       table_page_size_options: form.table_page_size_options,
-      custom_menu_items: form.custom_menu_items,
+      custom_page_max_items: form.custom_page_max_items,
+      custom_menu_items: customPageValidation.items,
       custom_endpoints: form.custom_endpoints,
       frontend_url: form.frontend_url,
       turnstile_enabled: form.turnstile_enabled,
@@ -11665,6 +11838,14 @@ async function saveSettings() {
         (form as Record<string, unknown>)[key] = value;
       }
     }
+    const updatedCustomPageMaxItems = (
+      updated as SystemSettings & { custom_page_max_items?: number | string }
+    ).custom_page_max_items;
+    if (updatedCustomPageMaxItems !== undefined && updatedCustomPageMaxItems !== null) {
+      form.custom_page_max_items = normalizeCustomPageMaxItems(
+        updatedCustomPageMaxItems,
+      );
+    }
     if (updated.openai_oauth_scheduling_rate_multiplier === null) {
       form.openai_oauth_scheduling_rate_multiplier = null;
     }
@@ -11758,6 +11939,18 @@ async function saveSettings() {
       (error as { reason?: string })?.reason === "STEP_UP_ENABLE_REQUIRES_TOTP"
     ) {
       appStore.showError(t("admin.settings.security.stepUpEnableRequiresTotp"));
+      return;
+    }
+    const reason = String((error as { reason?: unknown })?.reason ?? "");
+    if (reason.startsWith("CUSTOM_PAGE_")) {
+      appStore.showError(
+        extractI18nErrorMessage(
+          error,
+          t,
+          "siteCustomization.errors",
+          t("admin.settings.failedToSave"),
+        ),
+      );
       return;
     }
     appStore.showError(

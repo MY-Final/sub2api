@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { PURCHASE_ROUTE_NAME, resolveDocumentTitle, resolveRouteDocumentTitle, resolveRouteMetaKeys } from '@/router/title'
+import {
+  PURCHASE_ROUTE_NAME,
+  resolveDocumentTitle,
+  resolveRouteDocumentTitle,
+  resolveRouteMetaKeys,
+  resolveSiteSEOTitle,
+} from '@/router/title'
 
 // 语言包在测试环境是懒加载的，这里只提供本文件用到的几个 key，其余原样返回 key（触发 meta.title 回退）。
 vi.mock('@/i18n', () => {
@@ -118,5 +124,77 @@ describe('resolveRouteDocumentTitle 站点类型', () => {
   it('充值 & 订阅时保留原标题', () => {
     const title = resolveRouteDocumentTitle(purchaseRoute, 'EzouAPI', [], { billingMode: 'recharge_and_subscription' })
     expect(title).toBe('充值/订阅 - EzouAPI')
+  })
+})
+
+describe('resolveSiteSEOTitle 与路由 SEO 标题合入', () => {
+  const seo = {
+    title: '中文 SEO 标题',
+    title_en: 'English SEO Title',
+  }
+
+  it('英文语言优先使用 title_en，缺失时回退 title', () => {
+    expect(resolveSiteSEOTitle('Sub2API', { seo, locale: 'en' })).toBe('English SEO Title')
+    expect(
+      resolveSiteSEOTitle('Sub2API', {
+        seo: { title: '中文 SEO 标题', title_en: '' },
+        locale: 'en',
+      }),
+    ).toBe('中文 SEO 标题')
+  })
+
+  it('中文语言使用 title，缺失时回退站点名', () => {
+    expect(resolveSiteSEOTitle('Sub2API', { seo, locale: 'zh-CN' })).toBe('中文 SEO 标题')
+    expect(
+      resolveSiteSEOTitle('Sub2API', {
+        seo: { title: '', title_en: 'English SEO Title' },
+        locale: 'zh-CN',
+      }),
+    ).toBe('Sub2API')
+  })
+
+  it('未传入语言时兼容缺少 locale 的全局 i18n', () => {
+    expect(resolveSiteSEOTitle('Sub2API', { seo })).toBe('中文 SEO 标题')
+  })
+
+  it('未配置 SEO 时完全保持既有行为', () => {
+    const route = { name: 'Usage', params: {}, meta: { title: 'Usage Records' } }
+    expect(resolveRouteDocumentTitle(route, 'My Site')).toBe('Usage Records - My Site')
+    expect(resolveRouteDocumentTitle(route, 'My Site', [], { seo: null, locale: 'en' })).toBe(
+      'Usage Records - My Site',
+    )
+  })
+
+  it('路由标题合入 SEO 标题，并保留自定义页面标题与 titleKey 行为', () => {
+    const route = { name: 'Usage', params: {}, meta: { title: 'Usage Records' } }
+    expect(
+      resolveRouteDocumentTitle(route, 'My Site', [], { seo, locale: 'zh-CN' }),
+    ).toBe('Usage Records - 中文 SEO 标题')
+    expect(
+      resolveRouteDocumentTitle(route, 'My Site', [], { seo, locale: 'en' }),
+    ).toBe('Usage Records - English SEO Title')
+
+    const customRoute = {
+      name: 'CustomPage',
+      params: { id: 'scheduler' },
+      meta: { title: 'Custom Page' },
+    }
+    expect(
+      resolveRouteDocumentTitle(
+        customRoute,
+        'My Site',
+        [
+          {
+            id: 'scheduler',
+            label: '账号调度器',
+            icon_svg: '',
+            url: 'https://example.com',
+            visibility: 'admin',
+            sort_order: 0,
+          },
+        ],
+        { seo, locale: 'zh-CN' },
+      ),
+    ).toBe('账号调度器 - 中文 SEO 标题')
   })
 })

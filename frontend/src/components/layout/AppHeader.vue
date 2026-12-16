@@ -50,6 +50,40 @@
           <span class="hidden sm:inline">{{ t('nav.modelPlaza') }}</span>
         </router-link>
 
+        <SiteHeaderNavLinkItem
+          v-for="link in publicHeaderLinks"
+          :key="link.id"
+          :link="link"
+          class="hidden items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white sm:flex"
+        />
+
+        <div v-if="publicHeaderLinks.length > 0" ref="mobileLinksRef" class="relative sm:hidden">
+          <button
+            type="button"
+            class="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white"
+            :aria-label="t('siteCustomization.headerLinks.moreLinks')"
+            :aria-expanded="mobileLinksOpen"
+            data-testid="site-header-links-mobile-trigger"
+            @click="mobileLinksOpen = !mobileLinksOpen"
+          >
+            <Icon name="more" size="sm" />
+          </button>
+          <div
+            v-if="mobileLinksOpen"
+            class="dropdown right-0 mt-2 w-56 py-1"
+            data-testid="site-header-links-mobile-menu"
+          >
+            <SiteHeaderNavLinkItem
+              v-for="link in publicHeaderLinks"
+              :key="`mobile-${link.id}`"
+              :link="link"
+              :hide-label-on-mobile="false"
+              class="dropdown-item"
+              @click="mobileLinksOpen = false"
+            />
+          </div>
+        </div>
+
         <!-- Language Switcher -->
         <LocaleSwitcher />
 
@@ -190,9 +224,24 @@
 
               </div>
 
+              <div
+                v-if="enabledContactEntries.length > 0"
+                class="border-t border-gray-100 px-4 py-2.5 dark:border-dark-700"
+              >
+                <button
+                  type="button"
+                  class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-dark-300 dark:hover:bg-dark-700 dark:hover:text-white"
+                  data-testid="site-header-contact-trigger"
+                  @click="openContactDialog"
+                >
+                  <Icon name="chat" size="sm" />
+                  <span>{{ t('siteCustomization.contact.open') }}</span>
+                </button>
+              </div>
+
               <!-- Contact Support (only show if configured) -->
               <div
-                v-if="contactInfo"
+                v-else-if="contactInfo"
                 class="border-t border-gray-100 px-4 py-2.5 dark:border-dark-700"
               >
                 <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
@@ -253,6 +302,11 @@
         </div>
       </div>
     </div>
+    <ContactEntriesDialog
+      :show="contactDialogOpen"
+      :entries="enabledContactEntries"
+      @close="contactDialogOpen = false"
+    />
   </header>
 </template>
 
@@ -267,6 +321,9 @@ import BalanceBreakdown from '@/components/common/BalanceBreakdown.vue'
 import SubscriptionProgressMini from '@/components/common/SubscriptionProgressMini.vue'
 import AnnouncementBell from '@/components/common/AnnouncementBell.vue'
 import Icon from '@/components/icons/Icon.vue'
+import ContactEntriesDialog from '@/features/site-customization/components/ContactEntriesDialog.vue'
+import SiteHeaderNavLinkItem from '@/features/site-customization/components/SiteHeaderNavLinkItem.vue'
+import { useSiteCustomization } from '@/features/site-customization/useSiteCustomization'
 import { sanitizeUrl } from '@/utils/url'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
 import { resolveRouteMetaKeys } from '@/router/title'
@@ -283,7 +340,15 @@ const onboardingStore = useOnboardingStore()
 const user = computed(() => authStore.user)
 const dropdownOpen = ref(false)
 const dropdownRef = ref<HTMLElement | null>(null)
+const mobileLinksOpen = ref(false)
+const mobileLinksRef = ref<HTMLElement | null>(null)
+const contactDialogOpen = ref(false)
 const contactInfo = computed(() => appStore.contactInfo)
+const {
+  contactEntries: enabledContactEntries,
+  headerLinks: publicHeaderLinks,
+  fetchSiteCustomization,
+} = useSiteCustomization()
 const docUrl = computed(() => sanitizeUrl(appStore.docUrl))
 const modelPlazaEnabled = computed(() => isFeatureFlagEnabled(FeatureFlags.modelPlaza))
 const avatarUrl = computed(() => user.value?.avatar_url?.trim() || '')
@@ -363,6 +428,11 @@ function closeDropdown() {
   dropdownOpen.value = false
 }
 
+function openContactDialog() {
+  closeDropdown()
+  contactDialogOpen.value = true
+}
+
 async function handleLogout() {
   closeDropdown()
   try {
@@ -388,9 +458,13 @@ function handleClickOutside(event: MouseEvent) {
   if (dropdownRef.value && !dropdownRef.value.contains(event.target as Node)) {
     closeDropdown()
   }
+  if (mobileLinksRef.value && !mobileLinksRef.value.contains(event.target as Node)) {
+    mobileLinksOpen.value = false
+  }
 }
 
 onMounted(() => {
+  void fetchSiteCustomization()
   document.addEventListener('click', handleClickOutside)
 })
 

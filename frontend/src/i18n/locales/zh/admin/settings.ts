@@ -12,6 +12,7 @@ export default {
         email: '邮件设置',
         backup: '数据备份',
         payment: '支付设置',
+        site: '站点定制',
       },
       features: {
         channelMonitor: {
@@ -674,6 +675,8 @@ export default {
         testNoResults: '无搜索结果',
       },
       site: {
+        customPageMaxItems: '自定义页面数量上限',
+        customPageMaxItemsHint: '允许配置的自定义页面数量，范围 1 至 100。',
         title: '站点设置',
         description: '自定义站点品牌',
         backendMode: 'Backend 模式',
@@ -748,6 +751,11 @@ export default {
         integrationDocHint: '包含接口说明、幂等语义及示例代码'
       },
       customMenu: {
+        iconName: '图标',
+        iconNameHint: '支持按图标名或中文名搜索；留空时继续使用 SVG 图标。',
+        externalEmbed: '外部嵌入页面',
+        externalEmbedHint: '标记该页面为外部嵌入页面，用于在导航与页面中展示该标记。',
+        maxItemsHint: '当前已配置 {current} / {max} 个自定义页面，可在站点设置中调整上限。',
         title: '自定义菜单页面',
         description: '添加自定义 iframe 页面到侧边栏导航。每个页面可以设置为普通用户或管理员可见。',
         itemLabel: '菜单项 #{n}',

@@ -30,6 +30,34 @@ export interface RouteTitleOptions {
    * 仅充值 → 「充值」，仅订阅 → 「订阅」，缺省/两者都有 → 「充值/订阅」。
    */
   billingMode?: SiteBillingMode
+  seo?: {
+    title?: string
+    title_en?: string
+  } | null
+  locale?: string
+}
+
+export function resolveSiteSEOTitle(
+  siteName: string | undefined,
+  options: RouteTitleOptions = {},
+): string {
+  const normalizedSiteName = typeof siteName === 'string' && siteName.trim() ? siteName.trim() : 'Sub2API'
+  const seo = options.seo
+  if (!seo) {
+    return normalizedSiteName
+  }
+  const globalLocale: unknown = i18n.global.locale
+  const currentLocale =
+    typeof globalLocale === 'string'
+      ? globalLocale
+      : typeof globalLocale === 'object' && globalLocale !== null && 'value' in globalLocale
+        ? String((globalLocale as { value?: unknown }).value ?? '')
+        : ''
+  const locale = String(options.locale ?? currentLocale).toLowerCase()
+  const seoTitle = locale.startsWith('en')
+    ? seo.title_en?.trim() || seo.title?.trim()
+    : seo.title?.trim()
+  return seoTitle || normalizedSiteName
 }
 
 export interface RouteMetaKeys {
@@ -74,6 +102,7 @@ export function resolveRouteDocumentTitle(
     : undefined
   const menuTitle = menuItem?.label.trim()
   const { titleKey } = resolveRouteMetaKeys(route, options)
+  const effectiveSiteName = resolveSiteSEOTitle(siteName, options)
 
-  return resolveDocumentTitle(menuTitle || route.meta.title, siteName, menuTitle ? undefined : titleKey)
+  return resolveDocumentTitle(menuTitle || route.meta.title, effectiveSiteName, menuTitle ? undefined : titleKey)
 }
