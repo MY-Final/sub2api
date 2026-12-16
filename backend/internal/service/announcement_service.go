@@ -16,6 +16,7 @@ type AnnouncementService struct {
 	readRepo         AnnouncementReadRepository
 	userRepo         UserRepository
 	userSubRepo      UserSubscriptionRepository
+	consoleEvents    ConsoleEventPublisher
 }
 
 func NewAnnouncementService(
@@ -30,6 +31,20 @@ func NewAnnouncementService(
 		userRepo:         userRepo,
 		userSubRepo:      userSubRepo,
 	}
+}
+
+func (s *AnnouncementService) SetConsoleEventPublisher(publisher ConsoleEventPublisher) {
+	if s == nil {
+		return
+	}
+	s.consoleEvents = publisher
+}
+
+func (s *AnnouncementService) publishConsoleEvent(ctx context.Context) {
+	if s == nil || s.consoleEvents == nil {
+		return
+	}
+	s.consoleEvents.Publish(ctx, ConsoleTopicAnnouncements)
 }
 
 type CreateAnnouncementInput struct {
@@ -130,6 +145,7 @@ func (s *AnnouncementService) Create(ctx context.Context, input *CreateAnnouncem
 	if err := s.announcementRepo.Create(ctx, a); err != nil {
 		return nil, fmt.Errorf("create announcement: %w", err)
 	}
+	s.publishConsoleEvent(ctx)
 	return a, nil
 }
 
@@ -206,6 +222,7 @@ func (s *AnnouncementService) Update(ctx context.Context, id int64, input *Updat
 	if err := s.announcementRepo.Update(ctx, a); err != nil {
 		return nil, fmt.Errorf("update announcement: %w", err)
 	}
+	s.publishConsoleEvent(ctx)
 	return a, nil
 }
 
@@ -213,6 +230,7 @@ func (s *AnnouncementService) Delete(ctx context.Context, id int64) error {
 	if err := s.announcementRepo.Delete(ctx, id); err != nil {
 		return fmt.Errorf("delete announcement: %w", err)
 	}
+	s.publishConsoleEvent(ctx)
 	return nil
 }
 

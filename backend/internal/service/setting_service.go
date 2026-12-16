@@ -165,6 +165,7 @@ type SettingService struct {
 
 	channelMonitorRuntimeListenersMu sync.Mutex
 	channelMonitorRuntimeListeners   []func()
+	consoleEvents                    ConsoleEventPublisher
 }
 
 // DefaultPlatformQuotaSetting 单 platform 三档限额（nil = 沿用上层；0 = 显式禁用；>0 = 上限）
@@ -392,6 +393,13 @@ func (s *SettingService) GetAllSettings(ctx context.Context) (*SystemSettings, e
 // This is used for cache invalidation (e.g., HTML cache in frontend server)
 func (s *SettingService) SetOnUpdateCallback(callback func()) {
 	s.onUpdate = callback
+}
+
+func (s *SettingService) SetConsoleEventPublisher(publisher ConsoleEventPublisher) {
+	if s == nil {
+		return
+	}
+	s.consoleEvents = publisher
 }
 
 // SubscribeChannelMonitorRuntime registers a listener that is invoked after

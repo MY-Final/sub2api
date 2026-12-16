@@ -11,6 +11,7 @@ import { getSetupStatus } from '@/api/setup'
 import { updateFavicon } from '@/utils/branding'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
 import { resolveSiteBillingMode } from '@/utils/siteBillingMode'
+import { useConsoleEvents } from '@/composables/useConsoleEvents'
 
 const router = useRouter()
 const route = useRoute()
@@ -20,6 +21,20 @@ const subscriptionStore = useSubscriptionStore()
 const announcementStore = useAnnouncementStore()
 const adminComplianceStore = useAdminComplianceStore()
 const adminSettingsStore = useAdminSettingsStore()
+
+useConsoleEvents({
+  enabled: computed(() => authStore.isAuthenticated),
+  onReady: () => {
+    appStore.fetchPublicSettings(true)
+    announcementStore.fetchAnnouncements(true)
+  },
+  onAnnouncements: () => {
+    announcementStore.fetchAnnouncements(true)
+  },
+  onNotice: () => {
+    appStore.fetchPublicSettings(true)
+  },
+})
 
 function updateDocumentTitle() {
   const customMenuItems = [

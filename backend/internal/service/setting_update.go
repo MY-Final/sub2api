@@ -44,11 +44,7 @@ func (s *SettingService) UpdateSettingsOmitting(ctx context.Context, settings *S
 	}
 	omitted.dropFrom(updates)
 
-	if err := s.settingRepo.SetMultiple(ctx, updates); err != nil {
-		return err
-	}
-	s.refreshCachedSettingsAfterWrite(ctx, settings, omitted)
-	return nil
+	return s.writeSettingsUpdates(ctx, updates, settings, omitted)
 }
 
 // UpdateSettingsWithAuthSourceDefaults persists system settings and auth-source defaults in a single write.
@@ -74,11 +70,52 @@ func (s *SettingService) UpdateSettingsWithAuthSourceDefaultsOmitting(ctx contex
 	}
 	omitted.dropFrom(updates)
 
+	return s.writeSettingsUpdates(ctx, updates, settings, omitted)
+}
+
+func (s *SettingService) writeSettingsUpdates(
+	ctx context.Context,
+	updates map[string]string,
+	settings *SystemSettings,
+	omitted OmittedSettingKeys,
+) error {
+	before, trackConsoleEvents := s.captureConsoleEventSettings(ctx, updates)
 	if err := s.settingRepo.SetMultiple(ctx, updates); err != nil {
 		return err
 	}
 	s.refreshCachedSettingsAfterWrite(ctx, settings, omitted)
+	if trackConsoleEvents {
+		if publisher, ok := s.consoleEvents.(interface {
+			PublishUpdatedSettings(context.Context, map[string]string, map[string]string, map[string]string)
+		}); ok {
+			publisher.PublishUpdatedSettings(ctx, before, updates, consoleEventSettingTopics)
+		}
+	}
 	return nil
+}
+
+func (s *SettingService) captureConsoleEventSettings(
+	ctx context.Context,
+	updates map[string]string,
+) (map[string]string, bool) {
+	if s == nil || s.consoleEvents == nil || s.settingRepo == nil {
+		return nil, false
+	}
+	keys := make([]string, 0, len(updates))
+	for key := range updates {
+		if _, ok := consoleEventSettingTopics[key]; ok {
+			keys = append(keys, key)
+		}
+	}
+	if len(keys) == 0 {
+		return nil, false
+	}
+	before, err := s.settingRepo.GetMultiple(ctx, keys)
+	if err != nil {
+		slog.Warn("read settings before console event publish failed", "error", err)
+		return nil, false
+	}
+	return before, true
 }
 
 // refreshCachedSettingsAfterWrite keeps the in-process caches in step with the

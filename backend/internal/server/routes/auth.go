@@ -240,6 +240,8 @@ func RegisterAuthRoutes(
 
 	// 公开设置（无需认证）：每次请求都会查询 DB，按客户端 IP 兜底限流，
 	// 防止匿名高频刷接口打爆数据库（反代内部地址会被自动跳过，不会误伤）。
+	v1.GET("/console/events", h.ConsoleEvents.Stream)
+
 	settings := v1.Group("/settings")
 	settings.Use(panelRateLimiter.PublicIP())
 	{

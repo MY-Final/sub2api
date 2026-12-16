@@ -153,6 +153,11 @@ func runMainServer() {
 		log.Fatalf("Failed to initialize application: %v", err)
 	}
 	defer app.Cleanup()
+	if app.ConsoleEvents != nil {
+		if err := app.ConsoleEvents.Start(context.Background()); err != nil {
+			log.Printf("Console event bus started in degraded mode: %v", err)
+		}
+	}
 	if app.PluginManager != nil {
 		if err := app.PluginManager.Start(context.Background()); err != nil {
 			log.Printf("Plugin manager started in degraded state: %v", err)
@@ -187,6 +192,9 @@ func runMainServer() {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
+	if app.ConsoleEvents != nil {
+		app.ConsoleEvents.Shutdown()
+	}
 	if err := app.Server.Shutdown(ctx); err != nil {
 		log.Printf("Server forced to shutdown: %v", err)
 	}
