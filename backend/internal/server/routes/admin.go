@@ -80,6 +80,7 @@ func RegisterAdminRoutes(
 
 		registerEmailAdminRoutes(admin, h)
 		registerTicketAdminRoutes(admin, h)
+		admin.POST("/users/:id/daily-usage-report/send", h.Admin.DailyUsage.SendDailyUsageReport)
 
 		// 数据管理
 		registerDataManagementRoutes(admin, h, stepUpAuth)

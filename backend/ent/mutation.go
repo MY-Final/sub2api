@@ -28,6 +28,9 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/channelmonitorhistory"
 	"github.com/Wei-Shaw/sub2api/ent/channelmonitorrequesttemplate"
 	"github.com/Wei-Shaw/sub2api/ent/compositemodelroute"
+	"github.com/Wei-Shaw/sub2api/ent/dailyusagereport"
+	"github.com/Wei-Shaw/sub2api/ent/dailyusagereportrecipient"
+	"github.com/Wei-Shaw/sub2api/ent/dailyusagereportrun"
 	"github.com/Wei-Shaw/sub2api/ent/emailsendstat"
 	"github.com/Wei-Shaw/sub2api/ent/errorpassthroughrule"
 	"github.com/Wei-Shaw/sub2api/ent/group"
@@ -58,6 +61,7 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/userallowedgroup"
 	"github.com/Wei-Shaw/sub2api/ent/userattributedefinition"
 	"github.com/Wei-Shaw/sub2api/ent/userattributevalue"
+	"github.com/Wei-Shaw/sub2api/ent/usernotificationpreference"
 	"github.com/Wei-Shaw/sub2api/ent/userplatformquota"
 	"github.com/Wei-Shaw/sub2api/ent/usersubscription"
 	"github.com/Wei-Shaw/sub2api/internal/domain"
@@ -88,6 +92,9 @@ const (
 	TypeChannelMonitorHistory         = "ChannelMonitorHistory"
 	TypeChannelMonitorRequestTemplate = "ChannelMonitorRequestTemplate"
 	TypeCompositeModelRoute           = "CompositeModelRoute"
+	TypeDailyUsageReport              = "DailyUsageReport"
+	TypeDailyUsageReportRecipient     = "DailyUsageReportRecipient"
+	TypeDailyUsageReportRun           = "DailyUsageReportRun"
 	TypeEmailSendStat                 = "EmailSendStat"
 	TypeErrorPassthroughRule          = "ErrorPassthroughRule"
 	TypeGroup                         = "Group"
@@ -117,6 +124,7 @@ const (
 	TypeUserAllowedGroup              = "UserAllowedGroup"
 	TypeUserAttributeDefinition       = "UserAttributeDefinition"
 	TypeUserAttributeValue            = "UserAttributeValue"
+	TypeUserNotificationPreference    = "UserNotificationPreference"
 	TypeUserPlatformQuota             = "UserPlatformQuota"
 	TypeUserSubscription              = "UserSubscription"
 )
@@ -21664,6 +21672,3185 @@ func (m *CompositeModelRouteMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown CompositeModelRoute edge %s", name)
+}
+
+// DailyUsageReportMutation represents an operation that mutates the DailyUsageReport nodes in the graph.
+type DailyUsageReportMutation struct {
+	config
+	op                    Op
+	typ                   string
+	id                    *int64
+	user_id               *int64
+	adduser_id            *int64
+	report_date           *time.Time
+	window_start          *time.Time
+	window_end            *time.Time
+	request_count         *int64
+	addrequest_count      *int64
+	wallet_cost           *float64
+	addwallet_cost        *float64
+	subscription_usage    *float64
+	addsubscription_usage *float64
+	total_cost            *float64
+	addtotal_cost         *float64
+	total_tokens          *int64
+	addtotal_tokens       *int64
+	group_breakdown       *[]map[string]interface{}
+	appendgroup_breakdown []map[string]interface{}
+	stats_version         *int
+	addstats_version      *int
+	status                *string
+	attempts              *int
+	addattempts           *int
+	next_attempt_at       *time.Time
+	last_error            *string
+	generated_at          *time.Time
+	sent_at               *time.Time
+	created_at            *time.Time
+	updated_at            *time.Time
+	clearedFields         map[string]struct{}
+	done                  bool
+	oldValue              func(context.Context) (*DailyUsageReport, error)
+	predicates            []predicate.DailyUsageReport
+}
+
+var _ ent.Mutation = (*DailyUsageReportMutation)(nil)
+
+// dailyusagereportOption allows management of the mutation configuration using functional options.
+type dailyusagereportOption func(*DailyUsageReportMutation)
+
+// newDailyUsageReportMutation creates new mutation for the DailyUsageReport entity.
+func newDailyUsageReportMutation(c config, op Op, opts ...dailyusagereportOption) *DailyUsageReportMutation {
+	m := &DailyUsageReportMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeDailyUsageReport,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withDailyUsageReportID sets the ID field of the mutation.
+func withDailyUsageReportID(id int64) dailyusagereportOption {
+	return func(m *DailyUsageReportMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *DailyUsageReport
+		)
+		m.oldValue = func(ctx context.Context) (*DailyUsageReport, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().DailyUsageReport.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withDailyUsageReport sets the old DailyUsageReport of the mutation.
+func withDailyUsageReport(node *DailyUsageReport) dailyusagereportOption {
+	return func(m *DailyUsageReportMutation) {
+		m.oldValue = func(context.Context) (*DailyUsageReport, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m DailyUsageReportMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m DailyUsageReportMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *DailyUsageReportMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *DailyUsageReportMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().DailyUsageReport.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *DailyUsageReportMutation) SetUserID(i int64) {
+	m.user_id = &i
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *DailyUsageReportMutation) UserID() (r int64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldUserID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds i to the "user_id" field.
+func (m *DailyUsageReportMutation) AddUserID(i int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += i
+	} else {
+		m.adduser_id = &i
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *DailyUsageReportMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *DailyUsageReportMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetReportDate sets the "report_date" field.
+func (m *DailyUsageReportMutation) SetReportDate(t time.Time) {
+	m.report_date = &t
+}
+
+// ReportDate returns the value of the "report_date" field in the mutation.
+func (m *DailyUsageReportMutation) ReportDate() (r time.Time, exists bool) {
+	v := m.report_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReportDate returns the old "report_date" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldReportDate(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReportDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReportDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReportDate: %w", err)
+	}
+	return oldValue.ReportDate, nil
+}
+
+// ResetReportDate resets all changes to the "report_date" field.
+func (m *DailyUsageReportMutation) ResetReportDate() {
+	m.report_date = nil
+}
+
+// SetWindowStart sets the "window_start" field.
+func (m *DailyUsageReportMutation) SetWindowStart(t time.Time) {
+	m.window_start = &t
+}
+
+// WindowStart returns the value of the "window_start" field in the mutation.
+func (m *DailyUsageReportMutation) WindowStart() (r time.Time, exists bool) {
+	v := m.window_start
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWindowStart returns the old "window_start" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldWindowStart(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWindowStart is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWindowStart requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWindowStart: %w", err)
+	}
+	return oldValue.WindowStart, nil
+}
+
+// ResetWindowStart resets all changes to the "window_start" field.
+func (m *DailyUsageReportMutation) ResetWindowStart() {
+	m.window_start = nil
+}
+
+// SetWindowEnd sets the "window_end" field.
+func (m *DailyUsageReportMutation) SetWindowEnd(t time.Time) {
+	m.window_end = &t
+}
+
+// WindowEnd returns the value of the "window_end" field in the mutation.
+func (m *DailyUsageReportMutation) WindowEnd() (r time.Time, exists bool) {
+	v := m.window_end
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWindowEnd returns the old "window_end" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldWindowEnd(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWindowEnd is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWindowEnd requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWindowEnd: %w", err)
+	}
+	return oldValue.WindowEnd, nil
+}
+
+// ResetWindowEnd resets all changes to the "window_end" field.
+func (m *DailyUsageReportMutation) ResetWindowEnd() {
+	m.window_end = nil
+}
+
+// SetRequestCount sets the "request_count" field.
+func (m *DailyUsageReportMutation) SetRequestCount(i int64) {
+	m.request_count = &i
+	m.addrequest_count = nil
+}
+
+// RequestCount returns the value of the "request_count" field in the mutation.
+func (m *DailyUsageReportMutation) RequestCount() (r int64, exists bool) {
+	v := m.request_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequestCount returns the old "request_count" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldRequestCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequestCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequestCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequestCount: %w", err)
+	}
+	return oldValue.RequestCount, nil
+}
+
+// AddRequestCount adds i to the "request_count" field.
+func (m *DailyUsageReportMutation) AddRequestCount(i int64) {
+	if m.addrequest_count != nil {
+		*m.addrequest_count += i
+	} else {
+		m.addrequest_count = &i
+	}
+}
+
+// AddedRequestCount returns the value that was added to the "request_count" field in this mutation.
+func (m *DailyUsageReportMutation) AddedRequestCount() (r int64, exists bool) {
+	v := m.addrequest_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRequestCount resets all changes to the "request_count" field.
+func (m *DailyUsageReportMutation) ResetRequestCount() {
+	m.request_count = nil
+	m.addrequest_count = nil
+}
+
+// SetWalletCost sets the "wallet_cost" field.
+func (m *DailyUsageReportMutation) SetWalletCost(f float64) {
+	m.wallet_cost = &f
+	m.addwallet_cost = nil
+}
+
+// WalletCost returns the value of the "wallet_cost" field in the mutation.
+func (m *DailyUsageReportMutation) WalletCost() (r float64, exists bool) {
+	v := m.wallet_cost
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWalletCost returns the old "wallet_cost" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldWalletCost(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWalletCost is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWalletCost requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWalletCost: %w", err)
+	}
+	return oldValue.WalletCost, nil
+}
+
+// AddWalletCost adds f to the "wallet_cost" field.
+func (m *DailyUsageReportMutation) AddWalletCost(f float64) {
+	if m.addwallet_cost != nil {
+		*m.addwallet_cost += f
+	} else {
+		m.addwallet_cost = &f
+	}
+}
+
+// AddedWalletCost returns the value that was added to the "wallet_cost" field in this mutation.
+func (m *DailyUsageReportMutation) AddedWalletCost() (r float64, exists bool) {
+	v := m.addwallet_cost
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetWalletCost resets all changes to the "wallet_cost" field.
+func (m *DailyUsageReportMutation) ResetWalletCost() {
+	m.wallet_cost = nil
+	m.addwallet_cost = nil
+}
+
+// SetSubscriptionUsage sets the "subscription_usage" field.
+func (m *DailyUsageReportMutation) SetSubscriptionUsage(f float64) {
+	m.subscription_usage = &f
+	m.addsubscription_usage = nil
+}
+
+// SubscriptionUsage returns the value of the "subscription_usage" field in the mutation.
+func (m *DailyUsageReportMutation) SubscriptionUsage() (r float64, exists bool) {
+	v := m.subscription_usage
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSubscriptionUsage returns the old "subscription_usage" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldSubscriptionUsage(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSubscriptionUsage is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSubscriptionUsage requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubscriptionUsage: %w", err)
+	}
+	return oldValue.SubscriptionUsage, nil
+}
+
+// AddSubscriptionUsage adds f to the "subscription_usage" field.
+func (m *DailyUsageReportMutation) AddSubscriptionUsage(f float64) {
+	if m.addsubscription_usage != nil {
+		*m.addsubscription_usage += f
+	} else {
+		m.addsubscription_usage = &f
+	}
+}
+
+// AddedSubscriptionUsage returns the value that was added to the "subscription_usage" field in this mutation.
+func (m *DailyUsageReportMutation) AddedSubscriptionUsage() (r float64, exists bool) {
+	v := m.addsubscription_usage
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSubscriptionUsage resets all changes to the "subscription_usage" field.
+func (m *DailyUsageReportMutation) ResetSubscriptionUsage() {
+	m.subscription_usage = nil
+	m.addsubscription_usage = nil
+}
+
+// SetTotalCost sets the "total_cost" field.
+func (m *DailyUsageReportMutation) SetTotalCost(f float64) {
+	m.total_cost = &f
+	m.addtotal_cost = nil
+}
+
+// TotalCost returns the value of the "total_cost" field in the mutation.
+func (m *DailyUsageReportMutation) TotalCost() (r float64, exists bool) {
+	v := m.total_cost
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalCost returns the old "total_cost" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldTotalCost(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalCost is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalCost requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalCost: %w", err)
+	}
+	return oldValue.TotalCost, nil
+}
+
+// AddTotalCost adds f to the "total_cost" field.
+func (m *DailyUsageReportMutation) AddTotalCost(f float64) {
+	if m.addtotal_cost != nil {
+		*m.addtotal_cost += f
+	} else {
+		m.addtotal_cost = &f
+	}
+}
+
+// AddedTotalCost returns the value that was added to the "total_cost" field in this mutation.
+func (m *DailyUsageReportMutation) AddedTotalCost() (r float64, exists bool) {
+	v := m.addtotal_cost
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalCost resets all changes to the "total_cost" field.
+func (m *DailyUsageReportMutation) ResetTotalCost() {
+	m.total_cost = nil
+	m.addtotal_cost = nil
+}
+
+// SetTotalTokens sets the "total_tokens" field.
+func (m *DailyUsageReportMutation) SetTotalTokens(i int64) {
+	m.total_tokens = &i
+	m.addtotal_tokens = nil
+}
+
+// TotalTokens returns the value of the "total_tokens" field in the mutation.
+func (m *DailyUsageReportMutation) TotalTokens() (r int64, exists bool) {
+	v := m.total_tokens
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalTokens returns the old "total_tokens" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldTotalTokens(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalTokens is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalTokens requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalTokens: %w", err)
+	}
+	return oldValue.TotalTokens, nil
+}
+
+// AddTotalTokens adds i to the "total_tokens" field.
+func (m *DailyUsageReportMutation) AddTotalTokens(i int64) {
+	if m.addtotal_tokens != nil {
+		*m.addtotal_tokens += i
+	} else {
+		m.addtotal_tokens = &i
+	}
+}
+
+// AddedTotalTokens returns the value that was added to the "total_tokens" field in this mutation.
+func (m *DailyUsageReportMutation) AddedTotalTokens() (r int64, exists bool) {
+	v := m.addtotal_tokens
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalTokens resets all changes to the "total_tokens" field.
+func (m *DailyUsageReportMutation) ResetTotalTokens() {
+	m.total_tokens = nil
+	m.addtotal_tokens = nil
+}
+
+// SetGroupBreakdown sets the "group_breakdown" field.
+func (m *DailyUsageReportMutation) SetGroupBreakdown(value []map[string]interface{}) {
+	m.group_breakdown = &value
+	m.appendgroup_breakdown = nil
+}
+
+// GroupBreakdown returns the value of the "group_breakdown" field in the mutation.
+func (m *DailyUsageReportMutation) GroupBreakdown() (r []map[string]interface{}, exists bool) {
+	v := m.group_breakdown
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGroupBreakdown returns the old "group_breakdown" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldGroupBreakdown(ctx context.Context) (v []map[string]interface{}, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGroupBreakdown is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGroupBreakdown requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGroupBreakdown: %w", err)
+	}
+	return oldValue.GroupBreakdown, nil
+}
+
+// AppendGroupBreakdown adds value to the "group_breakdown" field.
+func (m *DailyUsageReportMutation) AppendGroupBreakdown(value []map[string]interface{}) {
+	m.appendgroup_breakdown = append(m.appendgroup_breakdown, value...)
+}
+
+// AppendedGroupBreakdown returns the list of values that were appended to the "group_breakdown" field in this mutation.
+func (m *DailyUsageReportMutation) AppendedGroupBreakdown() ([]map[string]interface{}, bool) {
+	if len(m.appendgroup_breakdown) == 0 {
+		return nil, false
+	}
+	return m.appendgroup_breakdown, true
+}
+
+// ResetGroupBreakdown resets all changes to the "group_breakdown" field.
+func (m *DailyUsageReportMutation) ResetGroupBreakdown() {
+	m.group_breakdown = nil
+	m.appendgroup_breakdown = nil
+}
+
+// SetStatsVersion sets the "stats_version" field.
+func (m *DailyUsageReportMutation) SetStatsVersion(i int) {
+	m.stats_version = &i
+	m.addstats_version = nil
+}
+
+// StatsVersion returns the value of the "stats_version" field in the mutation.
+func (m *DailyUsageReportMutation) StatsVersion() (r int, exists bool) {
+	v := m.stats_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatsVersion returns the old "stats_version" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldStatsVersion(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatsVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatsVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatsVersion: %w", err)
+	}
+	return oldValue.StatsVersion, nil
+}
+
+// AddStatsVersion adds i to the "stats_version" field.
+func (m *DailyUsageReportMutation) AddStatsVersion(i int) {
+	if m.addstats_version != nil {
+		*m.addstats_version += i
+	} else {
+		m.addstats_version = &i
+	}
+}
+
+// AddedStatsVersion returns the value that was added to the "stats_version" field in this mutation.
+func (m *DailyUsageReportMutation) AddedStatsVersion() (r int, exists bool) {
+	v := m.addstats_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetStatsVersion resets all changes to the "stats_version" field.
+func (m *DailyUsageReportMutation) ResetStatsVersion() {
+	m.stats_version = nil
+	m.addstats_version = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *DailyUsageReportMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *DailyUsageReportMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *DailyUsageReportMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetAttempts sets the "attempts" field.
+func (m *DailyUsageReportMutation) SetAttempts(i int) {
+	m.attempts = &i
+	m.addattempts = nil
+}
+
+// Attempts returns the value of the "attempts" field in the mutation.
+func (m *DailyUsageReportMutation) Attempts() (r int, exists bool) {
+	v := m.attempts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAttempts returns the old "attempts" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldAttempts(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAttempts is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAttempts requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAttempts: %w", err)
+	}
+	return oldValue.Attempts, nil
+}
+
+// AddAttempts adds i to the "attempts" field.
+func (m *DailyUsageReportMutation) AddAttempts(i int) {
+	if m.addattempts != nil {
+		*m.addattempts += i
+	} else {
+		m.addattempts = &i
+	}
+}
+
+// AddedAttempts returns the value that was added to the "attempts" field in this mutation.
+func (m *DailyUsageReportMutation) AddedAttempts() (r int, exists bool) {
+	v := m.addattempts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAttempts resets all changes to the "attempts" field.
+func (m *DailyUsageReportMutation) ResetAttempts() {
+	m.attempts = nil
+	m.addattempts = nil
+}
+
+// SetNextAttemptAt sets the "next_attempt_at" field.
+func (m *DailyUsageReportMutation) SetNextAttemptAt(t time.Time) {
+	m.next_attempt_at = &t
+}
+
+// NextAttemptAt returns the value of the "next_attempt_at" field in the mutation.
+func (m *DailyUsageReportMutation) NextAttemptAt() (r time.Time, exists bool) {
+	v := m.next_attempt_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNextAttemptAt returns the old "next_attempt_at" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldNextAttemptAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNextAttemptAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNextAttemptAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNextAttemptAt: %w", err)
+	}
+	return oldValue.NextAttemptAt, nil
+}
+
+// ClearNextAttemptAt clears the value of the "next_attempt_at" field.
+func (m *DailyUsageReportMutation) ClearNextAttemptAt() {
+	m.next_attempt_at = nil
+	m.clearedFields[dailyusagereport.FieldNextAttemptAt] = struct{}{}
+}
+
+// NextAttemptAtCleared returns if the "next_attempt_at" field was cleared in this mutation.
+func (m *DailyUsageReportMutation) NextAttemptAtCleared() bool {
+	_, ok := m.clearedFields[dailyusagereport.FieldNextAttemptAt]
+	return ok
+}
+
+// ResetNextAttemptAt resets all changes to the "next_attempt_at" field.
+func (m *DailyUsageReportMutation) ResetNextAttemptAt() {
+	m.next_attempt_at = nil
+	delete(m.clearedFields, dailyusagereport.FieldNextAttemptAt)
+}
+
+// SetLastError sets the "last_error" field.
+func (m *DailyUsageReportMutation) SetLastError(s string) {
+	m.last_error = &s
+}
+
+// LastError returns the value of the "last_error" field in the mutation.
+func (m *DailyUsageReportMutation) LastError() (r string, exists bool) {
+	v := m.last_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastError returns the old "last_error" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldLastError(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastError: %w", err)
+	}
+	return oldValue.LastError, nil
+}
+
+// ResetLastError resets all changes to the "last_error" field.
+func (m *DailyUsageReportMutation) ResetLastError() {
+	m.last_error = nil
+}
+
+// SetGeneratedAt sets the "generated_at" field.
+func (m *DailyUsageReportMutation) SetGeneratedAt(t time.Time) {
+	m.generated_at = &t
+}
+
+// GeneratedAt returns the value of the "generated_at" field in the mutation.
+func (m *DailyUsageReportMutation) GeneratedAt() (r time.Time, exists bool) {
+	v := m.generated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGeneratedAt returns the old "generated_at" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldGeneratedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGeneratedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGeneratedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGeneratedAt: %w", err)
+	}
+	return oldValue.GeneratedAt, nil
+}
+
+// ResetGeneratedAt resets all changes to the "generated_at" field.
+func (m *DailyUsageReportMutation) ResetGeneratedAt() {
+	m.generated_at = nil
+}
+
+// SetSentAt sets the "sent_at" field.
+func (m *DailyUsageReportMutation) SetSentAt(t time.Time) {
+	m.sent_at = &t
+}
+
+// SentAt returns the value of the "sent_at" field in the mutation.
+func (m *DailyUsageReportMutation) SentAt() (r time.Time, exists bool) {
+	v := m.sent_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSentAt returns the old "sent_at" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldSentAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSentAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSentAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSentAt: %w", err)
+	}
+	return oldValue.SentAt, nil
+}
+
+// ClearSentAt clears the value of the "sent_at" field.
+func (m *DailyUsageReportMutation) ClearSentAt() {
+	m.sent_at = nil
+	m.clearedFields[dailyusagereport.FieldSentAt] = struct{}{}
+}
+
+// SentAtCleared returns if the "sent_at" field was cleared in this mutation.
+func (m *DailyUsageReportMutation) SentAtCleared() bool {
+	_, ok := m.clearedFields[dailyusagereport.FieldSentAt]
+	return ok
+}
+
+// ResetSentAt resets all changes to the "sent_at" field.
+func (m *DailyUsageReportMutation) ResetSentAt() {
+	m.sent_at = nil
+	delete(m.clearedFields, dailyusagereport.FieldSentAt)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *DailyUsageReportMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *DailyUsageReportMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *DailyUsageReportMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *DailyUsageReportMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *DailyUsageReportMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the DailyUsageReport entity.
+// If the DailyUsageReport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *DailyUsageReportMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the DailyUsageReportMutation builder.
+func (m *DailyUsageReportMutation) Where(ps ...predicate.DailyUsageReport) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the DailyUsageReportMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *DailyUsageReportMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.DailyUsageReport, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *DailyUsageReportMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *DailyUsageReportMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (DailyUsageReport).
+func (m *DailyUsageReportMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *DailyUsageReportMutation) Fields() []string {
+	fields := make([]string, 0, 19)
+	if m.user_id != nil {
+		fields = append(fields, dailyusagereport.FieldUserID)
+	}
+	if m.report_date != nil {
+		fields = append(fields, dailyusagereport.FieldReportDate)
+	}
+	if m.window_start != nil {
+		fields = append(fields, dailyusagereport.FieldWindowStart)
+	}
+	if m.window_end != nil {
+		fields = append(fields, dailyusagereport.FieldWindowEnd)
+	}
+	if m.request_count != nil {
+		fields = append(fields, dailyusagereport.FieldRequestCount)
+	}
+	if m.wallet_cost != nil {
+		fields = append(fields, dailyusagereport.FieldWalletCost)
+	}
+	if m.subscription_usage != nil {
+		fields = append(fields, dailyusagereport.FieldSubscriptionUsage)
+	}
+	if m.total_cost != nil {
+		fields = append(fields, dailyusagereport.FieldTotalCost)
+	}
+	if m.total_tokens != nil {
+		fields = append(fields, dailyusagereport.FieldTotalTokens)
+	}
+	if m.group_breakdown != nil {
+		fields = append(fields, dailyusagereport.FieldGroupBreakdown)
+	}
+	if m.stats_version != nil {
+		fields = append(fields, dailyusagereport.FieldStatsVersion)
+	}
+	if m.status != nil {
+		fields = append(fields, dailyusagereport.FieldStatus)
+	}
+	if m.attempts != nil {
+		fields = append(fields, dailyusagereport.FieldAttempts)
+	}
+	if m.next_attempt_at != nil {
+		fields = append(fields, dailyusagereport.FieldNextAttemptAt)
+	}
+	if m.last_error != nil {
+		fields = append(fields, dailyusagereport.FieldLastError)
+	}
+	if m.generated_at != nil {
+		fields = append(fields, dailyusagereport.FieldGeneratedAt)
+	}
+	if m.sent_at != nil {
+		fields = append(fields, dailyusagereport.FieldSentAt)
+	}
+	if m.created_at != nil {
+		fields = append(fields, dailyusagereport.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, dailyusagereport.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *DailyUsageReportMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case dailyusagereport.FieldUserID:
+		return m.UserID()
+	case dailyusagereport.FieldReportDate:
+		return m.ReportDate()
+	case dailyusagereport.FieldWindowStart:
+		return m.WindowStart()
+	case dailyusagereport.FieldWindowEnd:
+		return m.WindowEnd()
+	case dailyusagereport.FieldRequestCount:
+		return m.RequestCount()
+	case dailyusagereport.FieldWalletCost:
+		return m.WalletCost()
+	case dailyusagereport.FieldSubscriptionUsage:
+		return m.SubscriptionUsage()
+	case dailyusagereport.FieldTotalCost:
+		return m.TotalCost()
+	case dailyusagereport.FieldTotalTokens:
+		return m.TotalTokens()
+	case dailyusagereport.FieldGroupBreakdown:
+		return m.GroupBreakdown()
+	case dailyusagereport.FieldStatsVersion:
+		return m.StatsVersion()
+	case dailyusagereport.FieldStatus:
+		return m.Status()
+	case dailyusagereport.FieldAttempts:
+		return m.Attempts()
+	case dailyusagereport.FieldNextAttemptAt:
+		return m.NextAttemptAt()
+	case dailyusagereport.FieldLastError:
+		return m.LastError()
+	case dailyusagereport.FieldGeneratedAt:
+		return m.GeneratedAt()
+	case dailyusagereport.FieldSentAt:
+		return m.SentAt()
+	case dailyusagereport.FieldCreatedAt:
+		return m.CreatedAt()
+	case dailyusagereport.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *DailyUsageReportMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case dailyusagereport.FieldUserID:
+		return m.OldUserID(ctx)
+	case dailyusagereport.FieldReportDate:
+		return m.OldReportDate(ctx)
+	case dailyusagereport.FieldWindowStart:
+		return m.OldWindowStart(ctx)
+	case dailyusagereport.FieldWindowEnd:
+		return m.OldWindowEnd(ctx)
+	case dailyusagereport.FieldRequestCount:
+		return m.OldRequestCount(ctx)
+	case dailyusagereport.FieldWalletCost:
+		return m.OldWalletCost(ctx)
+	case dailyusagereport.FieldSubscriptionUsage:
+		return m.OldSubscriptionUsage(ctx)
+	case dailyusagereport.FieldTotalCost:
+		return m.OldTotalCost(ctx)
+	case dailyusagereport.FieldTotalTokens:
+		return m.OldTotalTokens(ctx)
+	case dailyusagereport.FieldGroupBreakdown:
+		return m.OldGroupBreakdown(ctx)
+	case dailyusagereport.FieldStatsVersion:
+		return m.OldStatsVersion(ctx)
+	case dailyusagereport.FieldStatus:
+		return m.OldStatus(ctx)
+	case dailyusagereport.FieldAttempts:
+		return m.OldAttempts(ctx)
+	case dailyusagereport.FieldNextAttemptAt:
+		return m.OldNextAttemptAt(ctx)
+	case dailyusagereport.FieldLastError:
+		return m.OldLastError(ctx)
+	case dailyusagereport.FieldGeneratedAt:
+		return m.OldGeneratedAt(ctx)
+	case dailyusagereport.FieldSentAt:
+		return m.OldSentAt(ctx)
+	case dailyusagereport.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case dailyusagereport.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown DailyUsageReport field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DailyUsageReportMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case dailyusagereport.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case dailyusagereport.FieldReportDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReportDate(v)
+		return nil
+	case dailyusagereport.FieldWindowStart:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWindowStart(v)
+		return nil
+	case dailyusagereport.FieldWindowEnd:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWindowEnd(v)
+		return nil
+	case dailyusagereport.FieldRequestCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequestCount(v)
+		return nil
+	case dailyusagereport.FieldWalletCost:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWalletCost(v)
+		return nil
+	case dailyusagereport.FieldSubscriptionUsage:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubscriptionUsage(v)
+		return nil
+	case dailyusagereport.FieldTotalCost:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalCost(v)
+		return nil
+	case dailyusagereport.FieldTotalTokens:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalTokens(v)
+		return nil
+	case dailyusagereport.FieldGroupBreakdown:
+		v, ok := value.([]map[string]interface{})
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGroupBreakdown(v)
+		return nil
+	case dailyusagereport.FieldStatsVersion:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatsVersion(v)
+		return nil
+	case dailyusagereport.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case dailyusagereport.FieldAttempts:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAttempts(v)
+		return nil
+	case dailyusagereport.FieldNextAttemptAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNextAttemptAt(v)
+		return nil
+	case dailyusagereport.FieldLastError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastError(v)
+		return nil
+	case dailyusagereport.FieldGeneratedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGeneratedAt(v)
+		return nil
+	case dailyusagereport.FieldSentAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSentAt(v)
+		return nil
+	case dailyusagereport.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case dailyusagereport.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DailyUsageReport field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *DailyUsageReportMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, dailyusagereport.FieldUserID)
+	}
+	if m.addrequest_count != nil {
+		fields = append(fields, dailyusagereport.FieldRequestCount)
+	}
+	if m.addwallet_cost != nil {
+		fields = append(fields, dailyusagereport.FieldWalletCost)
+	}
+	if m.addsubscription_usage != nil {
+		fields = append(fields, dailyusagereport.FieldSubscriptionUsage)
+	}
+	if m.addtotal_cost != nil {
+		fields = append(fields, dailyusagereport.FieldTotalCost)
+	}
+	if m.addtotal_tokens != nil {
+		fields = append(fields, dailyusagereport.FieldTotalTokens)
+	}
+	if m.addstats_version != nil {
+		fields = append(fields, dailyusagereport.FieldStatsVersion)
+	}
+	if m.addattempts != nil {
+		fields = append(fields, dailyusagereport.FieldAttempts)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *DailyUsageReportMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case dailyusagereport.FieldUserID:
+		return m.AddedUserID()
+	case dailyusagereport.FieldRequestCount:
+		return m.AddedRequestCount()
+	case dailyusagereport.FieldWalletCost:
+		return m.AddedWalletCost()
+	case dailyusagereport.FieldSubscriptionUsage:
+		return m.AddedSubscriptionUsage()
+	case dailyusagereport.FieldTotalCost:
+		return m.AddedTotalCost()
+	case dailyusagereport.FieldTotalTokens:
+		return m.AddedTotalTokens()
+	case dailyusagereport.FieldStatsVersion:
+		return m.AddedStatsVersion()
+	case dailyusagereport.FieldAttempts:
+		return m.AddedAttempts()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DailyUsageReportMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case dailyusagereport.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case dailyusagereport.FieldRequestCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRequestCount(v)
+		return nil
+	case dailyusagereport.FieldWalletCost:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddWalletCost(v)
+		return nil
+	case dailyusagereport.FieldSubscriptionUsage:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSubscriptionUsage(v)
+		return nil
+	case dailyusagereport.FieldTotalCost:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalCost(v)
+		return nil
+	case dailyusagereport.FieldTotalTokens:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalTokens(v)
+		return nil
+	case dailyusagereport.FieldStatsVersion:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddStatsVersion(v)
+		return nil
+	case dailyusagereport.FieldAttempts:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAttempts(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DailyUsageReport numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *DailyUsageReportMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(dailyusagereport.FieldNextAttemptAt) {
+		fields = append(fields, dailyusagereport.FieldNextAttemptAt)
+	}
+	if m.FieldCleared(dailyusagereport.FieldSentAt) {
+		fields = append(fields, dailyusagereport.FieldSentAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *DailyUsageReportMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *DailyUsageReportMutation) ClearField(name string) error {
+	switch name {
+	case dailyusagereport.FieldNextAttemptAt:
+		m.ClearNextAttemptAt()
+		return nil
+	case dailyusagereport.FieldSentAt:
+		m.ClearSentAt()
+		return nil
+	}
+	return fmt.Errorf("unknown DailyUsageReport nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *DailyUsageReportMutation) ResetField(name string) error {
+	switch name {
+	case dailyusagereport.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case dailyusagereport.FieldReportDate:
+		m.ResetReportDate()
+		return nil
+	case dailyusagereport.FieldWindowStart:
+		m.ResetWindowStart()
+		return nil
+	case dailyusagereport.FieldWindowEnd:
+		m.ResetWindowEnd()
+		return nil
+	case dailyusagereport.FieldRequestCount:
+		m.ResetRequestCount()
+		return nil
+	case dailyusagereport.FieldWalletCost:
+		m.ResetWalletCost()
+		return nil
+	case dailyusagereport.FieldSubscriptionUsage:
+		m.ResetSubscriptionUsage()
+		return nil
+	case dailyusagereport.FieldTotalCost:
+		m.ResetTotalCost()
+		return nil
+	case dailyusagereport.FieldTotalTokens:
+		m.ResetTotalTokens()
+		return nil
+	case dailyusagereport.FieldGroupBreakdown:
+		m.ResetGroupBreakdown()
+		return nil
+	case dailyusagereport.FieldStatsVersion:
+		m.ResetStatsVersion()
+		return nil
+	case dailyusagereport.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case dailyusagereport.FieldAttempts:
+		m.ResetAttempts()
+		return nil
+	case dailyusagereport.FieldNextAttemptAt:
+		m.ResetNextAttemptAt()
+		return nil
+	case dailyusagereport.FieldLastError:
+		m.ResetLastError()
+		return nil
+	case dailyusagereport.FieldGeneratedAt:
+		m.ResetGeneratedAt()
+		return nil
+	case dailyusagereport.FieldSentAt:
+		m.ResetSentAt()
+		return nil
+	case dailyusagereport.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case dailyusagereport.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown DailyUsageReport field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *DailyUsageReportMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *DailyUsageReportMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *DailyUsageReportMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *DailyUsageReportMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *DailyUsageReportMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *DailyUsageReportMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *DailyUsageReportMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown DailyUsageReport unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *DailyUsageReportMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown DailyUsageReport edge %s", name)
+}
+
+// DailyUsageReportRecipientMutation represents an operation that mutates the DailyUsageReportRecipient nodes in the graph.
+type DailyUsageReportRecipientMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *int64
+	report_id     *int64
+	addreport_id  *int64
+	email         *string
+	status        *string
+	attempts      *int
+	addattempts   *int
+	last_error    *string
+	sent_at       *time.Time
+	updated_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*DailyUsageReportRecipient, error)
+	predicates    []predicate.DailyUsageReportRecipient
+}
+
+var _ ent.Mutation = (*DailyUsageReportRecipientMutation)(nil)
+
+// dailyusagereportrecipientOption allows management of the mutation configuration using functional options.
+type dailyusagereportrecipientOption func(*DailyUsageReportRecipientMutation)
+
+// newDailyUsageReportRecipientMutation creates new mutation for the DailyUsageReportRecipient entity.
+func newDailyUsageReportRecipientMutation(c config, op Op, opts ...dailyusagereportrecipientOption) *DailyUsageReportRecipientMutation {
+	m := &DailyUsageReportRecipientMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeDailyUsageReportRecipient,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withDailyUsageReportRecipientID sets the ID field of the mutation.
+func withDailyUsageReportRecipientID(id int64) dailyusagereportrecipientOption {
+	return func(m *DailyUsageReportRecipientMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *DailyUsageReportRecipient
+		)
+		m.oldValue = func(ctx context.Context) (*DailyUsageReportRecipient, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().DailyUsageReportRecipient.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withDailyUsageReportRecipient sets the old DailyUsageReportRecipient of the mutation.
+func withDailyUsageReportRecipient(node *DailyUsageReportRecipient) dailyusagereportrecipientOption {
+	return func(m *DailyUsageReportRecipientMutation) {
+		m.oldValue = func(context.Context) (*DailyUsageReportRecipient, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m DailyUsageReportRecipientMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m DailyUsageReportRecipientMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *DailyUsageReportRecipientMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *DailyUsageReportRecipientMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().DailyUsageReportRecipient.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetReportID sets the "report_id" field.
+func (m *DailyUsageReportRecipientMutation) SetReportID(i int64) {
+	m.report_id = &i
+	m.addreport_id = nil
+}
+
+// ReportID returns the value of the "report_id" field in the mutation.
+func (m *DailyUsageReportRecipientMutation) ReportID() (r int64, exists bool) {
+	v := m.report_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReportID returns the old "report_id" field's value of the DailyUsageReportRecipient entity.
+// If the DailyUsageReportRecipient object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportRecipientMutation) OldReportID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReportID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReportID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReportID: %w", err)
+	}
+	return oldValue.ReportID, nil
+}
+
+// AddReportID adds i to the "report_id" field.
+func (m *DailyUsageReportRecipientMutation) AddReportID(i int64) {
+	if m.addreport_id != nil {
+		*m.addreport_id += i
+	} else {
+		m.addreport_id = &i
+	}
+}
+
+// AddedReportID returns the value that was added to the "report_id" field in this mutation.
+func (m *DailyUsageReportRecipientMutation) AddedReportID() (r int64, exists bool) {
+	v := m.addreport_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetReportID resets all changes to the "report_id" field.
+func (m *DailyUsageReportRecipientMutation) ResetReportID() {
+	m.report_id = nil
+	m.addreport_id = nil
+}
+
+// SetEmail sets the "email" field.
+func (m *DailyUsageReportRecipientMutation) SetEmail(s string) {
+	m.email = &s
+}
+
+// Email returns the value of the "email" field in the mutation.
+func (m *DailyUsageReportRecipientMutation) Email() (r string, exists bool) {
+	v := m.email
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmail returns the old "email" field's value of the DailyUsageReportRecipient entity.
+// If the DailyUsageReportRecipient object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportRecipientMutation) OldEmail(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmail is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmail requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmail: %w", err)
+	}
+	return oldValue.Email, nil
+}
+
+// ResetEmail resets all changes to the "email" field.
+func (m *DailyUsageReportRecipientMutation) ResetEmail() {
+	m.email = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *DailyUsageReportRecipientMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *DailyUsageReportRecipientMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the DailyUsageReportRecipient entity.
+// If the DailyUsageReportRecipient object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportRecipientMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *DailyUsageReportRecipientMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetAttempts sets the "attempts" field.
+func (m *DailyUsageReportRecipientMutation) SetAttempts(i int) {
+	m.attempts = &i
+	m.addattempts = nil
+}
+
+// Attempts returns the value of the "attempts" field in the mutation.
+func (m *DailyUsageReportRecipientMutation) Attempts() (r int, exists bool) {
+	v := m.attempts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAttempts returns the old "attempts" field's value of the DailyUsageReportRecipient entity.
+// If the DailyUsageReportRecipient object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportRecipientMutation) OldAttempts(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAttempts is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAttempts requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAttempts: %w", err)
+	}
+	return oldValue.Attempts, nil
+}
+
+// AddAttempts adds i to the "attempts" field.
+func (m *DailyUsageReportRecipientMutation) AddAttempts(i int) {
+	if m.addattempts != nil {
+		*m.addattempts += i
+	} else {
+		m.addattempts = &i
+	}
+}
+
+// AddedAttempts returns the value that was added to the "attempts" field in this mutation.
+func (m *DailyUsageReportRecipientMutation) AddedAttempts() (r int, exists bool) {
+	v := m.addattempts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAttempts resets all changes to the "attempts" field.
+func (m *DailyUsageReportRecipientMutation) ResetAttempts() {
+	m.attempts = nil
+	m.addattempts = nil
+}
+
+// SetLastError sets the "last_error" field.
+func (m *DailyUsageReportRecipientMutation) SetLastError(s string) {
+	m.last_error = &s
+}
+
+// LastError returns the value of the "last_error" field in the mutation.
+func (m *DailyUsageReportRecipientMutation) LastError() (r string, exists bool) {
+	v := m.last_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastError returns the old "last_error" field's value of the DailyUsageReportRecipient entity.
+// If the DailyUsageReportRecipient object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportRecipientMutation) OldLastError(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastError: %w", err)
+	}
+	return oldValue.LastError, nil
+}
+
+// ResetLastError resets all changes to the "last_error" field.
+func (m *DailyUsageReportRecipientMutation) ResetLastError() {
+	m.last_error = nil
+}
+
+// SetSentAt sets the "sent_at" field.
+func (m *DailyUsageReportRecipientMutation) SetSentAt(t time.Time) {
+	m.sent_at = &t
+}
+
+// SentAt returns the value of the "sent_at" field in the mutation.
+func (m *DailyUsageReportRecipientMutation) SentAt() (r time.Time, exists bool) {
+	v := m.sent_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSentAt returns the old "sent_at" field's value of the DailyUsageReportRecipient entity.
+// If the DailyUsageReportRecipient object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportRecipientMutation) OldSentAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSentAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSentAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSentAt: %w", err)
+	}
+	return oldValue.SentAt, nil
+}
+
+// ClearSentAt clears the value of the "sent_at" field.
+func (m *DailyUsageReportRecipientMutation) ClearSentAt() {
+	m.sent_at = nil
+	m.clearedFields[dailyusagereportrecipient.FieldSentAt] = struct{}{}
+}
+
+// SentAtCleared returns if the "sent_at" field was cleared in this mutation.
+func (m *DailyUsageReportRecipientMutation) SentAtCleared() bool {
+	_, ok := m.clearedFields[dailyusagereportrecipient.FieldSentAt]
+	return ok
+}
+
+// ResetSentAt resets all changes to the "sent_at" field.
+func (m *DailyUsageReportRecipientMutation) ResetSentAt() {
+	m.sent_at = nil
+	delete(m.clearedFields, dailyusagereportrecipient.FieldSentAt)
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *DailyUsageReportRecipientMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *DailyUsageReportRecipientMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the DailyUsageReportRecipient entity.
+// If the DailyUsageReportRecipient object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportRecipientMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *DailyUsageReportRecipientMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the DailyUsageReportRecipientMutation builder.
+func (m *DailyUsageReportRecipientMutation) Where(ps ...predicate.DailyUsageReportRecipient) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the DailyUsageReportRecipientMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *DailyUsageReportRecipientMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.DailyUsageReportRecipient, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *DailyUsageReportRecipientMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *DailyUsageReportRecipientMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (DailyUsageReportRecipient).
+func (m *DailyUsageReportRecipientMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *DailyUsageReportRecipientMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.report_id != nil {
+		fields = append(fields, dailyusagereportrecipient.FieldReportID)
+	}
+	if m.email != nil {
+		fields = append(fields, dailyusagereportrecipient.FieldEmail)
+	}
+	if m.status != nil {
+		fields = append(fields, dailyusagereportrecipient.FieldStatus)
+	}
+	if m.attempts != nil {
+		fields = append(fields, dailyusagereportrecipient.FieldAttempts)
+	}
+	if m.last_error != nil {
+		fields = append(fields, dailyusagereportrecipient.FieldLastError)
+	}
+	if m.sent_at != nil {
+		fields = append(fields, dailyusagereportrecipient.FieldSentAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, dailyusagereportrecipient.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *DailyUsageReportRecipientMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case dailyusagereportrecipient.FieldReportID:
+		return m.ReportID()
+	case dailyusagereportrecipient.FieldEmail:
+		return m.Email()
+	case dailyusagereportrecipient.FieldStatus:
+		return m.Status()
+	case dailyusagereportrecipient.FieldAttempts:
+		return m.Attempts()
+	case dailyusagereportrecipient.FieldLastError:
+		return m.LastError()
+	case dailyusagereportrecipient.FieldSentAt:
+		return m.SentAt()
+	case dailyusagereportrecipient.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *DailyUsageReportRecipientMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case dailyusagereportrecipient.FieldReportID:
+		return m.OldReportID(ctx)
+	case dailyusagereportrecipient.FieldEmail:
+		return m.OldEmail(ctx)
+	case dailyusagereportrecipient.FieldStatus:
+		return m.OldStatus(ctx)
+	case dailyusagereportrecipient.FieldAttempts:
+		return m.OldAttempts(ctx)
+	case dailyusagereportrecipient.FieldLastError:
+		return m.OldLastError(ctx)
+	case dailyusagereportrecipient.FieldSentAt:
+		return m.OldSentAt(ctx)
+	case dailyusagereportrecipient.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown DailyUsageReportRecipient field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DailyUsageReportRecipientMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case dailyusagereportrecipient.FieldReportID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReportID(v)
+		return nil
+	case dailyusagereportrecipient.FieldEmail:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmail(v)
+		return nil
+	case dailyusagereportrecipient.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case dailyusagereportrecipient.FieldAttempts:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAttempts(v)
+		return nil
+	case dailyusagereportrecipient.FieldLastError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastError(v)
+		return nil
+	case dailyusagereportrecipient.FieldSentAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSentAt(v)
+		return nil
+	case dailyusagereportrecipient.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DailyUsageReportRecipient field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *DailyUsageReportRecipientMutation) AddedFields() []string {
+	var fields []string
+	if m.addreport_id != nil {
+		fields = append(fields, dailyusagereportrecipient.FieldReportID)
+	}
+	if m.addattempts != nil {
+		fields = append(fields, dailyusagereportrecipient.FieldAttempts)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *DailyUsageReportRecipientMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case dailyusagereportrecipient.FieldReportID:
+		return m.AddedReportID()
+	case dailyusagereportrecipient.FieldAttempts:
+		return m.AddedAttempts()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DailyUsageReportRecipientMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case dailyusagereportrecipient.FieldReportID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddReportID(v)
+		return nil
+	case dailyusagereportrecipient.FieldAttempts:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAttempts(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DailyUsageReportRecipient numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *DailyUsageReportRecipientMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(dailyusagereportrecipient.FieldSentAt) {
+		fields = append(fields, dailyusagereportrecipient.FieldSentAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *DailyUsageReportRecipientMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *DailyUsageReportRecipientMutation) ClearField(name string) error {
+	switch name {
+	case dailyusagereportrecipient.FieldSentAt:
+		m.ClearSentAt()
+		return nil
+	}
+	return fmt.Errorf("unknown DailyUsageReportRecipient nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *DailyUsageReportRecipientMutation) ResetField(name string) error {
+	switch name {
+	case dailyusagereportrecipient.FieldReportID:
+		m.ResetReportID()
+		return nil
+	case dailyusagereportrecipient.FieldEmail:
+		m.ResetEmail()
+		return nil
+	case dailyusagereportrecipient.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case dailyusagereportrecipient.FieldAttempts:
+		m.ResetAttempts()
+		return nil
+	case dailyusagereportrecipient.FieldLastError:
+		m.ResetLastError()
+		return nil
+	case dailyusagereportrecipient.FieldSentAt:
+		m.ResetSentAt()
+		return nil
+	case dailyusagereportrecipient.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown DailyUsageReportRecipient field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *DailyUsageReportRecipientMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *DailyUsageReportRecipientMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *DailyUsageReportRecipientMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *DailyUsageReportRecipientMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *DailyUsageReportRecipientMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *DailyUsageReportRecipientMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *DailyUsageReportRecipientMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown DailyUsageReportRecipient unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *DailyUsageReportRecipientMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown DailyUsageReportRecipient edge %s", name)
+}
+
+// DailyUsageReportRunMutation represents an operation that mutates the DailyUsageReportRun nodes in the graph.
+type DailyUsageReportRunMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int64
+	report_date      *time.Time
+	status           *string
+	attempts         *int
+	addattempts      *int
+	lease_owner      *string
+	lease_expires_at *time.Time
+	started_at       *time.Time
+	finished_at      *time.Time
+	last_error       *string
+	updated_at       *time.Time
+	clearedFields    map[string]struct{}
+	done             bool
+	oldValue         func(context.Context) (*DailyUsageReportRun, error)
+	predicates       []predicate.DailyUsageReportRun
+}
+
+var _ ent.Mutation = (*DailyUsageReportRunMutation)(nil)
+
+// dailyusagereportrunOption allows management of the mutation configuration using functional options.
+type dailyusagereportrunOption func(*DailyUsageReportRunMutation)
+
+// newDailyUsageReportRunMutation creates new mutation for the DailyUsageReportRun entity.
+func newDailyUsageReportRunMutation(c config, op Op, opts ...dailyusagereportrunOption) *DailyUsageReportRunMutation {
+	m := &DailyUsageReportRunMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeDailyUsageReportRun,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withDailyUsageReportRunID sets the ID field of the mutation.
+func withDailyUsageReportRunID(id int64) dailyusagereportrunOption {
+	return func(m *DailyUsageReportRunMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *DailyUsageReportRun
+		)
+		m.oldValue = func(ctx context.Context) (*DailyUsageReportRun, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().DailyUsageReportRun.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withDailyUsageReportRun sets the old DailyUsageReportRun of the mutation.
+func withDailyUsageReportRun(node *DailyUsageReportRun) dailyusagereportrunOption {
+	return func(m *DailyUsageReportRunMutation) {
+		m.oldValue = func(context.Context) (*DailyUsageReportRun, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m DailyUsageReportRunMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m DailyUsageReportRunMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *DailyUsageReportRunMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *DailyUsageReportRunMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().DailyUsageReportRun.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetReportDate sets the "report_date" field.
+func (m *DailyUsageReportRunMutation) SetReportDate(t time.Time) {
+	m.report_date = &t
+}
+
+// ReportDate returns the value of the "report_date" field in the mutation.
+func (m *DailyUsageReportRunMutation) ReportDate() (r time.Time, exists bool) {
+	v := m.report_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReportDate returns the old "report_date" field's value of the DailyUsageReportRun entity.
+// If the DailyUsageReportRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportRunMutation) OldReportDate(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReportDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReportDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReportDate: %w", err)
+	}
+	return oldValue.ReportDate, nil
+}
+
+// ResetReportDate resets all changes to the "report_date" field.
+func (m *DailyUsageReportRunMutation) ResetReportDate() {
+	m.report_date = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *DailyUsageReportRunMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *DailyUsageReportRunMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the DailyUsageReportRun entity.
+// If the DailyUsageReportRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportRunMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *DailyUsageReportRunMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetAttempts sets the "attempts" field.
+func (m *DailyUsageReportRunMutation) SetAttempts(i int) {
+	m.attempts = &i
+	m.addattempts = nil
+}
+
+// Attempts returns the value of the "attempts" field in the mutation.
+func (m *DailyUsageReportRunMutation) Attempts() (r int, exists bool) {
+	v := m.attempts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAttempts returns the old "attempts" field's value of the DailyUsageReportRun entity.
+// If the DailyUsageReportRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportRunMutation) OldAttempts(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAttempts is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAttempts requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAttempts: %w", err)
+	}
+	return oldValue.Attempts, nil
+}
+
+// AddAttempts adds i to the "attempts" field.
+func (m *DailyUsageReportRunMutation) AddAttempts(i int) {
+	if m.addattempts != nil {
+		*m.addattempts += i
+	} else {
+		m.addattempts = &i
+	}
+}
+
+// AddedAttempts returns the value that was added to the "attempts" field in this mutation.
+func (m *DailyUsageReportRunMutation) AddedAttempts() (r int, exists bool) {
+	v := m.addattempts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAttempts resets all changes to the "attempts" field.
+func (m *DailyUsageReportRunMutation) ResetAttempts() {
+	m.attempts = nil
+	m.addattempts = nil
+}
+
+// SetLeaseOwner sets the "lease_owner" field.
+func (m *DailyUsageReportRunMutation) SetLeaseOwner(s string) {
+	m.lease_owner = &s
+}
+
+// LeaseOwner returns the value of the "lease_owner" field in the mutation.
+func (m *DailyUsageReportRunMutation) LeaseOwner() (r string, exists bool) {
+	v := m.lease_owner
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLeaseOwner returns the old "lease_owner" field's value of the DailyUsageReportRun entity.
+// If the DailyUsageReportRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportRunMutation) OldLeaseOwner(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLeaseOwner is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLeaseOwner requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLeaseOwner: %w", err)
+	}
+	return oldValue.LeaseOwner, nil
+}
+
+// ResetLeaseOwner resets all changes to the "lease_owner" field.
+func (m *DailyUsageReportRunMutation) ResetLeaseOwner() {
+	m.lease_owner = nil
+}
+
+// SetLeaseExpiresAt sets the "lease_expires_at" field.
+func (m *DailyUsageReportRunMutation) SetLeaseExpiresAt(t time.Time) {
+	m.lease_expires_at = &t
+}
+
+// LeaseExpiresAt returns the value of the "lease_expires_at" field in the mutation.
+func (m *DailyUsageReportRunMutation) LeaseExpiresAt() (r time.Time, exists bool) {
+	v := m.lease_expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLeaseExpiresAt returns the old "lease_expires_at" field's value of the DailyUsageReportRun entity.
+// If the DailyUsageReportRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportRunMutation) OldLeaseExpiresAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLeaseExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLeaseExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLeaseExpiresAt: %w", err)
+	}
+	return oldValue.LeaseExpiresAt, nil
+}
+
+// ResetLeaseExpiresAt resets all changes to the "lease_expires_at" field.
+func (m *DailyUsageReportRunMutation) ResetLeaseExpiresAt() {
+	m.lease_expires_at = nil
+}
+
+// SetStartedAt sets the "started_at" field.
+func (m *DailyUsageReportRunMutation) SetStartedAt(t time.Time) {
+	m.started_at = &t
+}
+
+// StartedAt returns the value of the "started_at" field in the mutation.
+func (m *DailyUsageReportRunMutation) StartedAt() (r time.Time, exists bool) {
+	v := m.started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartedAt returns the old "started_at" field's value of the DailyUsageReportRun entity.
+// If the DailyUsageReportRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportRunMutation) OldStartedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartedAt: %w", err)
+	}
+	return oldValue.StartedAt, nil
+}
+
+// ResetStartedAt resets all changes to the "started_at" field.
+func (m *DailyUsageReportRunMutation) ResetStartedAt() {
+	m.started_at = nil
+}
+
+// SetFinishedAt sets the "finished_at" field.
+func (m *DailyUsageReportRunMutation) SetFinishedAt(t time.Time) {
+	m.finished_at = &t
+}
+
+// FinishedAt returns the value of the "finished_at" field in the mutation.
+func (m *DailyUsageReportRunMutation) FinishedAt() (r time.Time, exists bool) {
+	v := m.finished_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFinishedAt returns the old "finished_at" field's value of the DailyUsageReportRun entity.
+// If the DailyUsageReportRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportRunMutation) OldFinishedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFinishedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFinishedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFinishedAt: %w", err)
+	}
+	return oldValue.FinishedAt, nil
+}
+
+// ClearFinishedAt clears the value of the "finished_at" field.
+func (m *DailyUsageReportRunMutation) ClearFinishedAt() {
+	m.finished_at = nil
+	m.clearedFields[dailyusagereportrun.FieldFinishedAt] = struct{}{}
+}
+
+// FinishedAtCleared returns if the "finished_at" field was cleared in this mutation.
+func (m *DailyUsageReportRunMutation) FinishedAtCleared() bool {
+	_, ok := m.clearedFields[dailyusagereportrun.FieldFinishedAt]
+	return ok
+}
+
+// ResetFinishedAt resets all changes to the "finished_at" field.
+func (m *DailyUsageReportRunMutation) ResetFinishedAt() {
+	m.finished_at = nil
+	delete(m.clearedFields, dailyusagereportrun.FieldFinishedAt)
+}
+
+// SetLastError sets the "last_error" field.
+func (m *DailyUsageReportRunMutation) SetLastError(s string) {
+	m.last_error = &s
+}
+
+// LastError returns the value of the "last_error" field in the mutation.
+func (m *DailyUsageReportRunMutation) LastError() (r string, exists bool) {
+	v := m.last_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastError returns the old "last_error" field's value of the DailyUsageReportRun entity.
+// If the DailyUsageReportRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportRunMutation) OldLastError(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastError: %w", err)
+	}
+	return oldValue.LastError, nil
+}
+
+// ResetLastError resets all changes to the "last_error" field.
+func (m *DailyUsageReportRunMutation) ResetLastError() {
+	m.last_error = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *DailyUsageReportRunMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *DailyUsageReportRunMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the DailyUsageReportRun entity.
+// If the DailyUsageReportRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DailyUsageReportRunMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *DailyUsageReportRunMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the DailyUsageReportRunMutation builder.
+func (m *DailyUsageReportRunMutation) Where(ps ...predicate.DailyUsageReportRun) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the DailyUsageReportRunMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *DailyUsageReportRunMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.DailyUsageReportRun, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *DailyUsageReportRunMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *DailyUsageReportRunMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (DailyUsageReportRun).
+func (m *DailyUsageReportRunMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *DailyUsageReportRunMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.report_date != nil {
+		fields = append(fields, dailyusagereportrun.FieldReportDate)
+	}
+	if m.status != nil {
+		fields = append(fields, dailyusagereportrun.FieldStatus)
+	}
+	if m.attempts != nil {
+		fields = append(fields, dailyusagereportrun.FieldAttempts)
+	}
+	if m.lease_owner != nil {
+		fields = append(fields, dailyusagereportrun.FieldLeaseOwner)
+	}
+	if m.lease_expires_at != nil {
+		fields = append(fields, dailyusagereportrun.FieldLeaseExpiresAt)
+	}
+	if m.started_at != nil {
+		fields = append(fields, dailyusagereportrun.FieldStartedAt)
+	}
+	if m.finished_at != nil {
+		fields = append(fields, dailyusagereportrun.FieldFinishedAt)
+	}
+	if m.last_error != nil {
+		fields = append(fields, dailyusagereportrun.FieldLastError)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, dailyusagereportrun.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *DailyUsageReportRunMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case dailyusagereportrun.FieldReportDate:
+		return m.ReportDate()
+	case dailyusagereportrun.FieldStatus:
+		return m.Status()
+	case dailyusagereportrun.FieldAttempts:
+		return m.Attempts()
+	case dailyusagereportrun.FieldLeaseOwner:
+		return m.LeaseOwner()
+	case dailyusagereportrun.FieldLeaseExpiresAt:
+		return m.LeaseExpiresAt()
+	case dailyusagereportrun.FieldStartedAt:
+		return m.StartedAt()
+	case dailyusagereportrun.FieldFinishedAt:
+		return m.FinishedAt()
+	case dailyusagereportrun.FieldLastError:
+		return m.LastError()
+	case dailyusagereportrun.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *DailyUsageReportRunMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case dailyusagereportrun.FieldReportDate:
+		return m.OldReportDate(ctx)
+	case dailyusagereportrun.FieldStatus:
+		return m.OldStatus(ctx)
+	case dailyusagereportrun.FieldAttempts:
+		return m.OldAttempts(ctx)
+	case dailyusagereportrun.FieldLeaseOwner:
+		return m.OldLeaseOwner(ctx)
+	case dailyusagereportrun.FieldLeaseExpiresAt:
+		return m.OldLeaseExpiresAt(ctx)
+	case dailyusagereportrun.FieldStartedAt:
+		return m.OldStartedAt(ctx)
+	case dailyusagereportrun.FieldFinishedAt:
+		return m.OldFinishedAt(ctx)
+	case dailyusagereportrun.FieldLastError:
+		return m.OldLastError(ctx)
+	case dailyusagereportrun.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown DailyUsageReportRun field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DailyUsageReportRunMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case dailyusagereportrun.FieldReportDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReportDate(v)
+		return nil
+	case dailyusagereportrun.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case dailyusagereportrun.FieldAttempts:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAttempts(v)
+		return nil
+	case dailyusagereportrun.FieldLeaseOwner:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLeaseOwner(v)
+		return nil
+	case dailyusagereportrun.FieldLeaseExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLeaseExpiresAt(v)
+		return nil
+	case dailyusagereportrun.FieldStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartedAt(v)
+		return nil
+	case dailyusagereportrun.FieldFinishedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFinishedAt(v)
+		return nil
+	case dailyusagereportrun.FieldLastError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastError(v)
+		return nil
+	case dailyusagereportrun.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DailyUsageReportRun field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *DailyUsageReportRunMutation) AddedFields() []string {
+	var fields []string
+	if m.addattempts != nil {
+		fields = append(fields, dailyusagereportrun.FieldAttempts)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *DailyUsageReportRunMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case dailyusagereportrun.FieldAttempts:
+		return m.AddedAttempts()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DailyUsageReportRunMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case dailyusagereportrun.FieldAttempts:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAttempts(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DailyUsageReportRun numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *DailyUsageReportRunMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(dailyusagereportrun.FieldFinishedAt) {
+		fields = append(fields, dailyusagereportrun.FieldFinishedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *DailyUsageReportRunMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *DailyUsageReportRunMutation) ClearField(name string) error {
+	switch name {
+	case dailyusagereportrun.FieldFinishedAt:
+		m.ClearFinishedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown DailyUsageReportRun nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *DailyUsageReportRunMutation) ResetField(name string) error {
+	switch name {
+	case dailyusagereportrun.FieldReportDate:
+		m.ResetReportDate()
+		return nil
+	case dailyusagereportrun.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case dailyusagereportrun.FieldAttempts:
+		m.ResetAttempts()
+		return nil
+	case dailyusagereportrun.FieldLeaseOwner:
+		m.ResetLeaseOwner()
+		return nil
+	case dailyusagereportrun.FieldLeaseExpiresAt:
+		m.ResetLeaseExpiresAt()
+		return nil
+	case dailyusagereportrun.FieldStartedAt:
+		m.ResetStartedAt()
+		return nil
+	case dailyusagereportrun.FieldFinishedAt:
+		m.ResetFinishedAt()
+		return nil
+	case dailyusagereportrun.FieldLastError:
+		m.ResetLastError()
+		return nil
+	case dailyusagereportrun.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown DailyUsageReportRun field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *DailyUsageReportRunMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *DailyUsageReportRunMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *DailyUsageReportRunMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *DailyUsageReportRunMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *DailyUsageReportRunMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *DailyUsageReportRunMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *DailyUsageReportRunMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown DailyUsageReportRun unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *DailyUsageReportRunMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown DailyUsageReportRun edge %s", name)
 }
 
 // EmailSendStatMutation represents an operation that mutates the EmailSendStat nodes in the graph.
@@ -61641,6 +64828,617 @@ func (m *UserAttributeValueMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown UserAttributeValue edge %s", name)
+}
+
+// UserNotificationPreferenceMutation represents an operation that mutates the UserNotificationPreference nodes in the graph.
+type UserNotificationPreferenceMutation struct {
+	config
+	op                      Op
+	typ                     string
+	id                      *int64
+	user_id                 *int64
+	adduser_id              *int64
+	usage_report_disabled   *bool
+	email_reminder_policy   *string
+	email_reminder_until    *int64
+	addemail_reminder_until *int64
+	updated_at              *time.Time
+	clearedFields           map[string]struct{}
+	done                    bool
+	oldValue                func(context.Context) (*UserNotificationPreference, error)
+	predicates              []predicate.UserNotificationPreference
+}
+
+var _ ent.Mutation = (*UserNotificationPreferenceMutation)(nil)
+
+// usernotificationpreferenceOption allows management of the mutation configuration using functional options.
+type usernotificationpreferenceOption func(*UserNotificationPreferenceMutation)
+
+// newUserNotificationPreferenceMutation creates new mutation for the UserNotificationPreference entity.
+func newUserNotificationPreferenceMutation(c config, op Op, opts ...usernotificationpreferenceOption) *UserNotificationPreferenceMutation {
+	m := &UserNotificationPreferenceMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeUserNotificationPreference,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withUserNotificationPreferenceID sets the ID field of the mutation.
+func withUserNotificationPreferenceID(id int64) usernotificationpreferenceOption {
+	return func(m *UserNotificationPreferenceMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *UserNotificationPreference
+		)
+		m.oldValue = func(ctx context.Context) (*UserNotificationPreference, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().UserNotificationPreference.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withUserNotificationPreference sets the old UserNotificationPreference of the mutation.
+func withUserNotificationPreference(node *UserNotificationPreference) usernotificationpreferenceOption {
+	return func(m *UserNotificationPreferenceMutation) {
+		m.oldValue = func(context.Context) (*UserNotificationPreference, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m UserNotificationPreferenceMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m UserNotificationPreferenceMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *UserNotificationPreferenceMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *UserNotificationPreferenceMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().UserNotificationPreference.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *UserNotificationPreferenceMutation) SetUserID(i int64) {
+	m.user_id = &i
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *UserNotificationPreferenceMutation) UserID() (r int64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the UserNotificationPreference entity.
+// If the UserNotificationPreference object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserNotificationPreferenceMutation) OldUserID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds i to the "user_id" field.
+func (m *UserNotificationPreferenceMutation) AddUserID(i int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += i
+	} else {
+		m.adduser_id = &i
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *UserNotificationPreferenceMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *UserNotificationPreferenceMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetUsageReportDisabled sets the "usage_report_disabled" field.
+func (m *UserNotificationPreferenceMutation) SetUsageReportDisabled(b bool) {
+	m.usage_report_disabled = &b
+}
+
+// UsageReportDisabled returns the value of the "usage_report_disabled" field in the mutation.
+func (m *UserNotificationPreferenceMutation) UsageReportDisabled() (r bool, exists bool) {
+	v := m.usage_report_disabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUsageReportDisabled returns the old "usage_report_disabled" field's value of the UserNotificationPreference entity.
+// If the UserNotificationPreference object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserNotificationPreferenceMutation) OldUsageReportDisabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUsageReportDisabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUsageReportDisabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUsageReportDisabled: %w", err)
+	}
+	return oldValue.UsageReportDisabled, nil
+}
+
+// ResetUsageReportDisabled resets all changes to the "usage_report_disabled" field.
+func (m *UserNotificationPreferenceMutation) ResetUsageReportDisabled() {
+	m.usage_report_disabled = nil
+}
+
+// SetEmailReminderPolicy sets the "email_reminder_policy" field.
+func (m *UserNotificationPreferenceMutation) SetEmailReminderPolicy(s string) {
+	m.email_reminder_policy = &s
+}
+
+// EmailReminderPolicy returns the value of the "email_reminder_policy" field in the mutation.
+func (m *UserNotificationPreferenceMutation) EmailReminderPolicy() (r string, exists bool) {
+	v := m.email_reminder_policy
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmailReminderPolicy returns the old "email_reminder_policy" field's value of the UserNotificationPreference entity.
+// If the UserNotificationPreference object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserNotificationPreferenceMutation) OldEmailReminderPolicy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmailReminderPolicy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmailReminderPolicy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmailReminderPolicy: %w", err)
+	}
+	return oldValue.EmailReminderPolicy, nil
+}
+
+// ResetEmailReminderPolicy resets all changes to the "email_reminder_policy" field.
+func (m *UserNotificationPreferenceMutation) ResetEmailReminderPolicy() {
+	m.email_reminder_policy = nil
+}
+
+// SetEmailReminderUntil sets the "email_reminder_until" field.
+func (m *UserNotificationPreferenceMutation) SetEmailReminderUntil(i int64) {
+	m.email_reminder_until = &i
+	m.addemail_reminder_until = nil
+}
+
+// EmailReminderUntil returns the value of the "email_reminder_until" field in the mutation.
+func (m *UserNotificationPreferenceMutation) EmailReminderUntil() (r int64, exists bool) {
+	v := m.email_reminder_until
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmailReminderUntil returns the old "email_reminder_until" field's value of the UserNotificationPreference entity.
+// If the UserNotificationPreference object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserNotificationPreferenceMutation) OldEmailReminderUntil(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmailReminderUntil is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmailReminderUntil requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmailReminderUntil: %w", err)
+	}
+	return oldValue.EmailReminderUntil, nil
+}
+
+// AddEmailReminderUntil adds i to the "email_reminder_until" field.
+func (m *UserNotificationPreferenceMutation) AddEmailReminderUntil(i int64) {
+	if m.addemail_reminder_until != nil {
+		*m.addemail_reminder_until += i
+	} else {
+		m.addemail_reminder_until = &i
+	}
+}
+
+// AddedEmailReminderUntil returns the value that was added to the "email_reminder_until" field in this mutation.
+func (m *UserNotificationPreferenceMutation) AddedEmailReminderUntil() (r int64, exists bool) {
+	v := m.addemail_reminder_until
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetEmailReminderUntil resets all changes to the "email_reminder_until" field.
+func (m *UserNotificationPreferenceMutation) ResetEmailReminderUntil() {
+	m.email_reminder_until = nil
+	m.addemail_reminder_until = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *UserNotificationPreferenceMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *UserNotificationPreferenceMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the UserNotificationPreference entity.
+// If the UserNotificationPreference object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserNotificationPreferenceMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *UserNotificationPreferenceMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the UserNotificationPreferenceMutation builder.
+func (m *UserNotificationPreferenceMutation) Where(ps ...predicate.UserNotificationPreference) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the UserNotificationPreferenceMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *UserNotificationPreferenceMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.UserNotificationPreference, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *UserNotificationPreferenceMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *UserNotificationPreferenceMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (UserNotificationPreference).
+func (m *UserNotificationPreferenceMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *UserNotificationPreferenceMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.user_id != nil {
+		fields = append(fields, usernotificationpreference.FieldUserID)
+	}
+	if m.usage_report_disabled != nil {
+		fields = append(fields, usernotificationpreference.FieldUsageReportDisabled)
+	}
+	if m.email_reminder_policy != nil {
+		fields = append(fields, usernotificationpreference.FieldEmailReminderPolicy)
+	}
+	if m.email_reminder_until != nil {
+		fields = append(fields, usernotificationpreference.FieldEmailReminderUntil)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, usernotificationpreference.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *UserNotificationPreferenceMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case usernotificationpreference.FieldUserID:
+		return m.UserID()
+	case usernotificationpreference.FieldUsageReportDisabled:
+		return m.UsageReportDisabled()
+	case usernotificationpreference.FieldEmailReminderPolicy:
+		return m.EmailReminderPolicy()
+	case usernotificationpreference.FieldEmailReminderUntil:
+		return m.EmailReminderUntil()
+	case usernotificationpreference.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *UserNotificationPreferenceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case usernotificationpreference.FieldUserID:
+		return m.OldUserID(ctx)
+	case usernotificationpreference.FieldUsageReportDisabled:
+		return m.OldUsageReportDisabled(ctx)
+	case usernotificationpreference.FieldEmailReminderPolicy:
+		return m.OldEmailReminderPolicy(ctx)
+	case usernotificationpreference.FieldEmailReminderUntil:
+		return m.OldEmailReminderUntil(ctx)
+	case usernotificationpreference.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown UserNotificationPreference field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UserNotificationPreferenceMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case usernotificationpreference.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case usernotificationpreference.FieldUsageReportDisabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUsageReportDisabled(v)
+		return nil
+	case usernotificationpreference.FieldEmailReminderPolicy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmailReminderPolicy(v)
+		return nil
+	case usernotificationpreference.FieldEmailReminderUntil:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmailReminderUntil(v)
+		return nil
+	case usernotificationpreference.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UserNotificationPreference field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *UserNotificationPreferenceMutation) AddedFields() []string {
+	var fields []string
+	if m.adduser_id != nil {
+		fields = append(fields, usernotificationpreference.FieldUserID)
+	}
+	if m.addemail_reminder_until != nil {
+		fields = append(fields, usernotificationpreference.FieldEmailReminderUntil)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *UserNotificationPreferenceMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case usernotificationpreference.FieldUserID:
+		return m.AddedUserID()
+	case usernotificationpreference.FieldEmailReminderUntil:
+		return m.AddedEmailReminderUntil()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UserNotificationPreferenceMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case usernotificationpreference.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case usernotificationpreference.FieldEmailReminderUntil:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddEmailReminderUntil(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UserNotificationPreference numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *UserNotificationPreferenceMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *UserNotificationPreferenceMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *UserNotificationPreferenceMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown UserNotificationPreference nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *UserNotificationPreferenceMutation) ResetField(name string) error {
+	switch name {
+	case usernotificationpreference.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case usernotificationpreference.FieldUsageReportDisabled:
+		m.ResetUsageReportDisabled()
+		return nil
+	case usernotificationpreference.FieldEmailReminderPolicy:
+		m.ResetEmailReminderPolicy()
+		return nil
+	case usernotificationpreference.FieldEmailReminderUntil:
+		m.ResetEmailReminderUntil()
+		return nil
+	case usernotificationpreference.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown UserNotificationPreference field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *UserNotificationPreferenceMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *UserNotificationPreferenceMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *UserNotificationPreferenceMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *UserNotificationPreferenceMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *UserNotificationPreferenceMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *UserNotificationPreferenceMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *UserNotificationPreferenceMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown UserNotificationPreference unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *UserNotificationPreferenceMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown UserNotificationPreference edge %s", name)
 }
 
 // UserPlatformQuotaMutation represents an operation that mutates the UserPlatformQuota nodes in the graph.

@@ -21,6 +21,9 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/channelmonitorhistory"
 	"github.com/Wei-Shaw/sub2api/ent/channelmonitorrequesttemplate"
 	"github.com/Wei-Shaw/sub2api/ent/compositemodelroute"
+	"github.com/Wei-Shaw/sub2api/ent/dailyusagereport"
+	"github.com/Wei-Shaw/sub2api/ent/dailyusagereportrecipient"
+	"github.com/Wei-Shaw/sub2api/ent/dailyusagereportrun"
 	"github.com/Wei-Shaw/sub2api/ent/emailsendstat"
 	"github.com/Wei-Shaw/sub2api/ent/errorpassthroughrule"
 	"github.com/Wei-Shaw/sub2api/ent/group"
@@ -51,6 +54,7 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/userallowedgroup"
 	"github.com/Wei-Shaw/sub2api/ent/userattributedefinition"
 	"github.com/Wei-Shaw/sub2api/ent/userattributevalue"
+	"github.com/Wei-Shaw/sub2api/ent/usernotificationpreference"
 	"github.com/Wei-Shaw/sub2api/ent/userplatformquota"
 	"github.com/Wei-Shaw/sub2api/ent/usersubscription"
 	"github.com/Wei-Shaw/sub2api/internal/domain"
@@ -1009,6 +1013,94 @@ func init() {
 	compositemodelrouteDescEnabled := compositemodelrouteFields[7].Descriptor()
 	// compositemodelroute.DefaultEnabled holds the default value on creation for the enabled field.
 	compositemodelroute.DefaultEnabled = compositemodelrouteDescEnabled.Default.(bool)
+	dailyusagereportFields := schema.DailyUsageReport{}.Fields()
+	_ = dailyusagereportFields
+	// dailyusagereportDescRequestCount is the schema descriptor for request_count field.
+	dailyusagereportDescRequestCount := dailyusagereportFields[4].Descriptor()
+	// dailyusagereport.DefaultRequestCount holds the default value on creation for the request_count field.
+	dailyusagereport.DefaultRequestCount = dailyusagereportDescRequestCount.Default.(int64)
+	// dailyusagereportDescWalletCost is the schema descriptor for wallet_cost field.
+	dailyusagereportDescWalletCost := dailyusagereportFields[5].Descriptor()
+	// dailyusagereport.DefaultWalletCost holds the default value on creation for the wallet_cost field.
+	dailyusagereport.DefaultWalletCost = dailyusagereportDescWalletCost.Default.(float64)
+	// dailyusagereportDescSubscriptionUsage is the schema descriptor for subscription_usage field.
+	dailyusagereportDescSubscriptionUsage := dailyusagereportFields[6].Descriptor()
+	// dailyusagereport.DefaultSubscriptionUsage holds the default value on creation for the subscription_usage field.
+	dailyusagereport.DefaultSubscriptionUsage = dailyusagereportDescSubscriptionUsage.Default.(float64)
+	// dailyusagereportDescTotalCost is the schema descriptor for total_cost field.
+	dailyusagereportDescTotalCost := dailyusagereportFields[7].Descriptor()
+	// dailyusagereport.DefaultTotalCost holds the default value on creation for the total_cost field.
+	dailyusagereport.DefaultTotalCost = dailyusagereportDescTotalCost.Default.(float64)
+	// dailyusagereportDescTotalTokens is the schema descriptor for total_tokens field.
+	dailyusagereportDescTotalTokens := dailyusagereportFields[8].Descriptor()
+	// dailyusagereport.DefaultTotalTokens holds the default value on creation for the total_tokens field.
+	dailyusagereport.DefaultTotalTokens = dailyusagereportDescTotalTokens.Default.(int64)
+	// dailyusagereportDescStatsVersion is the schema descriptor for stats_version field.
+	dailyusagereportDescStatsVersion := dailyusagereportFields[10].Descriptor()
+	// dailyusagereport.DefaultStatsVersion holds the default value on creation for the stats_version field.
+	dailyusagereport.DefaultStatsVersion = dailyusagereportDescStatsVersion.Default.(int)
+	// dailyusagereportDescStatus is the schema descriptor for status field.
+	dailyusagereportDescStatus := dailyusagereportFields[11].Descriptor()
+	// dailyusagereport.DefaultStatus holds the default value on creation for the status field.
+	dailyusagereport.DefaultStatus = dailyusagereportDescStatus.Default.(string)
+	// dailyusagereport.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	dailyusagereport.StatusValidator = dailyusagereportDescStatus.Validators[0].(func(string) error)
+	// dailyusagereportDescAttempts is the schema descriptor for attempts field.
+	dailyusagereportDescAttempts := dailyusagereportFields[12].Descriptor()
+	// dailyusagereport.DefaultAttempts holds the default value on creation for the attempts field.
+	dailyusagereport.DefaultAttempts = dailyusagereportDescAttempts.Default.(int)
+	// dailyusagereportDescLastError is the schema descriptor for last_error field.
+	dailyusagereportDescLastError := dailyusagereportFields[14].Descriptor()
+	// dailyusagereport.DefaultLastError holds the default value on creation for the last_error field.
+	dailyusagereport.DefaultLastError = dailyusagereportDescLastError.Default.(string)
+	// dailyusagereport.LastErrorValidator is a validator for the "last_error" field. It is called by the builders before save.
+	dailyusagereport.LastErrorValidator = dailyusagereportDescLastError.Validators[0].(func(string) error)
+	dailyusagereportrecipientFields := schema.DailyUsageReportRecipient{}.Fields()
+	_ = dailyusagereportrecipientFields
+	// dailyusagereportrecipientDescEmail is the schema descriptor for email field.
+	dailyusagereportrecipientDescEmail := dailyusagereportrecipientFields[1].Descriptor()
+	// dailyusagereportrecipient.EmailValidator is a validator for the "email" field. It is called by the builders before save.
+	dailyusagereportrecipient.EmailValidator = dailyusagereportrecipientDescEmail.Validators[0].(func(string) error)
+	// dailyusagereportrecipientDescStatus is the schema descriptor for status field.
+	dailyusagereportrecipientDescStatus := dailyusagereportrecipientFields[2].Descriptor()
+	// dailyusagereportrecipient.DefaultStatus holds the default value on creation for the status field.
+	dailyusagereportrecipient.DefaultStatus = dailyusagereportrecipientDescStatus.Default.(string)
+	// dailyusagereportrecipient.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	dailyusagereportrecipient.StatusValidator = dailyusagereportrecipientDescStatus.Validators[0].(func(string) error)
+	// dailyusagereportrecipientDescAttempts is the schema descriptor for attempts field.
+	dailyusagereportrecipientDescAttempts := dailyusagereportrecipientFields[3].Descriptor()
+	// dailyusagereportrecipient.DefaultAttempts holds the default value on creation for the attempts field.
+	dailyusagereportrecipient.DefaultAttempts = dailyusagereportrecipientDescAttempts.Default.(int)
+	// dailyusagereportrecipientDescLastError is the schema descriptor for last_error field.
+	dailyusagereportrecipientDescLastError := dailyusagereportrecipientFields[4].Descriptor()
+	// dailyusagereportrecipient.DefaultLastError holds the default value on creation for the last_error field.
+	dailyusagereportrecipient.DefaultLastError = dailyusagereportrecipientDescLastError.Default.(string)
+	// dailyusagereportrecipient.LastErrorValidator is a validator for the "last_error" field. It is called by the builders before save.
+	dailyusagereportrecipient.LastErrorValidator = dailyusagereportrecipientDescLastError.Validators[0].(func(string) error)
+	dailyusagereportrunFields := schema.DailyUsageReportRun{}.Fields()
+	_ = dailyusagereportrunFields
+	// dailyusagereportrunDescStatus is the schema descriptor for status field.
+	dailyusagereportrunDescStatus := dailyusagereportrunFields[1].Descriptor()
+	// dailyusagereportrun.DefaultStatus holds the default value on creation for the status field.
+	dailyusagereportrun.DefaultStatus = dailyusagereportrunDescStatus.Default.(string)
+	// dailyusagereportrun.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	dailyusagereportrun.StatusValidator = dailyusagereportrunDescStatus.Validators[0].(func(string) error)
+	// dailyusagereportrunDescAttempts is the schema descriptor for attempts field.
+	dailyusagereportrunDescAttempts := dailyusagereportrunFields[2].Descriptor()
+	// dailyusagereportrun.DefaultAttempts holds the default value on creation for the attempts field.
+	dailyusagereportrun.DefaultAttempts = dailyusagereportrunDescAttempts.Default.(int)
+	// dailyusagereportrunDescLeaseOwner is the schema descriptor for lease_owner field.
+	dailyusagereportrunDescLeaseOwner := dailyusagereportrunFields[3].Descriptor()
+	// dailyusagereportrun.DefaultLeaseOwner holds the default value on creation for the lease_owner field.
+	dailyusagereportrun.DefaultLeaseOwner = dailyusagereportrunDescLeaseOwner.Default.(string)
+	// dailyusagereportrun.LeaseOwnerValidator is a validator for the "lease_owner" field. It is called by the builders before save.
+	dailyusagereportrun.LeaseOwnerValidator = dailyusagereportrunDescLeaseOwner.Validators[0].(func(string) error)
+	// dailyusagereportrunDescLastError is the schema descriptor for last_error field.
+	dailyusagereportrunDescLastError := dailyusagereportrunFields[7].Descriptor()
+	// dailyusagereportrun.DefaultLastError holds the default value on creation for the last_error field.
+	dailyusagereportrun.DefaultLastError = dailyusagereportrunDescLastError.Default.(string)
+	// dailyusagereportrun.LastErrorValidator is a validator for the "last_error" field. It is called by the builders before save.
+	dailyusagereportrun.LastErrorValidator = dailyusagereportrunDescLastError.Validators[0].(func(string) error)
 	emailsendstatFields := schema.EmailSendStat{}.Fields()
 	_ = emailsendstatFields
 	// emailsendstatDescPurpose is the schema descriptor for purpose field.
@@ -2925,6 +3017,22 @@ func init() {
 	userattributevalueDescValue := userattributevalueFields[2].Descriptor()
 	// userattributevalue.DefaultValue holds the default value on creation for the value field.
 	userattributevalue.DefaultValue = userattributevalueDescValue.Default.(string)
+	usernotificationpreferenceFields := schema.UserNotificationPreference{}.Fields()
+	_ = usernotificationpreferenceFields
+	// usernotificationpreferenceDescUsageReportDisabled is the schema descriptor for usage_report_disabled field.
+	usernotificationpreferenceDescUsageReportDisabled := usernotificationpreferenceFields[1].Descriptor()
+	// usernotificationpreference.DefaultUsageReportDisabled holds the default value on creation for the usage_report_disabled field.
+	usernotificationpreference.DefaultUsageReportDisabled = usernotificationpreferenceDescUsageReportDisabled.Default.(bool)
+	// usernotificationpreferenceDescEmailReminderPolicy is the schema descriptor for email_reminder_policy field.
+	usernotificationpreferenceDescEmailReminderPolicy := usernotificationpreferenceFields[2].Descriptor()
+	// usernotificationpreference.DefaultEmailReminderPolicy holds the default value on creation for the email_reminder_policy field.
+	usernotificationpreference.DefaultEmailReminderPolicy = usernotificationpreferenceDescEmailReminderPolicy.Default.(string)
+	// usernotificationpreference.EmailReminderPolicyValidator is a validator for the "email_reminder_policy" field. It is called by the builders before save.
+	usernotificationpreference.EmailReminderPolicyValidator = usernotificationpreferenceDescEmailReminderPolicy.Validators[0].(func(string) error)
+	// usernotificationpreferenceDescEmailReminderUntil is the schema descriptor for email_reminder_until field.
+	usernotificationpreferenceDescEmailReminderUntil := usernotificationpreferenceFields[3].Descriptor()
+	// usernotificationpreference.DefaultEmailReminderUntil holds the default value on creation for the email_reminder_until field.
+	usernotificationpreference.DefaultEmailReminderUntil = usernotificationpreferenceDescEmailReminderUntil.Default.(int64)
 	userplatformquotaMixin := schema.UserPlatformQuota{}.Mixin()
 	userplatformquotaMixinHooks1 := userplatformquotaMixin[1].Hooks()
 	userplatformquota.Hooks[0] = userplatformquotaMixinHooks1[0]

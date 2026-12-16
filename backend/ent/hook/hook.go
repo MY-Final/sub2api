@@ -201,6 +201,42 @@ func (f CompositeModelRouteFunc) Mutate(ctx context.Context, m ent.Mutation) (en
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CompositeModelRouteMutation", m)
 }
 
+// The DailyUsageReportFunc type is an adapter to allow the use of ordinary
+// function as DailyUsageReport mutator.
+type DailyUsageReportFunc func(context.Context, *ent.DailyUsageReportMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f DailyUsageReportFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.DailyUsageReportMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DailyUsageReportMutation", m)
+}
+
+// The DailyUsageReportRecipientFunc type is an adapter to allow the use of ordinary
+// function as DailyUsageReportRecipient mutator.
+type DailyUsageReportRecipientFunc func(context.Context, *ent.DailyUsageReportRecipientMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f DailyUsageReportRecipientFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.DailyUsageReportRecipientMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DailyUsageReportRecipientMutation", m)
+}
+
+// The DailyUsageReportRunFunc type is an adapter to allow the use of ordinary
+// function as DailyUsageReportRun mutator.
+type DailyUsageReportRunFunc func(context.Context, *ent.DailyUsageReportRunMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f DailyUsageReportRunFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.DailyUsageReportRunMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DailyUsageReportRunMutation", m)
+}
+
 // The EmailSendStatFunc type is an adapter to allow the use of ordinary
 // function as EmailSendStat mutator.
 type EmailSendStatFunc func(context.Context, *ent.EmailSendStatMutation) (ent.Value, error)
@@ -547,6 +583,18 @@ func (f UserAttributeValueFunc) Mutate(ctx context.Context, m ent.Mutation) (ent
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserAttributeValueMutation", m)
+}
+
+// The UserNotificationPreferenceFunc type is an adapter to allow the use of ordinary
+// function as UserNotificationPreference mutator.
+type UserNotificationPreferenceFunc func(context.Context, *ent.UserNotificationPreferenceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f UserNotificationPreferenceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.UserNotificationPreferenceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserNotificationPreferenceMutation", m)
 }
 
 // The UserPlatformQuotaFunc type is an adapter to allow the use of ordinary

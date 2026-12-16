@@ -31,6 +31,9 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/channelmonitorhistory"
 	"github.com/Wei-Shaw/sub2api/ent/channelmonitorrequesttemplate"
 	"github.com/Wei-Shaw/sub2api/ent/compositemodelroute"
+	"github.com/Wei-Shaw/sub2api/ent/dailyusagereport"
+	"github.com/Wei-Shaw/sub2api/ent/dailyusagereportrecipient"
+	"github.com/Wei-Shaw/sub2api/ent/dailyusagereportrun"
 	"github.com/Wei-Shaw/sub2api/ent/emailsendstat"
 	"github.com/Wei-Shaw/sub2api/ent/errorpassthroughrule"
 	"github.com/Wei-Shaw/sub2api/ent/group"
@@ -60,6 +63,7 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/userallowedgroup"
 	"github.com/Wei-Shaw/sub2api/ent/userattributedefinition"
 	"github.com/Wei-Shaw/sub2api/ent/userattributevalue"
+	"github.com/Wei-Shaw/sub2api/ent/usernotificationpreference"
 	"github.com/Wei-Shaw/sub2api/ent/userplatformquota"
 	"github.com/Wei-Shaw/sub2api/ent/usersubscription"
 
@@ -103,6 +107,12 @@ type Client struct {
 	ChannelMonitorRequestTemplate *ChannelMonitorRequestTemplateClient
 	// CompositeModelRoute is the client for interacting with the CompositeModelRoute builders.
 	CompositeModelRoute *CompositeModelRouteClient
+	// DailyUsageReport is the client for interacting with the DailyUsageReport builders.
+	DailyUsageReport *DailyUsageReportClient
+	// DailyUsageReportRecipient is the client for interacting with the DailyUsageReportRecipient builders.
+	DailyUsageReportRecipient *DailyUsageReportRecipientClient
+	// DailyUsageReportRun is the client for interacting with the DailyUsageReportRun builders.
+	DailyUsageReportRun *DailyUsageReportRunClient
 	// EmailSendStat is the client for interacting with the EmailSendStat builders.
 	EmailSendStat *EmailSendStatClient
 	// ErrorPassthroughRule is the client for interacting with the ErrorPassthroughRule builders.
@@ -161,6 +171,8 @@ type Client struct {
 	UserAttributeDefinition *UserAttributeDefinitionClient
 	// UserAttributeValue is the client for interacting with the UserAttributeValue builders.
 	UserAttributeValue *UserAttributeValueClient
+	// UserNotificationPreference is the client for interacting with the UserNotificationPreference builders.
+	UserNotificationPreference *UserNotificationPreferenceClient
 	// UserPlatformQuota is the client for interacting with the UserPlatformQuota builders.
 	UserPlatformQuota *UserPlatformQuotaClient
 	// UserSubscription is the client for interacting with the UserSubscription builders.
@@ -192,6 +204,9 @@ func (c *Client) init() {
 	c.ChannelMonitorHistory = NewChannelMonitorHistoryClient(c.config)
 	c.ChannelMonitorRequestTemplate = NewChannelMonitorRequestTemplateClient(c.config)
 	c.CompositeModelRoute = NewCompositeModelRouteClient(c.config)
+	c.DailyUsageReport = NewDailyUsageReportClient(c.config)
+	c.DailyUsageReportRecipient = NewDailyUsageReportRecipientClient(c.config)
+	c.DailyUsageReportRun = NewDailyUsageReportRunClient(c.config)
 	c.EmailSendStat = NewEmailSendStatClient(c.config)
 	c.ErrorPassthroughRule = NewErrorPassthroughRuleClient(c.config)
 	c.Group = NewGroupClient(c.config)
@@ -221,6 +236,7 @@ func (c *Client) init() {
 	c.UserAllowedGroup = NewUserAllowedGroupClient(c.config)
 	c.UserAttributeDefinition = NewUserAttributeDefinitionClient(c.config)
 	c.UserAttributeValue = NewUserAttributeValueClient(c.config)
+	c.UserNotificationPreference = NewUserNotificationPreferenceClient(c.config)
 	c.UserPlatformQuota = NewUserPlatformQuotaClient(c.config)
 	c.UserSubscription = NewUserSubscriptionClient(c.config)
 }
@@ -331,6 +347,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ChannelMonitorHistory:         NewChannelMonitorHistoryClient(cfg),
 		ChannelMonitorRequestTemplate: NewChannelMonitorRequestTemplateClient(cfg),
 		CompositeModelRoute:           NewCompositeModelRouteClient(cfg),
+		DailyUsageReport:              NewDailyUsageReportClient(cfg),
+		DailyUsageReportRecipient:     NewDailyUsageReportRecipientClient(cfg),
+		DailyUsageReportRun:           NewDailyUsageReportRunClient(cfg),
 		EmailSendStat:                 NewEmailSendStatClient(cfg),
 		ErrorPassthroughRule:          NewErrorPassthroughRuleClient(cfg),
 		Group:                         NewGroupClient(cfg),
@@ -360,6 +379,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		UserAllowedGroup:              NewUserAllowedGroupClient(cfg),
 		UserAttributeDefinition:       NewUserAttributeDefinitionClient(cfg),
 		UserAttributeValue:            NewUserAttributeValueClient(cfg),
+		UserNotificationPreference:    NewUserNotificationPreferenceClient(cfg),
 		UserPlatformQuota:             NewUserPlatformQuotaClient(cfg),
 		UserSubscription:              NewUserSubscriptionClient(cfg),
 	}, nil
@@ -397,6 +417,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ChannelMonitorHistory:         NewChannelMonitorHistoryClient(cfg),
 		ChannelMonitorRequestTemplate: NewChannelMonitorRequestTemplateClient(cfg),
 		CompositeModelRoute:           NewCompositeModelRouteClient(cfg),
+		DailyUsageReport:              NewDailyUsageReportClient(cfg),
+		DailyUsageReportRecipient:     NewDailyUsageReportRecipientClient(cfg),
+		DailyUsageReportRun:           NewDailyUsageReportRunClient(cfg),
 		EmailSendStat:                 NewEmailSendStatClient(cfg),
 		ErrorPassthroughRule:          NewErrorPassthroughRuleClient(cfg),
 		Group:                         NewGroupClient(cfg),
@@ -426,6 +449,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		UserAllowedGroup:              NewUserAllowedGroupClient(cfg),
 		UserAttributeDefinition:       NewUserAttributeDefinitionClient(cfg),
 		UserAttributeValue:            NewUserAttributeValueClient(cfg),
+		UserNotificationPreference:    NewUserNotificationPreferenceClient(cfg),
 		UserPlatformQuota:             NewUserPlatformQuotaClient(cfg),
 		UserSubscription:              NewUserSubscriptionClient(cfg),
 	}, nil
@@ -461,7 +485,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.AnnouncementRead, c.AuthIdentity, c.AuthIdentityChannel, c.BatchImageEvent,
 		c.BatchImageItem, c.BatchImageJob, c.ChannelMonitor,
 		c.ChannelMonitorDailyRollup, c.ChannelMonitorHistory,
-		c.ChannelMonitorRequestTemplate, c.CompositeModelRoute, c.EmailSendStat,
+		c.ChannelMonitorRequestTemplate, c.CompositeModelRoute, c.DailyUsageReport,
+		c.DailyUsageReportRecipient, c.DailyUsageReportRun, c.EmailSendStat,
 		c.ErrorPassthroughRule, c.Group, c.IdempotencyRecord,
 		c.IdentityAdoptionDecision, c.PaymentAuditLog, c.PaymentOrder,
 		c.PaymentProviderInstance, c.PendingAuthSession, c.PromoCode, c.PromoCodeUsage,
@@ -469,7 +494,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.TLSFingerprintProfile, c.Ticket, c.TicketAttachment, c.TicketEvent,
 		c.TicketMessage, c.TicketRead, c.TicketStoredObject, c.UsageCleanupTask,
 		c.UsageLog, c.User, c.UserAllowedGroup, c.UserAttributeDefinition,
-		c.UserAttributeValue, c.UserPlatformQuota, c.UserSubscription,
+		c.UserAttributeValue, c.UserNotificationPreference, c.UserPlatformQuota,
+		c.UserSubscription,
 	} {
 		n.Use(hooks...)
 	}
@@ -483,7 +509,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.AnnouncementRead, c.AuthIdentity, c.AuthIdentityChannel, c.BatchImageEvent,
 		c.BatchImageItem, c.BatchImageJob, c.ChannelMonitor,
 		c.ChannelMonitorDailyRollup, c.ChannelMonitorHistory,
-		c.ChannelMonitorRequestTemplate, c.CompositeModelRoute, c.EmailSendStat,
+		c.ChannelMonitorRequestTemplate, c.CompositeModelRoute, c.DailyUsageReport,
+		c.DailyUsageReportRecipient, c.DailyUsageReportRun, c.EmailSendStat,
 		c.ErrorPassthroughRule, c.Group, c.IdempotencyRecord,
 		c.IdentityAdoptionDecision, c.PaymentAuditLog, c.PaymentOrder,
 		c.PaymentProviderInstance, c.PendingAuthSession, c.PromoCode, c.PromoCodeUsage,
@@ -491,7 +518,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.TLSFingerprintProfile, c.Ticket, c.TicketAttachment, c.TicketEvent,
 		c.TicketMessage, c.TicketRead, c.TicketStoredObject, c.UsageCleanupTask,
 		c.UsageLog, c.User, c.UserAllowedGroup, c.UserAttributeDefinition,
-		c.UserAttributeValue, c.UserPlatformQuota, c.UserSubscription,
+		c.UserAttributeValue, c.UserNotificationPreference, c.UserPlatformQuota,
+		c.UserSubscription,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -532,6 +560,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.ChannelMonitorRequestTemplate.mutate(ctx, m)
 	case *CompositeModelRouteMutation:
 		return c.CompositeModelRoute.mutate(ctx, m)
+	case *DailyUsageReportMutation:
+		return c.DailyUsageReport.mutate(ctx, m)
+	case *DailyUsageReportRecipientMutation:
+		return c.DailyUsageReportRecipient.mutate(ctx, m)
+	case *DailyUsageReportRunMutation:
+		return c.DailyUsageReportRun.mutate(ctx, m)
 	case *EmailSendStatMutation:
 		return c.EmailSendStat.mutate(ctx, m)
 	case *ErrorPassthroughRuleMutation:
@@ -590,6 +624,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.UserAttributeDefinition.mutate(ctx, m)
 	case *UserAttributeValueMutation:
 		return c.UserAttributeValue.mutate(ctx, m)
+	case *UserNotificationPreferenceMutation:
+		return c.UserNotificationPreference.mutate(ctx, m)
 	case *UserPlatformQuotaMutation:
 		return c.UserPlatformQuota.mutate(ctx, m)
 	case *UserSubscriptionMutation:
@@ -3081,6 +3117,405 @@ func (c *CompositeModelRouteClient) mutate(ctx context.Context, m *CompositeMode
 		return (&CompositeModelRouteDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown CompositeModelRoute mutation op: %q", m.Op())
+	}
+}
+
+// DailyUsageReportClient is a client for the DailyUsageReport schema.
+type DailyUsageReportClient struct {
+	config
+}
+
+// NewDailyUsageReportClient returns a client for the DailyUsageReport from the given config.
+func NewDailyUsageReportClient(c config) *DailyUsageReportClient {
+	return &DailyUsageReportClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `dailyusagereport.Hooks(f(g(h())))`.
+func (c *DailyUsageReportClient) Use(hooks ...Hook) {
+	c.hooks.DailyUsageReport = append(c.hooks.DailyUsageReport, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `dailyusagereport.Intercept(f(g(h())))`.
+func (c *DailyUsageReportClient) Intercept(interceptors ...Interceptor) {
+	c.inters.DailyUsageReport = append(c.inters.DailyUsageReport, interceptors...)
+}
+
+// Create returns a builder for creating a DailyUsageReport entity.
+func (c *DailyUsageReportClient) Create() *DailyUsageReportCreate {
+	mutation := newDailyUsageReportMutation(c.config, OpCreate)
+	return &DailyUsageReportCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of DailyUsageReport entities.
+func (c *DailyUsageReportClient) CreateBulk(builders ...*DailyUsageReportCreate) *DailyUsageReportCreateBulk {
+	return &DailyUsageReportCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *DailyUsageReportClient) MapCreateBulk(slice any, setFunc func(*DailyUsageReportCreate, int)) *DailyUsageReportCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &DailyUsageReportCreateBulk{err: fmt.Errorf("calling to DailyUsageReportClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*DailyUsageReportCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &DailyUsageReportCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for DailyUsageReport.
+func (c *DailyUsageReportClient) Update() *DailyUsageReportUpdate {
+	mutation := newDailyUsageReportMutation(c.config, OpUpdate)
+	return &DailyUsageReportUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *DailyUsageReportClient) UpdateOne(_m *DailyUsageReport) *DailyUsageReportUpdateOne {
+	mutation := newDailyUsageReportMutation(c.config, OpUpdateOne, withDailyUsageReport(_m))
+	return &DailyUsageReportUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *DailyUsageReportClient) UpdateOneID(id int64) *DailyUsageReportUpdateOne {
+	mutation := newDailyUsageReportMutation(c.config, OpUpdateOne, withDailyUsageReportID(id))
+	return &DailyUsageReportUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for DailyUsageReport.
+func (c *DailyUsageReportClient) Delete() *DailyUsageReportDelete {
+	mutation := newDailyUsageReportMutation(c.config, OpDelete)
+	return &DailyUsageReportDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *DailyUsageReportClient) DeleteOne(_m *DailyUsageReport) *DailyUsageReportDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *DailyUsageReportClient) DeleteOneID(id int64) *DailyUsageReportDeleteOne {
+	builder := c.Delete().Where(dailyusagereport.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &DailyUsageReportDeleteOne{builder}
+}
+
+// Query returns a query builder for DailyUsageReport.
+func (c *DailyUsageReportClient) Query() *DailyUsageReportQuery {
+	return &DailyUsageReportQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeDailyUsageReport},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a DailyUsageReport entity by its id.
+func (c *DailyUsageReportClient) Get(ctx context.Context, id int64) (*DailyUsageReport, error) {
+	return c.Query().Where(dailyusagereport.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *DailyUsageReportClient) GetX(ctx context.Context, id int64) *DailyUsageReport {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *DailyUsageReportClient) Hooks() []Hook {
+	return c.hooks.DailyUsageReport
+}
+
+// Interceptors returns the client interceptors.
+func (c *DailyUsageReportClient) Interceptors() []Interceptor {
+	return c.inters.DailyUsageReport
+}
+
+func (c *DailyUsageReportClient) mutate(ctx context.Context, m *DailyUsageReportMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&DailyUsageReportCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&DailyUsageReportUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&DailyUsageReportUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&DailyUsageReportDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown DailyUsageReport mutation op: %q", m.Op())
+	}
+}
+
+// DailyUsageReportRecipientClient is a client for the DailyUsageReportRecipient schema.
+type DailyUsageReportRecipientClient struct {
+	config
+}
+
+// NewDailyUsageReportRecipientClient returns a client for the DailyUsageReportRecipient from the given config.
+func NewDailyUsageReportRecipientClient(c config) *DailyUsageReportRecipientClient {
+	return &DailyUsageReportRecipientClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `dailyusagereportrecipient.Hooks(f(g(h())))`.
+func (c *DailyUsageReportRecipientClient) Use(hooks ...Hook) {
+	c.hooks.DailyUsageReportRecipient = append(c.hooks.DailyUsageReportRecipient, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `dailyusagereportrecipient.Intercept(f(g(h())))`.
+func (c *DailyUsageReportRecipientClient) Intercept(interceptors ...Interceptor) {
+	c.inters.DailyUsageReportRecipient = append(c.inters.DailyUsageReportRecipient, interceptors...)
+}
+
+// Create returns a builder for creating a DailyUsageReportRecipient entity.
+func (c *DailyUsageReportRecipientClient) Create() *DailyUsageReportRecipientCreate {
+	mutation := newDailyUsageReportRecipientMutation(c.config, OpCreate)
+	return &DailyUsageReportRecipientCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of DailyUsageReportRecipient entities.
+func (c *DailyUsageReportRecipientClient) CreateBulk(builders ...*DailyUsageReportRecipientCreate) *DailyUsageReportRecipientCreateBulk {
+	return &DailyUsageReportRecipientCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *DailyUsageReportRecipientClient) MapCreateBulk(slice any, setFunc func(*DailyUsageReportRecipientCreate, int)) *DailyUsageReportRecipientCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &DailyUsageReportRecipientCreateBulk{err: fmt.Errorf("calling to DailyUsageReportRecipientClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*DailyUsageReportRecipientCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &DailyUsageReportRecipientCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for DailyUsageReportRecipient.
+func (c *DailyUsageReportRecipientClient) Update() *DailyUsageReportRecipientUpdate {
+	mutation := newDailyUsageReportRecipientMutation(c.config, OpUpdate)
+	return &DailyUsageReportRecipientUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *DailyUsageReportRecipientClient) UpdateOne(_m *DailyUsageReportRecipient) *DailyUsageReportRecipientUpdateOne {
+	mutation := newDailyUsageReportRecipientMutation(c.config, OpUpdateOne, withDailyUsageReportRecipient(_m))
+	return &DailyUsageReportRecipientUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *DailyUsageReportRecipientClient) UpdateOneID(id int64) *DailyUsageReportRecipientUpdateOne {
+	mutation := newDailyUsageReportRecipientMutation(c.config, OpUpdateOne, withDailyUsageReportRecipientID(id))
+	return &DailyUsageReportRecipientUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for DailyUsageReportRecipient.
+func (c *DailyUsageReportRecipientClient) Delete() *DailyUsageReportRecipientDelete {
+	mutation := newDailyUsageReportRecipientMutation(c.config, OpDelete)
+	return &DailyUsageReportRecipientDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *DailyUsageReportRecipientClient) DeleteOne(_m *DailyUsageReportRecipient) *DailyUsageReportRecipientDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *DailyUsageReportRecipientClient) DeleteOneID(id int64) *DailyUsageReportRecipientDeleteOne {
+	builder := c.Delete().Where(dailyusagereportrecipient.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &DailyUsageReportRecipientDeleteOne{builder}
+}
+
+// Query returns a query builder for DailyUsageReportRecipient.
+func (c *DailyUsageReportRecipientClient) Query() *DailyUsageReportRecipientQuery {
+	return &DailyUsageReportRecipientQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeDailyUsageReportRecipient},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a DailyUsageReportRecipient entity by its id.
+func (c *DailyUsageReportRecipientClient) Get(ctx context.Context, id int64) (*DailyUsageReportRecipient, error) {
+	return c.Query().Where(dailyusagereportrecipient.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *DailyUsageReportRecipientClient) GetX(ctx context.Context, id int64) *DailyUsageReportRecipient {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *DailyUsageReportRecipientClient) Hooks() []Hook {
+	return c.hooks.DailyUsageReportRecipient
+}
+
+// Interceptors returns the client interceptors.
+func (c *DailyUsageReportRecipientClient) Interceptors() []Interceptor {
+	return c.inters.DailyUsageReportRecipient
+}
+
+func (c *DailyUsageReportRecipientClient) mutate(ctx context.Context, m *DailyUsageReportRecipientMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&DailyUsageReportRecipientCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&DailyUsageReportRecipientUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&DailyUsageReportRecipientUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&DailyUsageReportRecipientDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown DailyUsageReportRecipient mutation op: %q", m.Op())
+	}
+}
+
+// DailyUsageReportRunClient is a client for the DailyUsageReportRun schema.
+type DailyUsageReportRunClient struct {
+	config
+}
+
+// NewDailyUsageReportRunClient returns a client for the DailyUsageReportRun from the given config.
+func NewDailyUsageReportRunClient(c config) *DailyUsageReportRunClient {
+	return &DailyUsageReportRunClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `dailyusagereportrun.Hooks(f(g(h())))`.
+func (c *DailyUsageReportRunClient) Use(hooks ...Hook) {
+	c.hooks.DailyUsageReportRun = append(c.hooks.DailyUsageReportRun, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `dailyusagereportrun.Intercept(f(g(h())))`.
+func (c *DailyUsageReportRunClient) Intercept(interceptors ...Interceptor) {
+	c.inters.DailyUsageReportRun = append(c.inters.DailyUsageReportRun, interceptors...)
+}
+
+// Create returns a builder for creating a DailyUsageReportRun entity.
+func (c *DailyUsageReportRunClient) Create() *DailyUsageReportRunCreate {
+	mutation := newDailyUsageReportRunMutation(c.config, OpCreate)
+	return &DailyUsageReportRunCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of DailyUsageReportRun entities.
+func (c *DailyUsageReportRunClient) CreateBulk(builders ...*DailyUsageReportRunCreate) *DailyUsageReportRunCreateBulk {
+	return &DailyUsageReportRunCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *DailyUsageReportRunClient) MapCreateBulk(slice any, setFunc func(*DailyUsageReportRunCreate, int)) *DailyUsageReportRunCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &DailyUsageReportRunCreateBulk{err: fmt.Errorf("calling to DailyUsageReportRunClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*DailyUsageReportRunCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &DailyUsageReportRunCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for DailyUsageReportRun.
+func (c *DailyUsageReportRunClient) Update() *DailyUsageReportRunUpdate {
+	mutation := newDailyUsageReportRunMutation(c.config, OpUpdate)
+	return &DailyUsageReportRunUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *DailyUsageReportRunClient) UpdateOne(_m *DailyUsageReportRun) *DailyUsageReportRunUpdateOne {
+	mutation := newDailyUsageReportRunMutation(c.config, OpUpdateOne, withDailyUsageReportRun(_m))
+	return &DailyUsageReportRunUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *DailyUsageReportRunClient) UpdateOneID(id int64) *DailyUsageReportRunUpdateOne {
+	mutation := newDailyUsageReportRunMutation(c.config, OpUpdateOne, withDailyUsageReportRunID(id))
+	return &DailyUsageReportRunUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for DailyUsageReportRun.
+func (c *DailyUsageReportRunClient) Delete() *DailyUsageReportRunDelete {
+	mutation := newDailyUsageReportRunMutation(c.config, OpDelete)
+	return &DailyUsageReportRunDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *DailyUsageReportRunClient) DeleteOne(_m *DailyUsageReportRun) *DailyUsageReportRunDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *DailyUsageReportRunClient) DeleteOneID(id int64) *DailyUsageReportRunDeleteOne {
+	builder := c.Delete().Where(dailyusagereportrun.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &DailyUsageReportRunDeleteOne{builder}
+}
+
+// Query returns a query builder for DailyUsageReportRun.
+func (c *DailyUsageReportRunClient) Query() *DailyUsageReportRunQuery {
+	return &DailyUsageReportRunQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeDailyUsageReportRun},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a DailyUsageReportRun entity by its id.
+func (c *DailyUsageReportRunClient) Get(ctx context.Context, id int64) (*DailyUsageReportRun, error) {
+	return c.Query().Where(dailyusagereportrun.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *DailyUsageReportRunClient) GetX(ctx context.Context, id int64) *DailyUsageReportRun {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *DailyUsageReportRunClient) Hooks() []Hook {
+	return c.hooks.DailyUsageReportRun
+}
+
+// Interceptors returns the client interceptors.
+func (c *DailyUsageReportRunClient) Interceptors() []Interceptor {
+	return c.inters.DailyUsageReportRun
+}
+
+func (c *DailyUsageReportRunClient) mutate(ctx context.Context, m *DailyUsageReportRunMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&DailyUsageReportRunCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&DailyUsageReportRunUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&DailyUsageReportRunUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&DailyUsageReportRunDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown DailyUsageReportRun mutation op: %q", m.Op())
 	}
 }
 
@@ -7620,6 +8055,139 @@ func (c *UserAttributeValueClient) mutate(ctx context.Context, m *UserAttributeV
 	}
 }
 
+// UserNotificationPreferenceClient is a client for the UserNotificationPreference schema.
+type UserNotificationPreferenceClient struct {
+	config
+}
+
+// NewUserNotificationPreferenceClient returns a client for the UserNotificationPreference from the given config.
+func NewUserNotificationPreferenceClient(c config) *UserNotificationPreferenceClient {
+	return &UserNotificationPreferenceClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `usernotificationpreference.Hooks(f(g(h())))`.
+func (c *UserNotificationPreferenceClient) Use(hooks ...Hook) {
+	c.hooks.UserNotificationPreference = append(c.hooks.UserNotificationPreference, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `usernotificationpreference.Intercept(f(g(h())))`.
+func (c *UserNotificationPreferenceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UserNotificationPreference = append(c.inters.UserNotificationPreference, interceptors...)
+}
+
+// Create returns a builder for creating a UserNotificationPreference entity.
+func (c *UserNotificationPreferenceClient) Create() *UserNotificationPreferenceCreate {
+	mutation := newUserNotificationPreferenceMutation(c.config, OpCreate)
+	return &UserNotificationPreferenceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UserNotificationPreference entities.
+func (c *UserNotificationPreferenceClient) CreateBulk(builders ...*UserNotificationPreferenceCreate) *UserNotificationPreferenceCreateBulk {
+	return &UserNotificationPreferenceCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UserNotificationPreferenceClient) MapCreateBulk(slice any, setFunc func(*UserNotificationPreferenceCreate, int)) *UserNotificationPreferenceCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UserNotificationPreferenceCreateBulk{err: fmt.Errorf("calling to UserNotificationPreferenceClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UserNotificationPreferenceCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UserNotificationPreferenceCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UserNotificationPreference.
+func (c *UserNotificationPreferenceClient) Update() *UserNotificationPreferenceUpdate {
+	mutation := newUserNotificationPreferenceMutation(c.config, OpUpdate)
+	return &UserNotificationPreferenceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UserNotificationPreferenceClient) UpdateOne(_m *UserNotificationPreference) *UserNotificationPreferenceUpdateOne {
+	mutation := newUserNotificationPreferenceMutation(c.config, OpUpdateOne, withUserNotificationPreference(_m))
+	return &UserNotificationPreferenceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UserNotificationPreferenceClient) UpdateOneID(id int64) *UserNotificationPreferenceUpdateOne {
+	mutation := newUserNotificationPreferenceMutation(c.config, OpUpdateOne, withUserNotificationPreferenceID(id))
+	return &UserNotificationPreferenceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UserNotificationPreference.
+func (c *UserNotificationPreferenceClient) Delete() *UserNotificationPreferenceDelete {
+	mutation := newUserNotificationPreferenceMutation(c.config, OpDelete)
+	return &UserNotificationPreferenceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UserNotificationPreferenceClient) DeleteOne(_m *UserNotificationPreference) *UserNotificationPreferenceDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UserNotificationPreferenceClient) DeleteOneID(id int64) *UserNotificationPreferenceDeleteOne {
+	builder := c.Delete().Where(usernotificationpreference.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &UserNotificationPreferenceDeleteOne{builder}
+}
+
+// Query returns a query builder for UserNotificationPreference.
+func (c *UserNotificationPreferenceClient) Query() *UserNotificationPreferenceQuery {
+	return &UserNotificationPreferenceQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUserNotificationPreference},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UserNotificationPreference entity by its id.
+func (c *UserNotificationPreferenceClient) Get(ctx context.Context, id int64) (*UserNotificationPreference, error) {
+	return c.Query().Where(usernotificationpreference.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UserNotificationPreferenceClient) GetX(ctx context.Context, id int64) *UserNotificationPreference {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *UserNotificationPreferenceClient) Hooks() []Hook {
+	return c.hooks.UserNotificationPreference
+}
+
+// Interceptors returns the client interceptors.
+func (c *UserNotificationPreferenceClient) Interceptors() []Interceptor {
+	return c.inters.UserNotificationPreference
+}
+
+func (c *UserNotificationPreferenceClient) mutate(ctx context.Context, m *UserNotificationPreferenceMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UserNotificationPreferenceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UserNotificationPreferenceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UserNotificationPreferenceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UserNotificationPreferenceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown UserNotificationPreference mutation op: %q", m.Op())
+	}
+}
+
 // UserPlatformQuotaClient is a client for the UserPlatformQuota schema.
 type UserPlatformQuotaClient struct {
 	config
@@ -7977,28 +8545,30 @@ type (
 		AnnouncementRead, AuthIdentity, AuthIdentityChannel, BatchImageEvent,
 		BatchImageItem, BatchImageJob, ChannelMonitor, ChannelMonitorDailyRollup,
 		ChannelMonitorHistory, ChannelMonitorRequestTemplate, CompositeModelRoute,
+		DailyUsageReport, DailyUsageReportRecipient, DailyUsageReportRun,
 		EmailSendStat, ErrorPassthroughRule, Group, IdempotencyRecord,
 		IdentityAdoptionDecision, PaymentAuditLog, PaymentOrder,
 		PaymentProviderInstance, PendingAuthSession, PromoCode, PromoCodeUsage, Proxy,
 		RedeemCode, SecuritySecret, Setting, SubscriptionPlan, TLSFingerprintProfile,
 		Ticket, TicketAttachment, TicketEvent, TicketMessage, TicketRead,
 		TicketStoredObject, UsageCleanupTask, UsageLog, User, UserAllowedGroup,
-		UserAttributeDefinition, UserAttributeValue, UserPlatformQuota,
-		UserSubscription []ent.Hook
+		UserAttributeDefinition, UserAttributeValue, UserNotificationPreference,
+		UserPlatformQuota, UserSubscription []ent.Hook
 	}
 	inters struct {
 		APIKey, Account, AccountGroup, Announcement, AnnouncementImage,
 		AnnouncementRead, AuthIdentity, AuthIdentityChannel, BatchImageEvent,
 		BatchImageItem, BatchImageJob, ChannelMonitor, ChannelMonitorDailyRollup,
 		ChannelMonitorHistory, ChannelMonitorRequestTemplate, CompositeModelRoute,
+		DailyUsageReport, DailyUsageReportRecipient, DailyUsageReportRun,
 		EmailSendStat, ErrorPassthroughRule, Group, IdempotencyRecord,
 		IdentityAdoptionDecision, PaymentAuditLog, PaymentOrder,
 		PaymentProviderInstance, PendingAuthSession, PromoCode, PromoCodeUsage, Proxy,
 		RedeemCode, SecuritySecret, Setting, SubscriptionPlan, TLSFingerprintProfile,
 		Ticket, TicketAttachment, TicketEvent, TicketMessage, TicketRead,
 		TicketStoredObject, UsageCleanupTask, UsageLog, User, UserAllowedGroup,
-		UserAttributeDefinition, UserAttributeValue, UserPlatformQuota,
-		UserSubscription []ent.Interceptor
+		UserAttributeDefinition, UserAttributeValue, UserNotificationPreference,
+		UserPlatformQuota, UserSubscription []ent.Interceptor
 	}
 )
 

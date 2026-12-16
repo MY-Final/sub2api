@@ -30,6 +30,10 @@ func RegisterUserRoutes(
 		{
 			user.GET("/profile", h.User.GetProfile)
 			user.GET("/announcements/images/:id", h.Announcement.GetImage)
+			user.GET("/notification-preferences", h.UserNotifications.GetPreferences)
+			user.PUT("/notification-preferences/usage-report", h.UserNotifications.UpdateUsageReport)
+			user.GET("/email-binding-prompt", h.UserNotifications.GetEmailBindingPrompt)
+			user.POST("/email-binding-prompt/action", h.UserNotifications.UpdateEmailBindingPrompt)
 			user.GET("/checkin", h.User.GetCheckinStatus)
 			user.POST("/checkin", h.User.Checkin)
 			if h.MCPOAuth != nil {

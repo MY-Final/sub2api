@@ -24,6 +24,9 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/channelmonitorhistory"
 	"github.com/Wei-Shaw/sub2api/ent/channelmonitorrequesttemplate"
 	"github.com/Wei-Shaw/sub2api/ent/compositemodelroute"
+	"github.com/Wei-Shaw/sub2api/ent/dailyusagereport"
+	"github.com/Wei-Shaw/sub2api/ent/dailyusagereportrecipient"
+	"github.com/Wei-Shaw/sub2api/ent/dailyusagereportrun"
 	"github.com/Wei-Shaw/sub2api/ent/emailsendstat"
 	"github.com/Wei-Shaw/sub2api/ent/errorpassthroughrule"
 	"github.com/Wei-Shaw/sub2api/ent/group"
@@ -54,6 +57,7 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/userallowedgroup"
 	"github.com/Wei-Shaw/sub2api/ent/userattributedefinition"
 	"github.com/Wei-Shaw/sub2api/ent/userattributevalue"
+	"github.com/Wei-Shaw/sub2api/ent/usernotificationpreference"
 	"github.com/Wei-Shaw/sub2api/ent/userplatformquota"
 	"github.com/Wei-Shaw/sub2api/ent/usersubscription"
 )
@@ -544,6 +548,87 @@ func (f TraverseCompositeModelRoute) Traverse(ctx context.Context, q ent.Query) 
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *ent.CompositeModelRouteQuery", q)
+}
+
+// The DailyUsageReportFunc type is an adapter to allow the use of ordinary function as a Querier.
+type DailyUsageReportFunc func(context.Context, *ent.DailyUsageReportQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f DailyUsageReportFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.DailyUsageReportQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.DailyUsageReportQuery", q)
+}
+
+// The TraverseDailyUsageReport type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseDailyUsageReport func(context.Context, *ent.DailyUsageReportQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseDailyUsageReport) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseDailyUsageReport) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.DailyUsageReportQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.DailyUsageReportQuery", q)
+}
+
+// The DailyUsageReportRecipientFunc type is an adapter to allow the use of ordinary function as a Querier.
+type DailyUsageReportRecipientFunc func(context.Context, *ent.DailyUsageReportRecipientQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f DailyUsageReportRecipientFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.DailyUsageReportRecipientQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.DailyUsageReportRecipientQuery", q)
+}
+
+// The TraverseDailyUsageReportRecipient type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseDailyUsageReportRecipient func(context.Context, *ent.DailyUsageReportRecipientQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseDailyUsageReportRecipient) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseDailyUsageReportRecipient) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.DailyUsageReportRecipientQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.DailyUsageReportRecipientQuery", q)
+}
+
+// The DailyUsageReportRunFunc type is an adapter to allow the use of ordinary function as a Querier.
+type DailyUsageReportRunFunc func(context.Context, *ent.DailyUsageReportRunQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f DailyUsageReportRunFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.DailyUsageReportRunQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.DailyUsageReportRunQuery", q)
+}
+
+// The TraverseDailyUsageReportRun type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseDailyUsageReportRun func(context.Context, *ent.DailyUsageReportRunQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseDailyUsageReportRun) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseDailyUsageReportRun) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.DailyUsageReportRunQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.DailyUsageReportRunQuery", q)
 }
 
 // The EmailSendStatFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -1329,6 +1414,33 @@ func (f TraverseUserAttributeValue) Traverse(ctx context.Context, q ent.Query) e
 	return fmt.Errorf("unexpected query type %T. expect *ent.UserAttributeValueQuery", q)
 }
 
+// The UserNotificationPreferenceFunc type is an adapter to allow the use of ordinary function as a Querier.
+type UserNotificationPreferenceFunc func(context.Context, *ent.UserNotificationPreferenceQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f UserNotificationPreferenceFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.UserNotificationPreferenceQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.UserNotificationPreferenceQuery", q)
+}
+
+// The TraverseUserNotificationPreference type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseUserNotificationPreference func(context.Context, *ent.UserNotificationPreferenceQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseUserNotificationPreference) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseUserNotificationPreference) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.UserNotificationPreferenceQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.UserNotificationPreferenceQuery", q)
+}
+
 // The UserPlatformQuotaFunc type is an adapter to allow the use of ordinary function as a Querier.
 type UserPlatformQuotaFunc func(context.Context, *ent.UserPlatformQuotaQuery) (ent.Value, error)
 
@@ -1418,6 +1530,12 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.ChannelMonitorRequestTemplateQuery, predicate.ChannelMonitorRequestTemplate, channelmonitorrequesttemplate.OrderOption]{typ: ent.TypeChannelMonitorRequestTemplate, tq: q}, nil
 	case *ent.CompositeModelRouteQuery:
 		return &query[*ent.CompositeModelRouteQuery, predicate.CompositeModelRoute, compositemodelroute.OrderOption]{typ: ent.TypeCompositeModelRoute, tq: q}, nil
+	case *ent.DailyUsageReportQuery:
+		return &query[*ent.DailyUsageReportQuery, predicate.DailyUsageReport, dailyusagereport.OrderOption]{typ: ent.TypeDailyUsageReport, tq: q}, nil
+	case *ent.DailyUsageReportRecipientQuery:
+		return &query[*ent.DailyUsageReportRecipientQuery, predicate.DailyUsageReportRecipient, dailyusagereportrecipient.OrderOption]{typ: ent.TypeDailyUsageReportRecipient, tq: q}, nil
+	case *ent.DailyUsageReportRunQuery:
+		return &query[*ent.DailyUsageReportRunQuery, predicate.DailyUsageReportRun, dailyusagereportrun.OrderOption]{typ: ent.TypeDailyUsageReportRun, tq: q}, nil
 	case *ent.EmailSendStatQuery:
 		return &query[*ent.EmailSendStatQuery, predicate.EmailSendStat, emailsendstat.OrderOption]{typ: ent.TypeEmailSendStat, tq: q}, nil
 	case *ent.ErrorPassthroughRuleQuery:
@@ -1476,6 +1594,8 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.UserAttributeDefinitionQuery, predicate.UserAttributeDefinition, userattributedefinition.OrderOption]{typ: ent.TypeUserAttributeDefinition, tq: q}, nil
 	case *ent.UserAttributeValueQuery:
 		return &query[*ent.UserAttributeValueQuery, predicate.UserAttributeValue, userattributevalue.OrderOption]{typ: ent.TypeUserAttributeValue, tq: q}, nil
+	case *ent.UserNotificationPreferenceQuery:
+		return &query[*ent.UserNotificationPreferenceQuery, predicate.UserNotificationPreference, usernotificationpreference.OrderOption]{typ: ent.TypeUserNotificationPreference, tq: q}, nil
 	case *ent.UserPlatformQuotaQuery:
 		return &query[*ent.UserPlatformQuotaQuery, predicate.UserPlatformQuota, userplatformquota.OrderOption]{typ: ent.TypeUserPlatformQuota, tq: q}, nil
 	case *ent.UserSubscriptionQuery:

@@ -562,6 +562,12 @@ function toggleEmailForm(): void {
   isEmailFormExpanded.value = !isEmailFormExpanded.value
 }
 
+function openEmailForm(): void {
+  isEmailFormExpanded.value = true
+}
+
+defineExpose({ openEmailForm })
+
 function startBinding(provider: UserAuthProvider): void {
   if (provider === 'email') {
     return

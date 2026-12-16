@@ -48,6 +48,14 @@ func ProvideSessionLimitCache(rdb *redis.Client, cfg *config.Config) service.Ses
 	return NewSessionLimitCache(rdb, defaultIdleTimeoutMinutes)
 }
 
+func ProvideUserNotificationStore(repo *DailyUsageRepository) service.UserNotificationStore {
+	return repo
+}
+
+func ProvideDailyUsageReportStore(repo *DailyUsageRepository) service.DailyUsageReportStore {
+	return repo
+}
+
 // ProvideSchedulerCache 创建调度快照缓存，并注入快照分块参数。
 func ProvideSchedulerCache(rdb *redis.Client, cfg *config.Config) service.SchedulerCache {
 	mgetChunkSize := defaultSchedulerSnapshotMGetChunkSize
@@ -127,6 +135,9 @@ var ProviderSet = wire.NewSet(
 	NewEmailCache,
 	NewEmailSendStatisticsRepository,
 	NewTicketRepository,
+	NewDailyUsageRepository,
+	ProvideUserNotificationStore,
+	ProvideDailyUsageReportStore,
 	NewIdentityCache,
 	NewRedeemCache,
 	NewUpdateCache,

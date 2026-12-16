@@ -162,6 +162,9 @@ func runMainServer() {
 	if app.TicketCleanup != nil {
 		ticketCleanupStop = app.TicketCleanup.Start(context.Background())
 	}
+	if app.DailyUsageReport != nil {
+		app.DailyUsageReport.Start()
+	}
 	announcementImageCleanupStop := func() {}
 	if app.AnnouncementImageCleanup != nil {
 		announcementImageCleanupStop = app.AnnouncementImageCleanup.Start(context.Background())
@@ -204,6 +207,9 @@ func runMainServer() {
 		app.ConsoleEvents.Shutdown()
 	}
 	ticketCleanupStop()
+	if app.DailyUsageReport != nil {
+		app.DailyUsageReport.Stop()
+	}
 	announcementImageCleanupStop()
 	if err := app.Server.Shutdown(ctx); err != nil {
 		log.Printf("Server forced to shutdown: %v", err)

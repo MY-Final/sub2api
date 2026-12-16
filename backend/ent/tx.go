@@ -46,6 +46,12 @@ type Tx struct {
 	ChannelMonitorRequestTemplate *ChannelMonitorRequestTemplateClient
 	// CompositeModelRoute is the client for interacting with the CompositeModelRoute builders.
 	CompositeModelRoute *CompositeModelRouteClient
+	// DailyUsageReport is the client for interacting with the DailyUsageReport builders.
+	DailyUsageReport *DailyUsageReportClient
+	// DailyUsageReportRecipient is the client for interacting with the DailyUsageReportRecipient builders.
+	DailyUsageReportRecipient *DailyUsageReportRecipientClient
+	// DailyUsageReportRun is the client for interacting with the DailyUsageReportRun builders.
+	DailyUsageReportRun *DailyUsageReportRunClient
 	// EmailSendStat is the client for interacting with the EmailSendStat builders.
 	EmailSendStat *EmailSendStatClient
 	// ErrorPassthroughRule is the client for interacting with the ErrorPassthroughRule builders.
@@ -104,6 +110,8 @@ type Tx struct {
 	UserAttributeDefinition *UserAttributeDefinitionClient
 	// UserAttributeValue is the client for interacting with the UserAttributeValue builders.
 	UserAttributeValue *UserAttributeValueClient
+	// UserNotificationPreference is the client for interacting with the UserNotificationPreference builders.
+	UserNotificationPreference *UserNotificationPreferenceClient
 	// UserPlatformQuota is the client for interacting with the UserPlatformQuota builders.
 	UserPlatformQuota *UserPlatformQuotaClient
 	// UserSubscription is the client for interacting with the UserSubscription builders.
@@ -255,6 +263,9 @@ func (tx *Tx) init() {
 	tx.ChannelMonitorHistory = NewChannelMonitorHistoryClient(tx.config)
 	tx.ChannelMonitorRequestTemplate = NewChannelMonitorRequestTemplateClient(tx.config)
 	tx.CompositeModelRoute = NewCompositeModelRouteClient(tx.config)
+	tx.DailyUsageReport = NewDailyUsageReportClient(tx.config)
+	tx.DailyUsageReportRecipient = NewDailyUsageReportRecipientClient(tx.config)
+	tx.DailyUsageReportRun = NewDailyUsageReportRunClient(tx.config)
 	tx.EmailSendStat = NewEmailSendStatClient(tx.config)
 	tx.ErrorPassthroughRule = NewErrorPassthroughRuleClient(tx.config)
 	tx.Group = NewGroupClient(tx.config)
@@ -284,6 +295,7 @@ func (tx *Tx) init() {
 	tx.UserAllowedGroup = NewUserAllowedGroupClient(tx.config)
 	tx.UserAttributeDefinition = NewUserAttributeDefinitionClient(tx.config)
 	tx.UserAttributeValue = NewUserAttributeValueClient(tx.config)
+	tx.UserNotificationPreference = NewUserNotificationPreferenceClient(tx.config)
 	tx.UserPlatformQuota = NewUserPlatformQuotaClient(tx.config)
 	tx.UserSubscription = NewUserSubscriptionClient(tx.config)
 }

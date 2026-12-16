@@ -982,6 +982,8 @@ var ProviderSet = wire.NewSet(
 	NewTicketService,
 	NewTicketCleanupScheduler,
 	NewAnnouncementImageCleanupScheduler,
+	NewUserNotificationService,
+	NewDailyUsageReportService,
 	NewTurnstileService,
 	NewTencentCaptchaService,
 	NewAliyunCaptchaService,

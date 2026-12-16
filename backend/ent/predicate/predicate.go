@@ -54,6 +54,15 @@ type ChannelMonitorRequestTemplate func(*sql.Selector)
 // CompositeModelRoute is the predicate function for compositemodelroute builders.
 type CompositeModelRoute func(*sql.Selector)
 
+// DailyUsageReport is the predicate function for dailyusagereport builders.
+type DailyUsageReport func(*sql.Selector)
+
+// DailyUsageReportRecipient is the predicate function for dailyusagereportrecipient builders.
+type DailyUsageReportRecipient func(*sql.Selector)
+
+// DailyUsageReportRun is the predicate function for dailyusagereportrun builders.
+type DailyUsageReportRun func(*sql.Selector)
+
 // EmailSendStat is the predicate function for emailsendstat builders.
 type EmailSendStat func(*sql.Selector)
 
@@ -140,6 +149,9 @@ type UserAttributeDefinition func(*sql.Selector)
 
 // UserAttributeValue is the predicate function for userattributevalue builders.
 type UserAttributeValue func(*sql.Selector)
+
+// UserNotificationPreference is the predicate function for usernotificationpreference builders.
+type UserNotificationPreference func(*sql.Selector)
 
 // UserPlatformQuota is the predicate function for userplatformquota builders.
 type UserPlatformQuota func(*sql.Selector)

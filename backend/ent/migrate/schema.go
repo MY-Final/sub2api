@@ -904,6 +904,95 @@ var (
 			},
 		},
 	}
+	// DailyUsageReportsColumns holds the columns for the "daily_usage_reports" table.
+	DailyUsageReportsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "user_id", Type: field.TypeInt64},
+		{Name: "report_date", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "date"}},
+		{Name: "window_start", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "window_end", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "request_count", Type: field.TypeInt64, Default: 0},
+		{Name: "wallet_cost", Type: field.TypeFloat64, Default: 0, SchemaType: map[string]string{"postgres": "decimal(20, 10)"}},
+		{Name: "subscription_usage", Type: field.TypeFloat64, Default: 0, SchemaType: map[string]string{"postgres": "decimal(20, 10)"}},
+		{Name: "total_cost", Type: field.TypeFloat64, Default: 0, SchemaType: map[string]string{"postgres": "decimal(20, 10)"}},
+		{Name: "total_tokens", Type: field.TypeInt64, Default: 0},
+		{Name: "group_breakdown", Type: field.TypeJSON, SchemaType: map[string]string{"postgres": "jsonb"}},
+		{Name: "stats_version", Type: field.TypeInt, Default: 1},
+		{Name: "status", Type: field.TypeString, Size: 16, Default: "pending"},
+		{Name: "attempts", Type: field.TypeInt, Default: 0},
+		{Name: "next_attempt_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "last_error", Type: field.TypeString, Size: 500, Default: ""},
+		{Name: "generated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "sent_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// DailyUsageReportsTable holds the schema information for the "daily_usage_reports" table.
+	DailyUsageReportsTable = &schema.Table{
+		Name:       "daily_usage_reports",
+		Columns:    DailyUsageReportsColumns,
+		PrimaryKey: []*schema.Column{DailyUsageReportsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "dailyusagereport_user_id_report_date",
+				Unique:  true,
+				Columns: []*schema.Column{DailyUsageReportsColumns[1], DailyUsageReportsColumns[2]},
+			},
+			{
+				Name:    "dailyusagereport_status_next_attempt_at",
+				Unique:  false,
+				Columns: []*schema.Column{DailyUsageReportsColumns[12], DailyUsageReportsColumns[14]},
+			},
+			{
+				Name:    "dailyusagereport_report_date",
+				Unique:  false,
+				Columns: []*schema.Column{DailyUsageReportsColumns[2]},
+			},
+		},
+	}
+	// DailyUsageReportRecipientsColumns holds the columns for the "daily_usage_report_recipients" table.
+	DailyUsageReportRecipientsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "report_id", Type: field.TypeInt64},
+		{Name: "email", Type: field.TypeString, Size: 320},
+		{Name: "status", Type: field.TypeString, Size: 16, Default: "pending"},
+		{Name: "attempts", Type: field.TypeInt, Default: 0},
+		{Name: "last_error", Type: field.TypeString, Size: 500, Default: ""},
+		{Name: "sent_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// DailyUsageReportRecipientsTable holds the schema information for the "daily_usage_report_recipients" table.
+	DailyUsageReportRecipientsTable = &schema.Table{
+		Name:       "daily_usage_report_recipients",
+		Columns:    DailyUsageReportRecipientsColumns,
+		PrimaryKey: []*schema.Column{DailyUsageReportRecipientsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "dailyusagereportrecipient_report_id_email",
+				Unique:  true,
+				Columns: []*schema.Column{DailyUsageReportRecipientsColumns[1], DailyUsageReportRecipientsColumns[2]},
+			},
+		},
+	}
+	// DailyUsageReportRunsColumns holds the columns for the "daily_usage_report_runs" table.
+	DailyUsageReportRunsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "report_date", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "date"}},
+		{Name: "status", Type: field.TypeString, Size: 16, Default: "running"},
+		{Name: "attempts", Type: field.TypeInt, Default: 0},
+		{Name: "lease_owner", Type: field.TypeString, Size: 128, Default: ""},
+		{Name: "lease_expires_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "started_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "finished_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "last_error", Type: field.TypeString, Size: 500, Default: ""},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// DailyUsageReportRunsTable holds the schema information for the "daily_usage_report_runs" table.
+	DailyUsageReportRunsTable = &schema.Table{
+		Name:       "daily_usage_report_runs",
+		Columns:    DailyUsageReportRunsColumns,
+		PrimaryKey: []*schema.Column{DailyUsageReportRunsColumns[0]},
+	}
 	// EmailSendStatsColumns holds the columns for the "email_send_stats" table.
 	EmailSendStatsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -2255,6 +2344,21 @@ var (
 			},
 		},
 	}
+	// UserNotificationPreferencesColumns holds the columns for the "user_notification_preferences" table.
+	UserNotificationPreferencesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "user_id", Type: field.TypeInt64},
+		{Name: "usage_report_disabled", Type: field.TypeBool, Default: false},
+		{Name: "email_reminder_policy", Type: field.TypeString, Size: 16, Default: "normal"},
+		{Name: "email_reminder_until", Type: field.TypeInt64, Default: 0},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// UserNotificationPreferencesTable holds the schema information for the "user_notification_preferences" table.
+	UserNotificationPreferencesTable = &schema.Table{
+		Name:       "user_notification_preferences",
+		Columns:    UserNotificationPreferencesColumns,
+		PrimaryKey: []*schema.Column{UserNotificationPreferencesColumns[0]},
+	}
 	// UserPlatformQuotasColumns holds the columns for the "user_platform_quotas" table.
 	UserPlatformQuotasColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -2409,6 +2513,9 @@ var (
 		ChannelMonitorHistoriesTable,
 		ChannelMonitorRequestTemplatesTable,
 		CompositeModelRoutesTable,
+		DailyUsageReportsTable,
+		DailyUsageReportRecipientsTable,
+		DailyUsageReportRunsTable,
 		EmailSendStatsTable,
 		ErrorPassthroughRulesTable,
 		GroupsTable,
@@ -2438,6 +2545,7 @@ var (
 		UserAllowedGroupsTable,
 		UserAttributeDefinitionsTable,
 		UserAttributeValuesTable,
+		UserNotificationPreferencesTable,
 		UserPlatformQuotasTable,
 		UserSubscriptionsTable,
 	}
@@ -2505,6 +2613,15 @@ func init() {
 	CompositeModelRoutesTable.ForeignKeys[0].RefTable = GroupsTable
 	CompositeModelRoutesTable.Annotation = &entsql.Annotation{
 		Table: "composite_model_routes",
+	}
+	DailyUsageReportsTable.Annotation = &entsql.Annotation{
+		Table: "daily_usage_reports",
+	}
+	DailyUsageReportRecipientsTable.Annotation = &entsql.Annotation{
+		Table: "daily_usage_report_recipients",
+	}
+	DailyUsageReportRunsTable.Annotation = &entsql.Annotation{
+		Table: "daily_usage_report_runs",
 	}
 	EmailSendStatsTable.Annotation = &entsql.Annotation{
 		Table: "email_send_stats",
@@ -2610,6 +2727,9 @@ func init() {
 	UserAttributeValuesTable.ForeignKeys[1].RefTable = UserAttributeDefinitionsTable
 	UserAttributeValuesTable.Annotation = &entsql.Annotation{
 		Table: "user_attribute_values",
+	}
+	UserNotificationPreferencesTable.Annotation = &entsql.Annotation{
+		Table: "user_notification_preferences",
 	}
 	UserPlatformQuotasTable.ForeignKeys[0].RefTable = UsersTable
 	UserPlatformQuotasTable.Annotation = &entsql.Annotation{

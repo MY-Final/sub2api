@@ -9,6 +9,8 @@
         :oidc-provider-name="oidcOAuthProviderName"
       />
 
+      <EmailBindingPromptCard @bind-email="openEmailBinding" />
+
       <div
         v-if="contactInfo"
         class="card border-primary-200 bg-primary-50 p-6 dark:bg-primary-900/20"
@@ -27,6 +29,7 @@
       </div>
 
       <section
+        ref="bindingsSectionRef"
         data-testid="profile-auth-bindings-panel"
         class="card border border-gray-100 bg-white/90 p-6 dark:border-dark-700 dark:bg-dark-900/50"
       >
@@ -55,6 +58,8 @@
         :user-email="user.email"
       />
 
+      <DailyUsageReportCard />
+
       <ProfileTotpCard />
       <ProfilePasskeyCard :enabled="passkeyEnabled" />
     </div>
@@ -62,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Icon } from '@/components/icons'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -72,6 +77,8 @@ import ProfilePasswordForm from '@/components/user/profile/ProfilePasswordForm.v
 import ProfileTotpCard from '@/components/user/profile/ProfileTotpCard.vue'
 import ProfilePasskeyCard from '@/components/user/profile/ProfilePasskeyCard.vue'
 import ProfileIdentityBindingsSection from '@/components/user/profile/ProfileIdentityBindingsSection.vue'
+import DailyUsageReportCard from '@/components/user/profile/DailyUsageReportCard.vue'
+import EmailBindingPromptCard from '@/components/user/profile/EmailBindingPromptCard.vue'
 import { isWeChatWebOAuthEnabled } from '@/api/auth'
 import { useAppStore } from '@/stores/app'
 import { useAuthStore } from '@/stores/auth'
@@ -92,6 +99,15 @@ const wechatOAuthMPEnabled = ref<boolean | undefined>(undefined)
 const oidcOAuthEnabled = ref(false)
 const oidcOAuthProviderName = ref('OIDC')
 const passkeyEnabled = ref(false)
+const bindingsSectionRef = ref<InstanceType<typeof ProfileIdentityBindingsSection> | null>(null)
+
+async function openEmailBinding(): Promise<void> {
+  bindingsSectionRef.value?.openEmailForm()
+  await nextTick()
+  document
+    .querySelector('[data-testid="profile-binding-email-form"]')
+    ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
 
 onMounted(async () => {
   const profileRefresh = authStore.refreshUser().catch((error) => {
