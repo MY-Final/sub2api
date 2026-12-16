@@ -822,7 +822,7 @@ const adminNavItems = computed((): NavItem[] => {
     { path: '/admin/plugins', label: t('nav.plugins'), icon: PluginIcon, featureFlag: flagPluginManagement },
     { path: '/admin/announcements', label: t('nav.announcements'), icon: BellIcon },
     { path: '/admin/email', label: t('nav.email'), icon: MailIcon },
-    { path: '/admin/tickets', label: t('nav.tickets'), icon: TicketIcon, featureFlag: flagTickets },
+    { path: '/admin/tickets', label: t('nav.tickets'), icon: TicketIcon },
     { path: '/admin/proxies', label: t('nav.proxies'), icon: ServerIcon },
     {
       path: '/admin/security-audit',
