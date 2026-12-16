@@ -780,7 +780,38 @@ export default {
       availableQuota: '可转返利额度',
       frozenQuota: '冻结中',
       frozenQuotaHint: '新产生的返利正在冻结期中',
-      totalQuota: '历史返利额度'
+      totalQuota: '历史返利额度',
+      debtQuota: '待抵扣欠款'
+    },
+    rebates: {
+      title: '返利明细',
+      description: '按来源查看每笔返利的计佣基数、费率与冲正状态',
+      empty: '暂无返利明细',
+      loadFailed: '加载返利明细失败',
+      allSources: '全部来源',
+      allStatuses: '全部状态',
+      source: '来源',
+      invitee: '被邀请用户',
+      baseAmount: '计佣基数',
+      rate: '费率',
+      rebateAmount: '返利金额',
+      reversedAmount: '已冲正',
+      status: '状态',
+      time: '时间',
+      previous: '上一页',
+      next: '下一页',
+      pageInfo: '第 {page} / {pages} 页，共 {total} 条',
+      sources: {
+        topup: '充值订单',
+        redeem: '兑换码',
+        admin_credit: '管理员充值',
+        legacy: '历史记录'
+      },
+      statuses: {
+        active: '有效',
+        partial: '部分冲正',
+        reversed: '已冲正'
+      }
     },
     transfer: {
       title: '返利额度转余额',

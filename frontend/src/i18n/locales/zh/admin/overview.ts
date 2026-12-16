@@ -428,7 +428,9 @@ export default {
       errors: {
         loadFailed: '加载邀请返利记录失败',
         AFFILIATE_QUOTA_INSUFFICIENT: '可提取返利额度不足',
-        AFFILIATE_WITHDRAW_AMOUNT_INVALID: '提现金额无效'
+        AFFILIATE_WITHDRAW_AMOUNT_INVALID: '提现金额无效',
+        AFFILIATE_REBATE_NOT_FOUND: '返利记录不存在',
+        AFFILIATE_REVERSE_REASON_REQUIRED: '请填写冲正原因'
       },
       records: {
         search: '搜索',
@@ -454,11 +456,50 @@ export default {
         invitedAt: '邀请时间',
         rebatedAt: '返利时间',
         transferredAt: '提取时间',
-        outflowType: '类型'
+        outflowType: '类型',
+        source: '来源',
+        allSources: '全部来源',
+        allStatuses: '全部状态',
+        status: '状态',
+        statusActive: '有效',
+        statusPartial: '部分冲正',
+        statusReversed: '已冲正',
+        baseAmount: '计佣基数',
+        ratePercent: '费率',
+        reversedAmount: '已冲正',
+        actions: '操作'
       },
       outflowTypes: {
         transfer: '转入余额',
         withdraw: '线下提现'
+      },
+      sources: {
+        topup: '充值订单',
+        redeem: '兑换码',
+        admin_credit: '管理员充值',
+        legacy: '历史记录'
+      },
+      reverse: {
+        button: '冲正',
+        title: '冲正返利',
+        rebateAmount: '返利金额',
+        reversedAmount: '已冲正',
+        pendingAmount: '本次冲正',
+        currentAvailable: '当前可提取',
+        currentFrozen: '冻结中',
+        currentBalance: '账户余额',
+        currentDebt: '待抵扣欠款',
+        hint: '冲正按整笔剩余返利执行：先核减未解冻返利，再依次扣减可提取额度、账户赠送余额；仍未扣回的部分记入待抵扣欠款，由后续返利优先抵扣。',
+        reason: '冲正原因',
+        reasonPlaceholder: '请输入冲正原因（必填）',
+        submit: '确认冲正',
+        submitting: '冲正中...',
+        success: '返利已冲正',
+        replayed: '该记录已冲正，本次未重复扣减',
+        deductedFrozen: '核减冻结返利',
+        deductedAvailable: '扣减可提取额度',
+        deductedBalance: '扣减账户余额',
+        addedDebt: '新增待抵扣欠款'
       },
       withdraw: {
         button: '登记线下提现',

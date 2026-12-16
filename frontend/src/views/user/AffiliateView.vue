@@ -41,6 +41,9 @@
             <p v-if="detail.aff_frozen_quota > 0" class="mt-1 text-xs text-amber-600 dark:text-amber-400">
               {{ t('affiliate.stats.frozenQuota') }}: {{ formatCurrency(detail.aff_frozen_quota) }}
             </p>
+            <p v-if="detail.aff_debt_quota > 0" class="mt-1 text-xs text-rose-600 dark:text-rose-400">
+              {{ t('affiliate.stats.debtQuota') }}: {{ formatCurrency(detail.aff_debt_quota) }}
+            </p>
           </div>
         </div>
 
@@ -134,6 +137,95 @@
             </table>
           </div>
         </div>
+
+        <div class="card p-6">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 class="text-base font-semibold text-gray-900 dark:text-white">{{ t('affiliate.rebates.title') }}</h3>
+              <p class="mt-1 text-sm text-gray-500 dark:text-dark-400">{{ t('affiliate.rebates.description') }}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select v-model="rebateSource" class="input w-full sm:w-36" @change="loadRebates(1)">
+                <option value="">{{ t('affiliate.rebates.allSources') }}</option>
+                <option value="topup">{{ t('affiliate.rebates.sources.topup') }}</option>
+                <option value="redeem">{{ t('affiliate.rebates.sources.redeem') }}</option>
+                <option value="admin_credit">{{ t('affiliate.rebates.sources.admin_credit') }}</option>
+                <option value="legacy">{{ t('affiliate.rebates.sources.legacy') }}</option>
+              </select>
+              <select v-model="rebateStatus" class="input w-full sm:w-32" @change="loadRebates(1)">
+                <option value="">{{ t('affiliate.rebates.allStatuses') }}</option>
+                <option value="active">{{ t('affiliate.rebates.statuses.active') }}</option>
+                <option value="reversed">{{ t('affiliate.rebates.statuses.reversed') }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div v-if="rebateLoading" class="flex justify-center py-6">
+            <div class="h-6 w-6 animate-spin rounded-full border-2 border-primary-500 border-t-transparent"></div>
+          </div>
+          <div v-else-if="rebates.length === 0" class="mt-4 rounded-xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500 dark:border-dark-700 dark:text-dark-400">
+            {{ t('affiliate.rebates.empty') }}
+          </div>
+          <div v-else class="mt-4 overflow-x-auto">
+            <table class="w-full min-w-[820px] text-left text-sm">
+              <thead>
+                <tr class="border-b border-gray-200 text-gray-500 dark:border-dark-700 dark:text-dark-400">
+                  <th class="px-3 py-2 font-medium">{{ t('affiliate.rebates.source') }}</th>
+                  <th class="px-3 py-2 font-medium">{{ t('affiliate.rebates.invitee') }}</th>
+                  <th class="px-3 py-2 font-medium text-right">{{ t('affiliate.rebates.baseAmount') }}</th>
+                  <th class="px-3 py-2 font-medium text-right">{{ t('affiliate.rebates.rate') }}</th>
+                  <th class="px-3 py-2 font-medium text-right">{{ t('affiliate.rebates.rebateAmount') }}</th>
+                  <th class="px-3 py-2 font-medium text-right">{{ t('affiliate.rebates.reversedAmount') }}</th>
+                  <th class="px-3 py-2 font-medium">{{ t('affiliate.rebates.status') }}</th>
+                  <th class="px-3 py-2 font-medium">{{ t('affiliate.rebates.time') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="item in rebates"
+                  :key="item.source_key || `${item.created_at}-${item.rebate_amount}`"
+                  class="border-b border-gray-100 last:border-b-0 dark:border-dark-800"
+                >
+                  <td class="px-3 py-3">
+                    <span class="badge whitespace-nowrap" :class="rebateSourceBadgeClass(item.source_type)">
+                      {{ rebateSourceLabel(item.source_type) }}
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-gray-900 dark:text-white">
+                    {{ item.invitee_email || item.invitee_username || '-' }}
+                  </td>
+                  <td class="px-3 py-3 text-right text-gray-700 dark:text-gray-300">{{ formatCurrency(item.base_amount) }}</td>
+                  <td class="px-3 py-3 text-right text-gray-700 dark:text-gray-300">
+                    {{ item.source_type === 'legacy' ? '-' : formatRate(item.rate_percent) }}
+                  </td>
+                  <td class="px-3 py-3 text-right font-medium text-emerald-600 dark:text-emerald-400">{{ formatCurrency(item.rebate_amount) }}</td>
+                  <td class="px-3 py-3 text-right text-gray-700 dark:text-gray-300">
+                    {{ item.reversed_amount > 0 ? formatCurrency(item.reversed_amount) : '-' }}
+                  </td>
+                  <td class="px-3 py-3">
+                    <span class="badge whitespace-nowrap" :class="rebateStatusBadgeClass(item)">
+                      {{ rebateStatusLabel(item) }}
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-gray-700 dark:text-gray-300">{{ formatDateTime(item.created_at) || '-' }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div v-if="rebateTotal > rebatePageSize" class="mt-4 flex items-center justify-between gap-3">
+              <span class="text-sm text-gray-500 dark:text-dark-400">
+                {{ t('affiliate.rebates.pageInfo', { page: rebatePage, pages: rebatePages, total: rebateTotal }) }}
+              </span>
+              <div class="flex gap-2">
+                <button class="btn btn-secondary btn-sm" :disabled="rebatePage <= 1 || rebateLoading" @click="loadRebates(rebatePage - 1)">
+                  {{ t('affiliate.rebates.previous') }}
+                </button>
+                <button class="btn btn-secondary btn-sm" :disabled="rebatePage >= rebatePages || rebateLoading" @click="loadRebates(rebatePage + 1)">
+                  {{ t('affiliate.rebates.next') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </template>
     </div>
   </AppLayout>
@@ -145,7 +237,7 @@ import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import Icon from '@/components/icons/Icon.vue'
 import userAPI from '@/api/user'
-import type { UserAffiliateDetail } from '@/types'
+import type { AffiliateRebateRecord, UserAffiliateDetail } from '@/types'
 import { useAppStore } from '@/stores/app'
 import { useAuthStore } from '@/stores/auth'
 import { useClipboard } from '@/composables/useClipboard'
@@ -160,6 +252,14 @@ const { copyToClipboard } = useClipboard()
 const loading = ref(true)
 const transferring = ref(false)
 const detail = ref<UserAffiliateDetail | null>(null)
+const rebates = ref<AffiliateRebateRecord[]>([])
+const rebateLoading = ref(false)
+const rebateSource = ref('')
+const rebateStatus = ref('')
+const rebatePage = ref(1)
+const rebatePageSize = 20
+const rebateTotal = ref(0)
+const rebatePages = computed(() => Math.max(1, Math.ceil(rebateTotal.value / rebatePageSize)))
 
 const inviteLink = computed(() => {
   if (!detail.value) return ''
@@ -221,7 +321,70 @@ async function transferQuota(): Promise<void> {
   }
 }
 
+function rebateSourceLabel(sourceType: string): string {
+  switch (sourceType) {
+    case 'topup':
+      return t('affiliate.rebates.sources.topup')
+    case 'redeem':
+      return t('affiliate.rebates.sources.redeem')
+    case 'admin_credit':
+      return t('affiliate.rebates.sources.admin_credit')
+    default:
+      return t('affiliate.rebates.sources.legacy')
+  }
+}
+
+function rebateSourceBadgeClass(sourceType: string): string {
+  switch (sourceType) {
+    case 'topup':
+      return 'badge-primary'
+    case 'redeem':
+      return 'badge-success'
+    case 'admin_credit':
+      return 'badge-warning'
+    default:
+      return 'badge-gray'
+  }
+}
+
+function rebateStatusLabel(item: AffiliateRebateRecord): string {
+  if (item.status === 'reversed') return t('affiliate.rebates.statuses.reversed')
+  if (item.reversed_amount > 0) return t('affiliate.rebates.statuses.partial')
+  return t('affiliate.rebates.statuses.active')
+}
+
+function rebateStatusBadgeClass(item: AffiliateRebateRecord): string {
+  if (item.status === 'reversed') return 'badge-gray'
+  if (item.reversed_amount > 0) return 'badge-warning'
+  return 'badge-primary'
+}
+
+function formatRate(value: number): string {
+  const rounded = Math.round(Number(value || 0) * 100) / 100
+  return `${rounded}%`
+}
+
+async function loadRebates(page = 1): Promise<void> {
+  rebateLoading.value = true
+  rebatePage.value = page
+  try {
+    const res = await userAPI.listAffiliateRebates({
+      page,
+      page_size: rebatePageSize,
+      source_type: rebateSource.value || undefined,
+      status: rebateStatus.value || undefined,
+    })
+    rebates.value = res.items || []
+    rebateTotal.value = res.total || 0
+  } catch (error) {
+    appStore.showError(extractApiErrorMessage(error, t('affiliate.rebates.loadFailed')))
+  } finally {
+    rebateLoading.value = false
+  }
+}
+
 onMounted(() => {
   void loadAffiliateDetail()
+  void loadRebates(1)
 })
 </script>

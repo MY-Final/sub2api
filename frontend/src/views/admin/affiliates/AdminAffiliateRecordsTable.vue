@@ -9,6 +9,30 @@
           </div>
           <input v-model="filters.start_at" type="date" class="input w-full sm:w-44" :title="t('admin.affiliates.records.startAt')" @change="reloadFromFirstPage" />
           <input v-model="filters.end_at" type="date" class="input w-full sm:w-44" :title="t('admin.affiliates.records.endAt')" @change="reloadFromFirstPage" />
+          <select
+            v-if="props.type === 'rebates'"
+            v-model="filters.source_type"
+            class="input w-full sm:w-40"
+            :title="t('admin.affiliates.records.source')"
+            @change="reloadFromFirstPage"
+          >
+            <option value="">{{ t('admin.affiliates.records.allSources') }}</option>
+            <option value="topup">{{ t('admin.affiliates.sources.topup') }}</option>
+            <option value="redeem">{{ t('admin.affiliates.sources.redeem') }}</option>
+            <option value="admin_credit">{{ t('admin.affiliates.sources.admin_credit') }}</option>
+            <option value="legacy">{{ t('admin.affiliates.sources.legacy') }}</option>
+          </select>
+          <select
+            v-if="props.type === 'rebates'"
+            v-model="filters.status"
+            class="input w-full sm:w-36"
+            :title="t('admin.affiliates.records.status')"
+            @change="reloadFromFirstPage"
+          >
+            <option value="">{{ t('admin.affiliates.records.allStatuses') }}</option>
+            <option value="active">{{ t('admin.affiliates.records.statusActive') }}</option>
+            <option value="reversed">{{ t('admin.affiliates.records.statusReversed') }}</option>
+          </select>
           <button class="btn btn-secondary px-2 md:px-3" :disabled="loading" :title="t('common.refresh')" @click="loadRecords">
             <Icon name="refresh" size="md" :class="loading ? 'animate-spin' : ''" />
           </button>
@@ -95,6 +119,39 @@
           <template #cell-rebate_amount="{ row }">
             <AmountText :value="row.rebate_amount" strong />
           </template>
+          <template #cell-source_type="{ row }">
+            <span class="badge whitespace-nowrap" :class="sourceBadgeClass(row.source_type)">
+              {{ sourceLabel(row.source_type) }}
+            </span>
+          </template>
+          <template #cell-base_amount="{ row }">
+            <AmountText :value="row.base_amount" />
+          </template>
+          <template #cell-rate_percent="{ row }">
+            <span class="text-sm text-gray-700 dark:text-gray-300">
+              {{ row.source_type === 'legacy' ? '-' : formatPercent(row.rate_percent) }}
+            </span>
+          </template>
+          <template #cell-reversed_amount="{ row }">
+            <AmountText v-if="row.reversed_amount > 0" :value="row.reversed_amount" />
+            <span v-else class="text-sm text-gray-400 dark:text-dark-500">-</span>
+          </template>
+          <template #cell-status="{ row }">
+            <span class="badge whitespace-nowrap" :class="statusBadgeClass(row)">
+              {{ statusLabel(row) }}
+            </span>
+          </template>
+          <template #cell-actions="{ row }">
+            <button
+              v-if="canReverse(row)"
+              type="button"
+              class="btn btn-danger btn-sm whitespace-nowrap"
+              @click="openReverse(row)"
+            >
+              {{ t('admin.affiliates.reverse.button') }}
+            </button>
+            <span v-else class="text-sm text-gray-400 dark:text-dark-500">-</span>
+          </template>
           <template #cell-action="{ row }">
             <span :class="['badge whitespace-nowrap', row.action === 'withdraw' ? 'badge-warning' : 'badge-primary']">
               {{ outflowTypeLabel(row.action) }}
@@ -165,6 +222,85 @@
         </div>
       </div>
     </BaseDialog>
+
+    <BaseDialog
+      :show="reverseDialog"
+      :title="t('admin.affiliates.reverse.title')"
+      width="normal"
+      @close="closeReverse"
+    >
+      <div v-if="reverseTarget" class="space-y-4">
+        <div class="rounded-lg border border-gray-100 bg-gray-50 p-4 dark:border-dark-700 dark:bg-dark-800">
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-sm text-gray-900 dark:text-white">#{{ reverseTarget.rebate_id }}</span>
+            <span class="badge" :class="sourceBadgeClass(reverseTarget.source_type)">{{ sourceLabel(reverseTarget.source_type) }}</span>
+          </div>
+          <div class="mt-1 text-sm text-gray-700 dark:text-gray-300">
+            {{ reverseTarget.inviter_email || reverseTarget.inviter_username || `#${reverseTarget.inviter_id}` }}
+            <span class="mx-1 text-gray-400">→</span>
+            {{ reverseTarget.invitee_email || reverseTarget.invitee_username || (reverseTarget.invitee_id ? `#${reverseTarget.invitee_id}` : '-') }}
+          </div>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-3">
+          <OverviewStat :label="t('admin.affiliates.reverse.rebateAmount')" :value="'$' + formatAmount(reverseTarget.rebate_amount)" />
+          <OverviewStat :label="t('admin.affiliates.reverse.reversedAmount')" :value="'$' + formatAmount(reverseTarget.reversed_amount)" />
+          <OverviewStat :label="t('admin.affiliates.reverse.pendingAmount')" :value="'$' + formatAmount(reverseTarget.rebate_amount - reverseTarget.reversed_amount)" />
+        </div>
+
+        <div v-if="reverseOverviewLoading" class="flex justify-center py-3">
+          <div class="h-5 w-5 animate-spin rounded-full border-2 border-primary-500 border-t-transparent"></div>
+        </div>
+        <div v-else-if="reverseOverview" class="grid gap-3 sm:grid-cols-2">
+          <OverviewStat :label="t('admin.affiliates.reverse.currentAvailable')" :value="'$' + formatAmount(reverseOverview.available_quota)" />
+          <OverviewStat :label="t('admin.affiliates.reverse.currentFrozen')" :value="'$' + formatAmount(reverseOverview.frozen_quota)" />
+          <OverviewStat :label="t('admin.affiliates.reverse.currentBalance')" :value="'$' + formatAmount(reverseOverview.balance)" />
+          <OverviewStat :label="t('admin.affiliates.reverse.currentDebt')" :value="'$' + formatAmount(reverseOverview.debt_quota)" />
+        </div>
+
+        <div v-if="reverseResult" class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900/40 dark:bg-amber-900/20 dark:text-amber-200">
+          <p class="font-medium">
+            {{ reverseResult.replayed ? t('admin.affiliates.reverse.replayed') : t('admin.affiliates.reverse.success') }}
+          </p>
+          <ul class="mt-2 space-y-1">
+            <li>{{ t('admin.affiliates.reverse.deductedFrozen') }}: {{ formatCurrency(reverseResult.deducted_frozen) }}</li>
+            <li>{{ t('admin.affiliates.reverse.deductedAvailable') }}: {{ formatCurrency(reverseResult.deducted_available) }}</li>
+            <li>{{ t('admin.affiliates.reverse.deductedBalance') }}: {{ formatCurrency(reverseResult.deducted_balance) }}</li>
+            <li>{{ t('admin.affiliates.reverse.addedDebt') }}: {{ formatCurrency(reverseResult.added_debt) }}</li>
+          </ul>
+        </div>
+
+        <template v-else>
+          <p class="text-sm text-amber-600 dark:text-amber-400">{{ t('admin.affiliates.reverse.hint') }}</p>
+          <div>
+            <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ t('admin.affiliates.reverse.reason') }}</label>
+            <textarea
+              v-model="reverseReason"
+              rows="3"
+              class="input w-full"
+              :placeholder="t('admin.affiliates.reverse.reasonPlaceholder')"
+            ></textarea>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" class="btn btn-secondary" :disabled="reverseSubmitting" @click="closeReverse">
+              {{ t('common.cancel') }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger"
+              :disabled="reverseSubmitting || !reverseReason.trim()"
+              @click="submitReverse"
+            >
+              {{ reverseSubmitting ? t('admin.affiliates.reverse.submitting') : t('admin.affiliates.reverse.submit') }}
+            </button>
+          </div>
+        </template>
+
+        <div v-if="reverseResult" class="flex justify-end">
+          <button type="button" class="btn btn-secondary" @click="closeReverse">{{ t('common.close') }}</button>
+        </div>
+      </div>
+    </BaseDialog>
   </AppLayout>
 </template>
 
@@ -181,10 +317,10 @@ import OrderStatusBadge from '@/components/payment/OrderStatusBadge.vue'
 import AffiliateOfflineWithdrawDialog from './AffiliateOfflineWithdrawDialog.vue'
 import type { Column } from '@/components/common/types'
 import { useAppStore } from '@/stores/app'
-import { affiliatesAPI, type AffiliateInviteRecord, type AffiliateRebateRecord, type AffiliateTransferRecord, type AffiliateUserOverview, type ListAffiliateRecordsParams } from '@/api/admin/affiliates'
+import { affiliatesAPI, type AffiliateInviteRecord, type AffiliateRebateRecord, type AffiliateReverseResult, type AffiliateTransferRecord, type AffiliateUserOverview, type ListAffiliateRecordsParams } from '@/api/admin/affiliates'
 import type { PaginatedResponse } from '@/types'
 import { extractI18nErrorMessage } from '@/utils/apiError'
-import { formatDateTime as formatDisplayDateTime } from '@/utils/format'
+import { formatCurrency, formatDateTime as formatDisplayDateTime } from '@/utils/format'
 
 type RecordType = 'invites' | 'rebates' | 'transfers'
 type AffiliateRecord = AffiliateInviteRecord | AffiliateRebateRecord | AffiliateTransferRecord
@@ -197,12 +333,20 @@ const { t } = useI18n()
 const appStore = useAppStore()
 const loading = ref(false)
 const records = ref<AffiliateRecord[]>([])
-const filters = reactive({ search: '', start_at: '', end_at: '' })
+const filters = reactive({ search: '', start_at: '', end_at: '', source_type: '', status: '' })
 const pagination = reactive({ page: 1, page_size: 20, total: 0 })
 const overviewDialog = ref(false)
 const overviewLoading = ref(false)
 const selectedOverview = ref<AffiliateUserOverview | null>(null)
 const withdrawDialog = ref(false)
+const reverseDialog = ref(false)
+const reverseTarget = ref<AffiliateRebateRecord | null>(null)
+const reverseReason = ref('')
+const reverseSubmitting = ref(false)
+const reverseResult = ref<AffiliateReverseResult | null>(null)
+const reverseOverview = ref<AffiliateUserOverview | null>(null)
+const reverseOverviewLoading = ref(false)
+const reverseIdempotencyKey = ref('')
 let debounceTimer: ReturnType<typeof setTimeout> | null = null
 
 const columns = computed<Column[]>(() => {
@@ -218,14 +362,16 @@ const columns = computed<Column[]>(() => {
   if (props.type === 'rebates') {
     return [
       { key: 'order', label: t('admin.affiliates.records.order'), sortable: true },
+      { key: 'source_type', label: t('admin.affiliates.records.source'), sortable: true },
       { key: 'inviter', label: t('admin.affiliates.records.inviter'), sortable: true },
       { key: 'invitee', label: t('admin.affiliates.records.invitee'), sortable: true },
-      { key: 'order_amount', label: t('admin.affiliates.records.orderAmount'), sortable: true },
-      { key: 'pay_amount', label: t('admin.affiliates.records.payAmount'), sortable: true },
+      { key: 'base_amount', label: t('admin.affiliates.records.baseAmount'), sortable: true },
+      { key: 'rate_percent', label: t('admin.affiliates.records.ratePercent') },
       { key: 'rebate_amount', label: t('admin.affiliates.records.rebateAmount') },
-      { key: 'payment_type', label: t('admin.affiliates.records.paymentType'), sortable: true },
-      { key: 'order_status', label: t('admin.affiliates.records.orderStatus'), sortable: true },
+      { key: 'reversed_amount', label: t('admin.affiliates.records.reversedAmount'), sortable: true },
+      { key: 'status', label: t('admin.affiliates.records.status'), sortable: true },
       { key: 'created_at', label: t('admin.affiliates.records.rebatedAt'), sortable: true },
+      { key: 'actions', label: t('admin.affiliates.records.actions') },
     ]
   }
   return [
@@ -279,6 +425,8 @@ function buildParams(): ListAffiliateRecordsParams {
     sort_by: sortState.sort_by,
     sort_order: sortState.sort_order,
     timezone: userTimezone(),
+    source_type: filters.source_type || undefined,
+    status: filters.status || undefined,
   }
 }
 
@@ -336,6 +484,104 @@ function handleSort(key: string, order: 'asc' | 'desc') {
 function handleWithdrawSuccess() {
   withdrawDialog.value = false
   reloadFromFirstPage()
+}
+
+function sourceLabel(sourceType: string | null | undefined): string {
+  switch (sourceType) {
+    case 'topup':
+      return t('admin.affiliates.sources.topup')
+    case 'redeem':
+      return t('admin.affiliates.sources.redeem')
+    case 'admin_credit':
+      return t('admin.affiliates.sources.admin_credit')
+    default:
+      return t('admin.affiliates.sources.legacy')
+  }
+}
+
+function sourceBadgeClass(sourceType: string | null | undefined): string {
+  switch (sourceType) {
+    case 'topup':
+      return 'badge-primary'
+    case 'redeem':
+      return 'badge-success'
+    case 'admin_credit':
+      return 'badge-warning'
+    default:
+      return 'badge-gray'
+  }
+}
+
+function statusLabel(row: AffiliateRebateRecord): string {
+  if (row.status === 'reversed') return t('admin.affiliates.records.statusReversed')
+  if (row.reversed_amount > 0) return t('admin.affiliates.records.statusPartial')
+  return t('admin.affiliates.records.statusActive')
+}
+
+function statusBadgeClass(row: AffiliateRebateRecord): string {
+  if (row.status === 'reversed') return 'badge-gray'
+  if (row.reversed_amount > 0) return 'badge-warning'
+  return 'badge-primary'
+}
+
+function canReverse(row: AffiliateRebateRecord): boolean {
+  return row.rebate_id != null && row.status !== 'reversed' && row.rebate_amount - row.reversed_amount > 0.000000001
+}
+
+function newIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
+
+function closeReverse() {
+  if (reverseSubmitting.value) return
+  reverseDialog.value = false
+  reverseTarget.value = null
+  reverseReason.value = ''
+  reverseResult.value = null
+  reverseOverview.value = null
+  reverseOverviewLoading.value = false
+  reverseIdempotencyKey.value = ''
+}
+
+async function openReverse(row: AffiliateRebateRecord) {
+  if (!canReverse(row)) return
+  reverseTarget.value = row
+  reverseReason.value = ''
+  reverseResult.value = null
+  reverseOverview.value = null
+  reverseIdempotencyKey.value = newIdempotencyKey()
+  reverseDialog.value = true
+  reverseOverviewLoading.value = true
+  try {
+    reverseOverview.value = await affiliatesAPI.getUserOverview(row.inviter_id)
+  } catch {
+    reverseOverview.value = null
+  } finally {
+    reverseOverviewLoading.value = false
+  }
+}
+
+async function submitReverse() {
+  const target = reverseTarget.value
+  const reason = reverseReason.value.trim()
+  if (!target || target.rebate_id == null || !reason || reverseSubmitting.value) return
+  reverseSubmitting.value = true
+  try {
+    reverseResult.value = await affiliatesAPI.reverseRebate(target.rebate_id, reason, reverseIdempotencyKey.value)
+    appStore.showSuccess(
+      reverseResult.value.replayed
+        ? t('admin.affiliates.reverse.replayed')
+        : t('admin.affiliates.reverse.success'),
+    )
+    reloadFromFirstPage()
+  } catch (error) {
+    appStore.showError(extractI18nErrorMessage(error, t, 'admin.affiliates.errors', t('common.error')))
+  } finally {
+    reverseSubmitting.value = false
+  }
 }
 
 function outflowTypeLabel(action: string | null | undefined): string {

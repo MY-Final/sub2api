@@ -776,7 +776,38 @@ export default {
       availableQuota: 'Available Rebate Quota',
       frozenQuota: 'Frozen',
       frozenQuotaHint: 'Recently earned rebates pending release',
-      totalQuota: 'Historical Rebate Quota'
+      totalQuota: 'Historical Rebate Quota',
+      debtQuota: 'Outstanding Debt'
+    },
+    rebates: {
+      title: 'Rebate Details',
+      description: 'Review rebate base, rate, and reversal status by source',
+      empty: 'No rebate records',
+      loadFailed: 'Failed to load rebate details',
+      allSources: 'All sources',
+      allStatuses: 'All statuses',
+      source: 'Source',
+      invitee: 'Invitee',
+      baseAmount: 'Rebate Base',
+      rate: 'Rate',
+      rebateAmount: 'Rebate Amount',
+      reversedAmount: 'Reversed',
+      status: 'Status',
+      time: 'Time',
+      previous: 'Previous',
+      next: 'Next',
+      pageInfo: 'Page {page} / {pages}, {total} records',
+      sources: {
+        topup: 'Recharge order',
+        redeem: 'Redeem code',
+        admin_credit: 'Admin recharge',
+        legacy: 'Legacy record'
+      },
+      statuses: {
+        active: 'Active',
+        partial: 'Partially reversed',
+        reversed: 'Reversed'
+      }
     },
     transfer: {
       title: 'Transfer Rebate Quota',

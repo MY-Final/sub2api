@@ -428,7 +428,9 @@ export default {
       errors: {
         loadFailed: 'Failed to load affiliate records',
         AFFILIATE_QUOTA_INSUFFICIENT: 'Insufficient available affiliate quota',
-        AFFILIATE_WITHDRAW_AMOUNT_INVALID: 'Invalid withdrawal amount'
+        AFFILIATE_WITHDRAW_AMOUNT_INVALID: 'Invalid withdrawal amount',
+        AFFILIATE_REBATE_NOT_FOUND: 'Affiliate rebate not found',
+        AFFILIATE_REVERSE_REASON_REQUIRED: 'Reverse reason is required'
       },
       records: {
         search: 'Search',
@@ -454,11 +456,50 @@ export default {
         invitedAt: 'Invited At',
         rebatedAt: 'Rebated At',
         transferredAt: 'Transferred At',
-        outflowType: 'Type'
+        outflowType: 'Type',
+        source: 'Source',
+        allSources: 'All sources',
+        allStatuses: 'All statuses',
+        status: 'Status',
+        statusActive: 'Active',
+        statusPartial: 'Partially reversed',
+        statusReversed: 'Reversed',
+        baseAmount: 'Rebate Base',
+        ratePercent: 'Rate',
+        reversedAmount: 'Reversed',
+        actions: 'Actions'
       },
       outflowTypes: {
         transfer: 'To Balance',
         withdraw: 'Offline Withdrawal'
+      },
+      sources: {
+        topup: 'Recharge order',
+        redeem: 'Redeem code',
+        admin_credit: 'Admin recharge',
+        legacy: 'Legacy record'
+      },
+      reverse: {
+        button: 'Reverse',
+        title: 'Reverse Affiliate Rebate',
+        rebateAmount: 'Rebate amount',
+        reversedAmount: 'Reversed',
+        pendingAmount: 'To reverse',
+        currentAvailable: 'Available quota',
+        currentFrozen: 'Frozen quota',
+        currentBalance: 'Account balance',
+        currentDebt: 'Outstanding debt',
+        hint: 'Reversal applies to the remaining rebate amount: unreleased frozen rebate is cancelled first, then available quota and bonus balance are deducted; any remaining amount is recorded as debt and offset by future rebates.',
+        reason: 'Reason',
+        reasonPlaceholder: 'Enter the reversal reason (required)',
+        submit: 'Confirm reversal',
+        submitting: 'Reversing...',
+        success: 'Rebate reversed',
+        replayed: 'This rebate was already reversed; nothing was deducted again',
+        deductedFrozen: 'Cancelled frozen rebate',
+        deductedAvailable: 'Deducted available quota',
+        deductedBalance: 'Deducted account balance',
+        addedDebt: 'Added outstanding debt'
       },
       withdraw: {
         button: 'Record Offline Withdrawal',

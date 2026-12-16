@@ -17,6 +17,8 @@ import type {
   UserAuthProvider,
   UserAffiliateDetail,
   AffiliateTransferResponse,
+  AffiliateRebateRecord,
+  PaginatedResponse,
   PlatformQuotasResponse,
 } from '@/types'
 
@@ -187,6 +189,36 @@ export async function transferAffiliateQuota(): Promise<AffiliateTransferRespons
   return data
 }
 
+export interface UserAffiliateRebateParams {
+  page?: number
+  page_size?: number
+  source_type?: string
+  status?: string
+  start_at?: string
+  end_at?: string
+  timezone?: string
+}
+
+export async function listAffiliateRebates(
+  params: UserAffiliateRebateParams = {},
+): Promise<PaginatedResponse<AffiliateRebateRecord>> {
+  const { data } = await apiClient.get<PaginatedResponse<AffiliateRebateRecord>>(
+    '/user/aff/rebates',
+    {
+      params: {
+        page: params.page ?? 1,
+        page_size: params.page_size ?? 20,
+        source_type: params.source_type || undefined,
+        status: params.status || undefined,
+        start_at: params.start_at || undefined,
+        end_at: params.end_at || undefined,
+        timezone: params.timezone || undefined,
+      },
+    },
+  )
+  return data
+}
+
 export interface CheckinRecord {
   checkin_date: string
   amount: number
@@ -242,6 +274,7 @@ export const userAPI = {
   startOAuthBinding,
   getAffiliateDetail,
   transferAffiliateQuota,
+  listAffiliateRebates,
   getCheckinStatus,
   checkin,
   getMyPlatformQuotas,

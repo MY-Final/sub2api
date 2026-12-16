@@ -32,6 +32,8 @@ export interface ListAffiliateRecordsParams {
   sort_by?: string
   sort_order?: 'asc' | 'desc'
   timezone?: string
+  source_type?: string
+  status?: string
 }
 
 export interface AffiliateInviteRecord {
@@ -52,6 +54,12 @@ export interface AffiliateInviteRecord {
  * was deleted.
  */
 export interface AffiliateRebateRecord {
+  rebate_id: number | null
+  source_type: string
+  source_id: number | null
+  source_key: string
+  base_amount: number
+  rate_percent: number
   order_id: number | null
   out_trade_no: string
   inviter_id: number
@@ -63,9 +71,32 @@ export interface AffiliateRebateRecord {
   order_amount: number | null
   pay_amount: number | null
   rebate_amount: number
+  reversed_amount: number
+  status: string
+  reversed_at?: string | null
+  reverse_reason?: string
   payment_type: string
   order_status: string
   created_at: string
+}
+
+export interface AffiliateReverseResult {
+  rebate_id: number
+  status: string
+  rebate_amount: number
+  reversed_delta: number
+  reversed_total: number
+  remaining_amount: number
+  deducted_frozen: number
+  deducted_available: number
+  deducted_balance: number
+  added_debt: number
+  replayed: boolean
+  available_after: number
+  frozen_after: number
+  debt_after: number
+  balance_after: number
+  reversed_at?: string | null
 }
 
 /** transfer = user moved quota into balance; withdraw = admin-recorded offline withdrawal. */
@@ -116,6 +147,9 @@ export interface AffiliateUserOverview {
   invited_count: number
   rebated_invitee_count: number
   available_quota: number
+  frozen_quota: number
+  balance: number
+  debt_quota: number
   history_quota: number
 }
 
@@ -203,6 +237,8 @@ function recordParams(params: ListAffiliateRecordsParams = {}) {
     sort_by: params.sort_by || undefined,
     sort_order: params.sort_order || undefined,
     timezone: params.timezone || undefined,
+    source_type: params.source_type || undefined,
+    status: params.status || undefined,
   }
 }
 
@@ -232,6 +268,19 @@ export async function listTransferRecords(
   const { data } = await apiClient.get<PaginatedResponse<AffiliateTransferRecord>>(
     '/admin/affiliates/transfers',
     { params: recordParams(params) },
+  )
+  return data
+}
+
+export async function reverseRebate(
+  rebateId: number,
+  reason: string,
+  idempotencyKey?: string,
+): Promise<AffiliateReverseResult> {
+  const { data } = await apiClient.post<AffiliateReverseResult>(
+    `/admin/affiliates/rebates/${rebateId}/reverse`,
+    { reason },
+    idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined,
   )
   return data
 }
@@ -275,6 +324,7 @@ export const affiliatesAPI = {
   listInviteRecords,
   listRebateRecords,
   listTransferRecords,
+  reverseRebate,
   getUserOverview,
   withdrawUserQuota,
 }

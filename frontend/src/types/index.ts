@@ -165,10 +165,41 @@ export interface UserAffiliateDetail {
   aff_count: number
   aff_quota: number
   aff_frozen_quota: number
+  aff_debt_quota: number
   aff_history_quota: number
   /** 当前用户作为邀请人时实际生效的返利比例（专属覆盖全局）。0-100。 */
   effective_rebate_rate_percent: number
   invitees: AffiliateInvitee[]
+}
+
+export type AffiliateRebateSourceType = 'topup' | 'redeem' | 'admin_credit' | 'legacy'
+export type AffiliateRebateStatus = 'active' | 'reversed'
+
+export interface AffiliateRebateRecord {
+  rebate_id: number | null
+  source_type: AffiliateRebateSourceType | string
+  source_id: number | null
+  source_key: string
+  base_amount: number
+  rate_percent: number
+  order_id: number | null
+  out_trade_no: string
+  inviter_id: number
+  inviter_email: string
+  inviter_username: string
+  invitee_id: number | null
+  invitee_email: string
+  invitee_username: string
+  rebate_amount: number
+  reversed_amount: number
+  status: AffiliateRebateStatus | string
+  reversed_at?: string | null
+  reverse_reason?: string
+  order_amount?: number | null
+  pay_amount?: number | null
+  payment_type?: string
+  order_status?: string
+  created_at: string
 }
 
 export interface AffiliateTransferResponse {
