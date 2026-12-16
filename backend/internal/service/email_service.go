@@ -109,18 +109,54 @@ type EmailService struct {
 	settingRepo              SettingRepository
 	cache                    EmailCache
 	notificationEmailService *NotificationEmailService
+	statisticsRepo           EmailSendStatisticsRepository
+	smtpMailer               EmailSMTPMailer
+	resendClient             ResendClient
+	now                      func() time.Time
 }
 
 // NewEmailService 创建邮件服务实例
 func NewEmailService(settingRepo SettingRepository, cache EmailCache) *EmailService {
 	return &EmailService{
-		settingRepo: settingRepo,
-		cache:       cache,
+		settingRepo:  settingRepo,
+		cache:        cache,
+		smtpMailer:   defaultEmailSMTPMailer{},
+		resendClient: NewHTTPResendClient(nil),
+		now:          time.Now,
 	}
 }
 
 func (s *EmailService) SetNotificationEmailService(notificationEmailService *NotificationEmailService) {
 	s.notificationEmailService = notificationEmailService
+}
+
+func NewEmailServiceWithStatistics(settingRepo SettingRepository, cache EmailCache, statisticsRepo EmailSendStatisticsRepository) *EmailService {
+	svc := NewEmailService(settingRepo, cache)
+	svc.SetEmailSendStatisticsRepository(statisticsRepo)
+	return svc
+}
+
+func (s *EmailService) SetEmailSendStatisticsRepository(statisticsRepo EmailSendStatisticsRepository) {
+	s.statisticsRepo = statisticsRepo
+}
+
+func (s *EmailService) SetResendClient(resendClient ResendClient) {
+	if resendClient != nil {
+		s.resendClient = resendClient
+	}
+}
+
+func (s *EmailService) SetSMTPMailer(smtpMailer EmailSMTPMailer) {
+	if smtpMailer != nil {
+		s.smtpMailer = smtpMailer
+	}
+}
+
+func (s *EmailService) currentTime() time.Time {
+	if s != nil && s.now != nil {
+		return s.now()
+	}
+	return time.Now()
 }
 
 func firstEmailLocale(locales []string) string {
@@ -143,6 +179,9 @@ func emailRecipientName(email string) string {
 
 // GetSMTPConfig 从数据库获取SMTP配置
 func (s *EmailService) GetSMTPConfig(ctx context.Context) (*SMTPConfig, error) {
+	if s == nil || s.settingRepo == nil {
+		return nil, ErrEmailNotConfigured
+	}
 	keys := []string{
 		SettingKeySMTPHost,
 		SettingKeySMTPPort,
@@ -185,11 +224,7 @@ func (s *EmailService) GetSMTPConfig(ctx context.Context) (*SMTPConfig, error) {
 
 // SendEmail 发送邮件（使用数据库中保存的配置）
 func (s *EmailService) SendEmail(ctx context.Context, to, subject, body string) error {
-	config, err := s.GetSMTPConfig(ctx)
-	if err != nil {
-		return err
-	}
-	return s.SendEmailWithConfig(config, to, subject, body)
+	return s.deliverEmail(ctx, EmailPurposeNotification, to, subject, body)
 }
 
 const smtpDialTimeout = 10 * time.Second
@@ -197,12 +232,16 @@ const smtpIOTimeout = 20 * time.Second
 
 // SendEmailWithConfig 使用指定配置发送邮件
 func (s *EmailService) SendEmailWithConfig(config *SMTPConfig, to, subject, body string) error {
+	return sendSMTPWithConfig(config, to, subject, body)
+}
+
+func sendSMTPWithConfig(config *SMTPConfig, to, subject, body string) error {
 	message, err := buildSMTPMessage(config, to, subject, body)
 	if err != nil {
 		return err
 	}
 
-	client, err := s.connectSMTP(config)
+	client, err := connectSMTP(config)
 	if err != nil {
 		return err
 	}
@@ -253,7 +292,7 @@ func smtpTLSConfig(host string) *tls.Config {
 //     两种方式都无法建立加密连接时报错，绝不明文继续。
 //   - UseTLS=false：明文连接后若服务器支持 STARTTLS 则机会式升级，
 //     与 smtp.SendMail 的默认行为一致。
-func (s *EmailService) connectSMTP(config *SMTPConfig) (*smtp.Client, error) {
+func connectSMTP(config *SMTPConfig) (*smtp.Client, error) {
 	addr := fmt.Sprintf("%s:%d", config.Host, config.Port)
 	dialer := &net.Dialer{Timeout: smtpDialTimeout}
 	tlsConfig := smtpTLSConfig(config.Host)
@@ -269,15 +308,15 @@ func (s *EmailService) connectSMTP(config *SMTPConfig) (*smtp.Client, error) {
 		}
 		// SMTP 服务器先发问候语：明文问候会让 TLS 握手立刻返回
 		// RecordHeaderError，据此可靠判定对端期望 STARTTLS。
-		return s.connectSMTPStartTLS(dialer, addr, config.Host, tlsConfig, true)
+		return connectSMTPStartTLS(dialer, addr, config.Host, tlsConfig, true)
 	}
 
-	return s.connectSMTPStartTLS(dialer, addr, config.Host, tlsConfig, false)
+	return connectSMTPStartTLS(dialer, addr, config.Host, tlsConfig, false)
 }
 
 // connectSMTPStartTLS 建立明文连接并按需升级 STARTTLS。
 // mandatory 为 true 时服务器必须支持 STARTTLS，否则报错。
-func (s *EmailService) connectSMTPStartTLS(dialer *net.Dialer, addr, host string, tlsConfig *tls.Config, mandatory bool) (*smtp.Client, error) {
+func connectSMTPStartTLS(dialer *net.Dialer, addr, host string, tlsConfig *tls.Config, mandatory bool) (*smtp.Client, error) {
 	conn, err := dialer.Dial("tcp", addr)
 	if err != nil {
 		return nil, fmt.Errorf("smtp dial: %w", err)
@@ -476,7 +515,7 @@ func (s *EmailService) buildVerifyCodeEmailBody(code, siteName string) string {
 // 与 SendEmailWithConfig 共用 connectSMTP 建连（含 STARTTLS 升级逻辑），
 // 避免出现"测试连接失败但实际发信成功"的不一致。
 func (s *EmailService) TestSMTPConnectionWithConfig(config *SMTPConfig) error {
-	client, err := s.connectSMTP(config)
+	client, err := connectSMTP(config)
 	if err != nil {
 		return fmt.Errorf("smtp connection failed: %w", err)
 	}

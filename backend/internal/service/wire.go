@@ -53,6 +53,10 @@ func ProvideEmailQueueService(emailService *EmailService) *EmailQueueService {
 	return NewEmailQueueService(emailService, 3)
 }
 
+func ProvideEmailService(settingRepo SettingRepository, cache EmailCache, statisticsRepo EmailSendStatisticsRepository) *EmailService {
+	return NewEmailServiceWithStatistics(settingRepo, cache, statisticsRepo)
+}
+
 // ProvideAuthService wires the optional captcha providers into AuthService while
 // keeping NewAuthService's public constructor compatible with existing tests.
 func ProvideAuthService(
@@ -953,7 +957,7 @@ var ProviderSet = wire.NewSet(
 	ProvideOpsAlertEvaluatorService,
 	ProvideOpsCleanupService,
 	ProvideOpsScheduledReportService,
-	NewEmailService,
+	ProvideEmailService,
 	NewNotificationEmailService,
 	ProvideEmailQueueService,
 	NewTurnstileService,

@@ -221,6 +221,7 @@ export default {
     contentModeration: '内容审计',
     promptAudit: '提示词审计',
     auditLogs: '操作日志',
+    email: '邮件中心',
   },
 
   // Auth

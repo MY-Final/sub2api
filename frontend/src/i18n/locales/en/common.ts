@@ -221,6 +221,7 @@ export default {
     contentModeration: 'Content Moderation',
     promptAudit: 'Prompt Audit',
     auditLogs: 'Audit Logs',
+    email: 'Email Center',
   },
 
   // Auth

@@ -78,6 +78,8 @@ func RegisterAdminRoutes(
 		// 系统设置
 		registerSettingsRoutes(admin, h, stepUpAuth)
 
+		registerEmailAdminRoutes(admin, h)
+
 		// 数据管理
 		registerDataManagementRoutes(admin, h, stepUpAuth)
 
@@ -132,6 +134,26 @@ func RegisterAdminRoutes(
 
 		// 操作审计日志
 		registerAuditLogRoutes(admin, h, stepUpAuth)
+	}
+}
+
+func registerEmailAdminRoutes(admin *gin.RouterGroup, h *handler.Handlers) {
+	email := admin.Group("/email")
+	{
+		email.GET("/templates", h.Admin.Email.ListTemplates)
+		email.GET("/templates/:key", h.Admin.Email.GetTemplate)
+		email.PUT("/templates/:key", h.Admin.Email.UpdateTemplate)
+		email.POST("/templates/:key/restore", h.Admin.Email.RestoreTemplate)
+		email.POST("/templates/:key/preview", h.Admin.Email.PreviewTemplate)
+		email.GET("/layout", h.Admin.Email.GetLayout)
+		email.PUT("/layout", h.Admin.Email.UpdateLayout)
+		email.GET("/routing", h.Admin.Email.GetRouting)
+		email.PUT("/routing", h.Admin.Email.UpdateRouting)
+		email.GET("/resend/config", h.Admin.Email.GetResendConfig)
+		email.PUT("/resend/config", h.Admin.Email.UpdateResendConfig)
+		email.GET("/resend/quota", h.Admin.Email.GetResendQuota)
+		email.PUT("/resend/quota", h.Admin.Email.UpdateResendQuota)
+		email.GET("/statistics", h.Admin.Email.GetStatistics)
 	}
 }
 
