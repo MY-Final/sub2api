@@ -698,7 +698,7 @@ export default {
         tablePageSizeOptionsFormatError: '可选每页条数格式无效，请输入 {min}-{max} 之间的整数并用英文逗号分隔',
         customEndpoints: {
           title: '自定义端点',
-          description: '添加额外的 API 端点地址，用户可在「API Keys」页面快速复制',
+          description: '以数组形式保存额外 API 端点，用户可在「API 密钥」页面查看并点击复制；端点介绍会显示在列表下方。最多 10 个。',
           itemLabel: '端点 #{n}',
           name: '名称',
           namePlaceholder: '如：OpenAI Compatible',

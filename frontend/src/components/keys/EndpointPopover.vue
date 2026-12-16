@@ -31,6 +31,10 @@ const allEndpoints = computed(() => {
   return items
 })
 
+const endpointNotices = computed(() => [...new Set(
+  allEndpoints.value.map((item) => item.description.trim()).filter(Boolean),
+)])
+
 async function copy(url: string) {
   const success = await copyToClipboard(url, t('keys.endpoints.copied'))
   if (!success) return
@@ -64,7 +68,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-if="allEndpoints.length > 0" class="flex flex-wrap gap-2">
+  <div v-if="allEndpoints.length > 0" class="space-y-2">
+    <div class="flex flex-wrap gap-2">
     <div
       v-for="(item, index) in allEndpoints"
       :key="index"
@@ -136,6 +141,18 @@ onBeforeUnmount(() => {
           </svg>
         </a>
       </div>
+    </div>
+    </div>
+    <div
+      v-for="notice in endpointNotices"
+      :key="notice"
+      data-testid="endpoint-notice"
+      class="flex items-center gap-1.5 rounded-lg bg-gray-50 px-2.5 py-1.5 text-xs text-gray-500 dark:bg-dark-800 dark:text-gray-400"
+    >
+      <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8h.01M11 12h1v4h1m6.25-8.25A9 9 0 1112 3c3.047 0 5.67 1.523 7.25 3.75a9 9 0 01-.5 1.5z" />
+      </svg>
+      <span>{{ notice }}</span>
     </div>
   </div>
 </template>

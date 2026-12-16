@@ -706,7 +706,7 @@ export default {
         tablePageSizeOptionsFormatError: 'Invalid options format. Enter comma-separated integers between {min} and {max}',
         customEndpoints: {
           title: 'Custom Endpoints',
-          description: 'Add additional API endpoint URLs for users to quickly copy on the API Keys page',
+          description: 'Stored as an array. Users can view and click to copy each endpoint on the API Keys page; endpoint descriptions appear below the list. Up to 10 endpoints.',
           itemLabel: 'Endpoint #{n}',
           name: 'Name',
           namePlaceholder: 'e.g., OpenAI Compatible',
