@@ -22,7 +22,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
-  ArrowDown, ArrowLeft, ArrowRight, ArrowRightLeft, ArrowUp, ArrowUpDown,
+  Activity, ArrowDown, ArrowLeft, ArrowRight, ArrowRightLeft, ArrowUp, ArrowUpDown,
   BadgeCheck, Ban, Bell, Bird, BookOpen, Box, Brain, Calculator, Calendar,
   ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ExternalLink,
   ChevronsUpDown, CircleAlert, CircleCheck, CircleDollarSign, CircleHelp,
@@ -128,7 +128,8 @@ const lucideIcons = {
   fire: Flame,
   badge: BadgeCheck,
   brain: Brain,
-  bird: Bird
+  bird: Bird,
+  activity: Activity
 } satisfies Record<string, LucideIcon>
 
 type IconName = keyof typeof lucideIcons | 'mcp'

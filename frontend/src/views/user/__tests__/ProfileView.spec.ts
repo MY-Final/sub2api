@@ -26,7 +26,15 @@ vi.mock('@/stores/app', () => ({
 }))
 
 vi.mock('@/utils/format', () => ({
-  formatDate: () => 'April 2026'
+  formatDate: () => 'April 2026',
+  formatCompactNumber: (num: number) => String(num),
+  formatNumberLocaleString: (num: number) => String(num)
+}))
+
+vi.mock('@/api/usage', () => ({
+  usageAPI: {
+    getDashboardTrend: vi.fn().mockResolvedValue({ trend: [] })
+  }
 }))
 
 vi.mock('vue-i18n', async (importOriginal) => {
