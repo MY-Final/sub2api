@@ -309,6 +309,30 @@ func (f IdentityAdoptionDecisionFunc) Mutate(ctx context.Context, m ent.Mutation
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IdentityAdoptionDecisionMutation", m)
 }
 
+// The InviteCodeFunc type is an adapter to allow the use of ordinary
+// function as InviteCode mutator.
+type InviteCodeFunc func(context.Context, *ent.InviteCodeMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f InviteCodeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.InviteCodeMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InviteCodeMutation", m)
+}
+
+// The InviteCodeClaimFunc type is an adapter to allow the use of ordinary
+// function as InviteCodeClaim mutator.
+type InviteCodeClaimFunc func(context.Context, *ent.InviteCodeClaimMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f InviteCodeClaimFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.InviteCodeClaimMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InviteCodeClaimMutation", m)
+}
+
 // The ManualCreditFunc type is an adapter to allow the use of ordinary
 // function as ManualCredit mutator.
 type ManualCreditFunc func(context.Context, *ent.ManualCreditMutation) (ent.Value, error)

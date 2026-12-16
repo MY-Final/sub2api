@@ -86,6 +86,7 @@ func ProvideAuthService(
 	affiliateService *AffiliateService,
 	userPlatformQuotaRepo UserPlatformQuotaRepository,
 	mcpOAuthService *MCPOAuthService,
+	inviteCodeService *InviteCodeService,
 ) *AuthService {
 	svc := NewAuthService(
 		entClient,
@@ -107,6 +108,7 @@ func ProvideAuthService(
 	if mcpOAuthService != nil {
 		svc.SetMCPGrantRevoker(mcpOAuthService)
 	}
+	svc.SetInviteCodeService(inviteCodeService)
 	return svc
 }
 
@@ -938,6 +940,7 @@ var ProviderSet = wire.NewSet(
 	ProvideSiteImageService,
 	NewSiteImageCleanupScheduler,
 	ProvideFinanceService,
+	NewInviteCodeService,
 	NewAdminService,
 	NewGatewayService,
 	NewOpenAIGatewayService,

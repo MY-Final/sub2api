@@ -30,6 +30,8 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/group"
 	"github.com/Wei-Shaw/sub2api/ent/idempotencyrecord"
 	"github.com/Wei-Shaw/sub2api/ent/identityadoptiondecision"
+	"github.com/Wei-Shaw/sub2api/ent/invitecode"
+	"github.com/Wei-Shaw/sub2api/ent/invitecodeclaim"
 	"github.com/Wei-Shaw/sub2api/ent/manualcredit"
 	"github.com/Wei-Shaw/sub2api/ent/manualcreditreversal"
 	"github.com/Wei-Shaw/sub2api/ent/paymentauditlog"
@@ -1559,6 +1561,118 @@ func init() {
 	identityadoptiondecisionDescDecidedAt := identityadoptiondecisionFields[4].Descriptor()
 	// identityadoptiondecision.DefaultDecidedAt holds the default value on creation for the decided_at field.
 	identityadoptiondecision.DefaultDecidedAt = identityadoptiondecisionDescDecidedAt.Default.(func() time.Time)
+	invitecodeFields := schema.InviteCode{}.Fields()
+	_ = invitecodeFields
+	// invitecodeDescCode is the schema descriptor for code field.
+	invitecodeDescCode := invitecodeFields[0].Descriptor()
+	// invitecode.CodeValidator is a validator for the "code" field. It is called by the builders before save.
+	invitecode.CodeValidator = func() func(string) error {
+		validators := invitecodeDescCode.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(code string) error {
+			for _, fn := range fns {
+				if err := fn(code); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// invitecodeDescName is the schema descriptor for name field.
+	invitecodeDescName := invitecodeFields[1].Descriptor()
+	// invitecode.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	invitecode.NameValidator = func() func(string) error {
+		validators := invitecodeDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// invitecodeDescCampaignTag is the schema descriptor for campaign_tag field.
+	invitecodeDescCampaignTag := invitecodeFields[2].Descriptor()
+	// invitecode.DefaultCampaignTag holds the default value on creation for the campaign_tag field.
+	invitecode.DefaultCampaignTag = invitecodeDescCampaignTag.Default.(string)
+	// invitecode.CampaignTagValidator is a validator for the "campaign_tag" field. It is called by the builders before save.
+	invitecode.CampaignTagValidator = invitecodeDescCampaignTag.Validators[0].(func(string) error)
+	// invitecodeDescRemark is the schema descriptor for remark field.
+	invitecodeDescRemark := invitecodeFields[3].Descriptor()
+	// invitecode.DefaultRemark holds the default value on creation for the remark field.
+	invitecode.DefaultRemark = invitecodeDescRemark.Default.(string)
+	// invitecode.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
+	invitecode.RemarkValidator = invitecodeDescRemark.Validators[0].(func(string) error)
+	// invitecodeDescEnabled is the schema descriptor for enabled field.
+	invitecodeDescEnabled := invitecodeFields[4].Descriptor()
+	// invitecode.DefaultEnabled holds the default value on creation for the enabled field.
+	invitecode.DefaultEnabled = invitecodeDescEnabled.Default.(bool)
+	// invitecodeDescMaxClaims is the schema descriptor for max_claims field.
+	invitecodeDescMaxClaims := invitecodeFields[5].Descriptor()
+	// invitecode.DefaultMaxClaims holds the default value on creation for the max_claims field.
+	invitecode.DefaultMaxClaims = invitecodeDescMaxClaims.Default.(int64)
+	// invitecodeDescClaimedCount is the schema descriptor for claimed_count field.
+	invitecodeDescClaimedCount := invitecodeFields[6].Descriptor()
+	// invitecode.DefaultClaimedCount holds the default value on creation for the claimed_count field.
+	invitecode.DefaultClaimedCount = invitecodeDescClaimedCount.Default.(int64)
+	// invitecodeDescInviteeBonusReward is the schema descriptor for invitee_bonus_reward field.
+	invitecodeDescInviteeBonusReward := invitecodeFields[9].Descriptor()
+	// invitecode.DefaultInviteeBonusReward holds the default value on creation for the invitee_bonus_reward field.
+	invitecode.DefaultInviteeBonusReward = invitecodeDescInviteeBonusReward.Default.(float64)
+	// invitecodeDescInviterBonusReward is the schema descriptor for inviter_bonus_reward field.
+	invitecodeDescInviterBonusReward := invitecodeFields[10].Descriptor()
+	// invitecode.DefaultInviterBonusReward holds the default value on creation for the inviter_bonus_reward field.
+	invitecode.DefaultInviterBonusReward = invitecodeDescInviterBonusReward.Default.(float64)
+	// invitecodeDescCreatedAt is the schema descriptor for created_at field.
+	invitecodeDescCreatedAt := invitecodeFields[13].Descriptor()
+	// invitecode.DefaultCreatedAt holds the default value on creation for the created_at field.
+	invitecode.DefaultCreatedAt = invitecodeDescCreatedAt.Default.(func() time.Time)
+	// invitecodeDescUpdatedAt is the schema descriptor for updated_at field.
+	invitecodeDescUpdatedAt := invitecodeFields[14].Descriptor()
+	// invitecode.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	invitecode.DefaultUpdatedAt = invitecodeDescUpdatedAt.Default.(func() time.Time)
+	// invitecode.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	invitecode.UpdateDefaultUpdatedAt = invitecodeDescUpdatedAt.UpdateDefault.(func() time.Time)
+	invitecodeclaimFields := schema.InviteCodeClaim{}.Fields()
+	_ = invitecodeclaimFields
+	// invitecodeclaimDescClaimedAt is the schema descriptor for claimed_at field.
+	invitecodeclaimDescClaimedAt := invitecodeclaimFields[3].Descriptor()
+	// invitecodeclaim.DefaultClaimedAt holds the default value on creation for the claimed_at field.
+	invitecodeclaim.DefaultClaimedAt = invitecodeclaimDescClaimedAt.Default.(func() time.Time)
+	// invitecodeclaimDescRewardStatus is the schema descriptor for reward_status field.
+	invitecodeclaimDescRewardStatus := invitecodeclaimFields[4].Descriptor()
+	// invitecodeclaim.DefaultRewardStatus holds the default value on creation for the reward_status field.
+	invitecodeclaim.DefaultRewardStatus = invitecodeclaimDescRewardStatus.Default.(string)
+	// invitecodeclaim.RewardStatusValidator is a validator for the "reward_status" field. It is called by the builders before save.
+	invitecodeclaim.RewardStatusValidator = invitecodeclaimDescRewardStatus.Validators[0].(func(string) error)
+	// invitecodeclaimDescFailureReason is the schema descriptor for failure_reason field.
+	invitecodeclaimDescFailureReason := invitecodeclaimFields[5].Descriptor()
+	// invitecodeclaim.DefaultFailureReason holds the default value on creation for the failure_reason field.
+	invitecodeclaim.DefaultFailureReason = invitecodeclaimDescFailureReason.Default.(string)
+	// invitecodeclaim.FailureReasonValidator is a validator for the "failure_reason" field. It is called by the builders before save.
+	invitecodeclaim.FailureReasonValidator = invitecodeclaimDescFailureReason.Validators[0].(func(string) error)
+	// invitecodeclaimDescInviteeRewardAmount is the schema descriptor for invitee_reward_amount field.
+	invitecodeclaimDescInviteeRewardAmount := invitecodeclaimFields[6].Descriptor()
+	// invitecodeclaim.DefaultInviteeRewardAmount holds the default value on creation for the invitee_reward_amount field.
+	invitecodeclaim.DefaultInviteeRewardAmount = invitecodeclaimDescInviteeRewardAmount.Default.(float64)
+	// invitecodeclaimDescInviterRewardAmount is the schema descriptor for inviter_reward_amount field.
+	invitecodeclaimDescInviterRewardAmount := invitecodeclaimFields[7].Descriptor()
+	// invitecodeclaim.DefaultInviterRewardAmount holds the default value on creation for the inviter_reward_amount field.
+	invitecodeclaim.DefaultInviterRewardAmount = invitecodeclaimDescInviterRewardAmount.Default.(float64)
+	// invitecodeclaimDescSourceIP is the schema descriptor for source_ip field.
+	invitecodeclaimDescSourceIP := invitecodeclaimFields[8].Descriptor()
+	// invitecodeclaim.DefaultSourceIP holds the default value on creation for the source_ip field.
+	invitecodeclaim.DefaultSourceIP = invitecodeclaimDescSourceIP.Default.(string)
+	// invitecodeclaim.SourceIPValidator is a validator for the "source_ip" field. It is called by the builders before save.
+	invitecodeclaim.SourceIPValidator = invitecodeclaimDescSourceIP.Validators[0].(func(string) error)
 	manualcreditFields := schema.ManualCredit{}.Fields()
 	_ = manualcreditFields
 	// manualcreditDescReason is the schema descriptor for reason field.

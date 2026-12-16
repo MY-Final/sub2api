@@ -1304,6 +1304,86 @@ var (
 			},
 		},
 	}
+	// InviteCodesColumns holds the columns for the "invite_codes" table.
+	InviteCodesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "code", Type: field.TypeString, Unique: true, Size: 64},
+		{Name: "name", Type: field.TypeString, Size: 100},
+		{Name: "campaign_tag", Type: field.TypeString, Size: 50, Default: ""},
+		{Name: "remark", Type: field.TypeString, Size: 500, Default: ""},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "max_claims", Type: field.TypeInt64, Default: 0},
+		{Name: "claimed_count", Type: field.TypeInt64, Default: 0},
+		{Name: "starts_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "ends_at", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "invitee_bonus_reward", Type: field.TypeFloat64, Default: 0, SchemaType: map[string]string{"postgres": "decimal(20,8)"}},
+		{Name: "inviter_bonus_reward", Type: field.TypeFloat64, Default: 0, SchemaType: map[string]string{"postgres": "decimal(20,8)"}},
+		{Name: "inviter_user_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "created_by", Type: field.TypeInt64},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "updated_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// InviteCodesTable holds the schema information for the "invite_codes" table.
+	InviteCodesTable = &schema.Table{
+		Name:       "invite_codes",
+		Columns:    InviteCodesColumns,
+		PrimaryKey: []*schema.Column{InviteCodesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "invitecode_enabled",
+				Unique:  false,
+				Columns: []*schema.Column{InviteCodesColumns[5]},
+			},
+			{
+				Name:    "invitecode_campaign_tag",
+				Unique:  false,
+				Columns: []*schema.Column{InviteCodesColumns[3]},
+			},
+			{
+				Name:    "invitecode_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{InviteCodesColumns[14]},
+			},
+		},
+	}
+	// InviteCodeClaimsColumns holds the columns for the "invite_code_claims" table.
+	InviteCodeClaimsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "invite_code_id", Type: field.TypeInt64},
+		{Name: "user_id", Type: field.TypeInt64, Unique: true},
+		{Name: "inviter_user_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "claimed_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+		{Name: "reward_status", Type: field.TypeString, Size: 20, Default: "no_reward"},
+		{Name: "failure_reason", Type: field.TypeString, Size: 500, Default: ""},
+		{Name: "invitee_reward_amount", Type: field.TypeFloat64, Default: 0, SchemaType: map[string]string{"postgres": "decimal(20,8)"}},
+		{Name: "inviter_reward_amount", Type: field.TypeFloat64, Default: 0, SchemaType: map[string]string{"postgres": "decimal(20,8)"}},
+		{Name: "source_ip", Type: field.TypeString, Size: 64, Default: ""},
+	}
+	// InviteCodeClaimsTable holds the schema information for the "invite_code_claims" table.
+	InviteCodeClaimsTable = &schema.Table{
+		Name:       "invite_code_claims",
+		Columns:    InviteCodeClaimsColumns,
+		PrimaryKey: []*schema.Column{InviteCodeClaimsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "invitecodeclaim_invite_code_id_claimed_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{InviteCodeClaimsColumns[1], InviteCodeClaimsColumns[4], InviteCodeClaimsColumns[0]},
+				Annotation: &entsql.IndexAnnotation{
+					DescColumns: map[string]bool{
+						InviteCodeClaimsColumns[4].Name: true,
+
+						InviteCodeClaimsColumns[0].Name: true,
+					},
+				},
+			},
+			{
+				Name:    "invitecodeclaim_inviter_user_id",
+				Unique:  false,
+				Columns: []*schema.Column{InviteCodeClaimsColumns[3]},
+			},
+		},
+	}
 	// ManualCreditsColumns holds the columns for the "manual_credits" table.
 	ManualCreditsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -2668,6 +2748,8 @@ var (
 		GroupsTable,
 		IdempotencyRecordsTable,
 		IdentityAdoptionDecisionsTable,
+		InviteCodesTable,
+		InviteCodeClaimsTable,
 		ManualCreditsTable,
 		ManualCreditReversalsTable,
 		PaymentAuditLogsTable,
@@ -2792,6 +2874,12 @@ func init() {
 	IdentityAdoptionDecisionsTable.ForeignKeys[1].RefTable = PendingAuthSessionsTable
 	IdentityAdoptionDecisionsTable.Annotation = &entsql.Annotation{
 		Table: "identity_adoption_decisions",
+	}
+	InviteCodesTable.Annotation = &entsql.Annotation{
+		Table: "invite_codes",
+	}
+	InviteCodeClaimsTable.Annotation = &entsql.Annotation{
+		Table: "invite_code_claims",
 	}
 	ManualCreditsTable.Annotation = &entsql.Annotation{
 		Table: "manual_credits",

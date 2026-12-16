@@ -57,6 +57,7 @@ type RegisterRequest struct {
 	PromoCode             string `json:"promo_code"`      // 注册优惠码
 	InvitationCode        string `json:"invitation_code"` // 邀请码
 	AffCode               string `json:"aff_code"`        // 邀请返利码
+	InviteCode            string `json:"invite_code"`     // 注册活动邀请码
 }
 
 // SendVerifyCodeRequest 发送验证码请求
@@ -185,12 +186,13 @@ func (h *AuthHandler) Register(c *gin.Context) {
 
 	// 验证当前启用的验证码（邮箱验证码注册场景避免重复校验一次性票据）
 	proof := captchaProof(req.TurnstileToken, req.TencentCaptchaTicket, req.TencentCaptchaRandstr)
-	if err := h.authService.VerifyCaptchaForRegister(c.Request.Context(), proof, ip.GetClientIP(c), req.VerifyCode); err != nil {
+	clientIP := ip.GetClientIP(c)
+	if err := h.authService.VerifyCaptchaForRegister(c.Request.Context(), proof, clientIP, req.VerifyCode); err != nil {
 		response.ErrorFrom(c, err)
 		return
 	}
 
-	_, user, err := h.authService.RegisterWithVerification(
+	_, user, err := h.authService.RegisterWithInviteCode(
 		c.Request.Context(),
 		req.Email,
 		req.Password,
@@ -198,6 +200,8 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		req.PromoCode,
 		req.InvitationCode,
 		req.AffCode,
+		req.InviteCode,
+		clientIP,
 	)
 	if err != nil {
 		response.ErrorFrom(c, err)

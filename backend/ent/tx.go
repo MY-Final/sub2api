@@ -64,6 +64,10 @@ type Tx struct {
 	IdempotencyRecord *IdempotencyRecordClient
 	// IdentityAdoptionDecision is the client for interacting with the IdentityAdoptionDecision builders.
 	IdentityAdoptionDecision *IdentityAdoptionDecisionClient
+	// InviteCode is the client for interacting with the InviteCode builders.
+	InviteCode *InviteCodeClient
+	// InviteCodeClaim is the client for interacting with the InviteCodeClaim builders.
+	InviteCodeClaim *InviteCodeClaimClient
 	// ManualCredit is the client for interacting with the ManualCredit builders.
 	ManualCredit *ManualCreditClient
 	// ManualCreditReversal is the client for interacting with the ManualCreditReversal builders.
@@ -280,6 +284,8 @@ func (tx *Tx) init() {
 	tx.Group = NewGroupClient(tx.config)
 	tx.IdempotencyRecord = NewIdempotencyRecordClient(tx.config)
 	tx.IdentityAdoptionDecision = NewIdentityAdoptionDecisionClient(tx.config)
+	tx.InviteCode = NewInviteCodeClient(tx.config)
+	tx.InviteCodeClaim = NewInviteCodeClaimClient(tx.config)
 	tx.ManualCredit = NewManualCreditClient(tx.config)
 	tx.ManualCreditReversal = NewManualCreditReversalClient(tx.config)
 	tx.PaymentAuditLog = NewPaymentAuditLogClient(tx.config)

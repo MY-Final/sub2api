@@ -37,6 +37,8 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/group"
 	"github.com/Wei-Shaw/sub2api/ent/idempotencyrecord"
 	"github.com/Wei-Shaw/sub2api/ent/identityadoptiondecision"
+	"github.com/Wei-Shaw/sub2api/ent/invitecode"
+	"github.com/Wei-Shaw/sub2api/ent/invitecodeclaim"
 	"github.com/Wei-Shaw/sub2api/ent/manualcredit"
 	"github.com/Wei-Shaw/sub2api/ent/manualcreditreversal"
 	"github.com/Wei-Shaw/sub2api/ent/paymentauditlog"
@@ -152,6 +154,8 @@ func checkColumn(t, c string) error {
 			group.Table:                         group.ValidColumn,
 			idempotencyrecord.Table:             idempotencyrecord.ValidColumn,
 			identityadoptiondecision.Table:      identityadoptiondecision.ValidColumn,
+			invitecode.Table:                    invitecode.ValidColumn,
+			invitecodeclaim.Table:               invitecodeclaim.ValidColumn,
 			manualcredit.Table:                  manualcredit.ValidColumn,
 			manualcreditreversal.Table:          manualcreditreversal.ValidColumn,
 			paymentauditlog.Table:               paymentauditlog.ValidColumn,

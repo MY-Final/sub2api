@@ -37,6 +37,8 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/group"
 	"github.com/Wei-Shaw/sub2api/ent/idempotencyrecord"
 	"github.com/Wei-Shaw/sub2api/ent/identityadoptiondecision"
+	"github.com/Wei-Shaw/sub2api/ent/invitecode"
+	"github.com/Wei-Shaw/sub2api/ent/invitecodeclaim"
 	"github.com/Wei-Shaw/sub2api/ent/manualcredit"
 	"github.com/Wei-Shaw/sub2api/ent/manualcreditreversal"
 	"github.com/Wei-Shaw/sub2api/ent/paymentauditlog"
@@ -105,6 +107,8 @@ const (
 	TypeGroup                         = "Group"
 	TypeIdempotencyRecord             = "IdempotencyRecord"
 	TypeIdentityAdoptionDecision      = "IdentityAdoptionDecision"
+	TypeInviteCode                    = "InviteCode"
+	TypeInviteCodeClaim               = "InviteCodeClaim"
 	TypeManualCredit                  = "ManualCredit"
 	TypeManualCreditReversal          = "ManualCreditReversal"
 	TypePaymentAuditLog               = "PaymentAuditLog"
@@ -35871,6 +35875,2299 @@ func (m *IdentityAdoptionDecisionMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown IdentityAdoptionDecision edge %s", name)
+}
+
+// InviteCodeMutation represents an operation that mutates the InviteCode nodes in the graph.
+type InviteCodeMutation struct {
+	config
+	op                      Op
+	typ                     string
+	id                      *int64
+	code                    *string
+	name                    *string
+	campaign_tag            *string
+	remark                  *string
+	enabled                 *bool
+	max_claims              *int64
+	addmax_claims           *int64
+	claimed_count           *int64
+	addclaimed_count        *int64
+	starts_at               *time.Time
+	ends_at                 *time.Time
+	invitee_bonus_reward    *float64
+	addinvitee_bonus_reward *float64
+	inviter_bonus_reward    *float64
+	addinviter_bonus_reward *float64
+	inviter_user_id         *int64
+	addinviter_user_id      *int64
+	created_by              *int64
+	addcreated_by           *int64
+	created_at              *time.Time
+	updated_at              *time.Time
+	clearedFields           map[string]struct{}
+	done                    bool
+	oldValue                func(context.Context) (*InviteCode, error)
+	predicates              []predicate.InviteCode
+}
+
+var _ ent.Mutation = (*InviteCodeMutation)(nil)
+
+// invitecodeOption allows management of the mutation configuration using functional options.
+type invitecodeOption func(*InviteCodeMutation)
+
+// newInviteCodeMutation creates new mutation for the InviteCode entity.
+func newInviteCodeMutation(c config, op Op, opts ...invitecodeOption) *InviteCodeMutation {
+	m := &InviteCodeMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeInviteCode,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withInviteCodeID sets the ID field of the mutation.
+func withInviteCodeID(id int64) invitecodeOption {
+	return func(m *InviteCodeMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *InviteCode
+		)
+		m.oldValue = func(ctx context.Context) (*InviteCode, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().InviteCode.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withInviteCode sets the old InviteCode of the mutation.
+func withInviteCode(node *InviteCode) invitecodeOption {
+	return func(m *InviteCodeMutation) {
+		m.oldValue = func(context.Context) (*InviteCode, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m InviteCodeMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m InviteCodeMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *InviteCodeMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *InviteCodeMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().InviteCode.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCode sets the "code" field.
+func (m *InviteCodeMutation) SetCode(s string) {
+	m.code = &s
+}
+
+// Code returns the value of the "code" field in the mutation.
+func (m *InviteCodeMutation) Code() (r string, exists bool) {
+	v := m.code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCode returns the old "code" field's value of the InviteCode entity.
+// If the InviteCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeMutation) OldCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCode: %w", err)
+	}
+	return oldValue.Code, nil
+}
+
+// ResetCode resets all changes to the "code" field.
+func (m *InviteCodeMutation) ResetCode() {
+	m.code = nil
+}
+
+// SetName sets the "name" field.
+func (m *InviteCodeMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *InviteCodeMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the InviteCode entity.
+// If the InviteCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *InviteCodeMutation) ResetName() {
+	m.name = nil
+}
+
+// SetCampaignTag sets the "campaign_tag" field.
+func (m *InviteCodeMutation) SetCampaignTag(s string) {
+	m.campaign_tag = &s
+}
+
+// CampaignTag returns the value of the "campaign_tag" field in the mutation.
+func (m *InviteCodeMutation) CampaignTag() (r string, exists bool) {
+	v := m.campaign_tag
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCampaignTag returns the old "campaign_tag" field's value of the InviteCode entity.
+// If the InviteCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeMutation) OldCampaignTag(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCampaignTag is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCampaignTag requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCampaignTag: %w", err)
+	}
+	return oldValue.CampaignTag, nil
+}
+
+// ResetCampaignTag resets all changes to the "campaign_tag" field.
+func (m *InviteCodeMutation) ResetCampaignTag() {
+	m.campaign_tag = nil
+}
+
+// SetRemark sets the "remark" field.
+func (m *InviteCodeMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *InviteCodeMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the InviteCode entity.
+// If the InviteCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeMutation) OldRemark(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *InviteCodeMutation) ResetRemark() {
+	m.remark = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *InviteCodeMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *InviteCodeMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the InviteCode entity.
+// If the InviteCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *InviteCodeMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// SetMaxClaims sets the "max_claims" field.
+func (m *InviteCodeMutation) SetMaxClaims(i int64) {
+	m.max_claims = &i
+	m.addmax_claims = nil
+}
+
+// MaxClaims returns the value of the "max_claims" field in the mutation.
+func (m *InviteCodeMutation) MaxClaims() (r int64, exists bool) {
+	v := m.max_claims
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMaxClaims returns the old "max_claims" field's value of the InviteCode entity.
+// If the InviteCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeMutation) OldMaxClaims(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMaxClaims is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMaxClaims requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMaxClaims: %w", err)
+	}
+	return oldValue.MaxClaims, nil
+}
+
+// AddMaxClaims adds i to the "max_claims" field.
+func (m *InviteCodeMutation) AddMaxClaims(i int64) {
+	if m.addmax_claims != nil {
+		*m.addmax_claims += i
+	} else {
+		m.addmax_claims = &i
+	}
+}
+
+// AddedMaxClaims returns the value that was added to the "max_claims" field in this mutation.
+func (m *InviteCodeMutation) AddedMaxClaims() (r int64, exists bool) {
+	v := m.addmax_claims
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetMaxClaims resets all changes to the "max_claims" field.
+func (m *InviteCodeMutation) ResetMaxClaims() {
+	m.max_claims = nil
+	m.addmax_claims = nil
+}
+
+// SetClaimedCount sets the "claimed_count" field.
+func (m *InviteCodeMutation) SetClaimedCount(i int64) {
+	m.claimed_count = &i
+	m.addclaimed_count = nil
+}
+
+// ClaimedCount returns the value of the "claimed_count" field in the mutation.
+func (m *InviteCodeMutation) ClaimedCount() (r int64, exists bool) {
+	v := m.claimed_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClaimedCount returns the old "claimed_count" field's value of the InviteCode entity.
+// If the InviteCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeMutation) OldClaimedCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClaimedCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClaimedCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClaimedCount: %w", err)
+	}
+	return oldValue.ClaimedCount, nil
+}
+
+// AddClaimedCount adds i to the "claimed_count" field.
+func (m *InviteCodeMutation) AddClaimedCount(i int64) {
+	if m.addclaimed_count != nil {
+		*m.addclaimed_count += i
+	} else {
+		m.addclaimed_count = &i
+	}
+}
+
+// AddedClaimedCount returns the value that was added to the "claimed_count" field in this mutation.
+func (m *InviteCodeMutation) AddedClaimedCount() (r int64, exists bool) {
+	v := m.addclaimed_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetClaimedCount resets all changes to the "claimed_count" field.
+func (m *InviteCodeMutation) ResetClaimedCount() {
+	m.claimed_count = nil
+	m.addclaimed_count = nil
+}
+
+// SetStartsAt sets the "starts_at" field.
+func (m *InviteCodeMutation) SetStartsAt(t time.Time) {
+	m.starts_at = &t
+}
+
+// StartsAt returns the value of the "starts_at" field in the mutation.
+func (m *InviteCodeMutation) StartsAt() (r time.Time, exists bool) {
+	v := m.starts_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartsAt returns the old "starts_at" field's value of the InviteCode entity.
+// If the InviteCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeMutation) OldStartsAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartsAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartsAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartsAt: %w", err)
+	}
+	return oldValue.StartsAt, nil
+}
+
+// ClearStartsAt clears the value of the "starts_at" field.
+func (m *InviteCodeMutation) ClearStartsAt() {
+	m.starts_at = nil
+	m.clearedFields[invitecode.FieldStartsAt] = struct{}{}
+}
+
+// StartsAtCleared returns if the "starts_at" field was cleared in this mutation.
+func (m *InviteCodeMutation) StartsAtCleared() bool {
+	_, ok := m.clearedFields[invitecode.FieldStartsAt]
+	return ok
+}
+
+// ResetStartsAt resets all changes to the "starts_at" field.
+func (m *InviteCodeMutation) ResetStartsAt() {
+	m.starts_at = nil
+	delete(m.clearedFields, invitecode.FieldStartsAt)
+}
+
+// SetEndsAt sets the "ends_at" field.
+func (m *InviteCodeMutation) SetEndsAt(t time.Time) {
+	m.ends_at = &t
+}
+
+// EndsAt returns the value of the "ends_at" field in the mutation.
+func (m *InviteCodeMutation) EndsAt() (r time.Time, exists bool) {
+	v := m.ends_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEndsAt returns the old "ends_at" field's value of the InviteCode entity.
+// If the InviteCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeMutation) OldEndsAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEndsAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEndsAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEndsAt: %w", err)
+	}
+	return oldValue.EndsAt, nil
+}
+
+// ClearEndsAt clears the value of the "ends_at" field.
+func (m *InviteCodeMutation) ClearEndsAt() {
+	m.ends_at = nil
+	m.clearedFields[invitecode.FieldEndsAt] = struct{}{}
+}
+
+// EndsAtCleared returns if the "ends_at" field was cleared in this mutation.
+func (m *InviteCodeMutation) EndsAtCleared() bool {
+	_, ok := m.clearedFields[invitecode.FieldEndsAt]
+	return ok
+}
+
+// ResetEndsAt resets all changes to the "ends_at" field.
+func (m *InviteCodeMutation) ResetEndsAt() {
+	m.ends_at = nil
+	delete(m.clearedFields, invitecode.FieldEndsAt)
+}
+
+// SetInviteeBonusReward sets the "invitee_bonus_reward" field.
+func (m *InviteCodeMutation) SetInviteeBonusReward(f float64) {
+	m.invitee_bonus_reward = &f
+	m.addinvitee_bonus_reward = nil
+}
+
+// InviteeBonusReward returns the value of the "invitee_bonus_reward" field in the mutation.
+func (m *InviteCodeMutation) InviteeBonusReward() (r float64, exists bool) {
+	v := m.invitee_bonus_reward
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInviteeBonusReward returns the old "invitee_bonus_reward" field's value of the InviteCode entity.
+// If the InviteCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeMutation) OldInviteeBonusReward(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInviteeBonusReward is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInviteeBonusReward requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInviteeBonusReward: %w", err)
+	}
+	return oldValue.InviteeBonusReward, nil
+}
+
+// AddInviteeBonusReward adds f to the "invitee_bonus_reward" field.
+func (m *InviteCodeMutation) AddInviteeBonusReward(f float64) {
+	if m.addinvitee_bonus_reward != nil {
+		*m.addinvitee_bonus_reward += f
+	} else {
+		m.addinvitee_bonus_reward = &f
+	}
+}
+
+// AddedInviteeBonusReward returns the value that was added to the "invitee_bonus_reward" field in this mutation.
+func (m *InviteCodeMutation) AddedInviteeBonusReward() (r float64, exists bool) {
+	v := m.addinvitee_bonus_reward
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetInviteeBonusReward resets all changes to the "invitee_bonus_reward" field.
+func (m *InviteCodeMutation) ResetInviteeBonusReward() {
+	m.invitee_bonus_reward = nil
+	m.addinvitee_bonus_reward = nil
+}
+
+// SetInviterBonusReward sets the "inviter_bonus_reward" field.
+func (m *InviteCodeMutation) SetInviterBonusReward(f float64) {
+	m.inviter_bonus_reward = &f
+	m.addinviter_bonus_reward = nil
+}
+
+// InviterBonusReward returns the value of the "inviter_bonus_reward" field in the mutation.
+func (m *InviteCodeMutation) InviterBonusReward() (r float64, exists bool) {
+	v := m.inviter_bonus_reward
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInviterBonusReward returns the old "inviter_bonus_reward" field's value of the InviteCode entity.
+// If the InviteCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeMutation) OldInviterBonusReward(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInviterBonusReward is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInviterBonusReward requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInviterBonusReward: %w", err)
+	}
+	return oldValue.InviterBonusReward, nil
+}
+
+// AddInviterBonusReward adds f to the "inviter_bonus_reward" field.
+func (m *InviteCodeMutation) AddInviterBonusReward(f float64) {
+	if m.addinviter_bonus_reward != nil {
+		*m.addinviter_bonus_reward += f
+	} else {
+		m.addinviter_bonus_reward = &f
+	}
+}
+
+// AddedInviterBonusReward returns the value that was added to the "inviter_bonus_reward" field in this mutation.
+func (m *InviteCodeMutation) AddedInviterBonusReward() (r float64, exists bool) {
+	v := m.addinviter_bonus_reward
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetInviterBonusReward resets all changes to the "inviter_bonus_reward" field.
+func (m *InviteCodeMutation) ResetInviterBonusReward() {
+	m.inviter_bonus_reward = nil
+	m.addinviter_bonus_reward = nil
+}
+
+// SetInviterUserID sets the "inviter_user_id" field.
+func (m *InviteCodeMutation) SetInviterUserID(i int64) {
+	m.inviter_user_id = &i
+	m.addinviter_user_id = nil
+}
+
+// InviterUserID returns the value of the "inviter_user_id" field in the mutation.
+func (m *InviteCodeMutation) InviterUserID() (r int64, exists bool) {
+	v := m.inviter_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInviterUserID returns the old "inviter_user_id" field's value of the InviteCode entity.
+// If the InviteCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeMutation) OldInviterUserID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInviterUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInviterUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInviterUserID: %w", err)
+	}
+	return oldValue.InviterUserID, nil
+}
+
+// AddInviterUserID adds i to the "inviter_user_id" field.
+func (m *InviteCodeMutation) AddInviterUserID(i int64) {
+	if m.addinviter_user_id != nil {
+		*m.addinviter_user_id += i
+	} else {
+		m.addinviter_user_id = &i
+	}
+}
+
+// AddedInviterUserID returns the value that was added to the "inviter_user_id" field in this mutation.
+func (m *InviteCodeMutation) AddedInviterUserID() (r int64, exists bool) {
+	v := m.addinviter_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearInviterUserID clears the value of the "inviter_user_id" field.
+func (m *InviteCodeMutation) ClearInviterUserID() {
+	m.inviter_user_id = nil
+	m.addinviter_user_id = nil
+	m.clearedFields[invitecode.FieldInviterUserID] = struct{}{}
+}
+
+// InviterUserIDCleared returns if the "inviter_user_id" field was cleared in this mutation.
+func (m *InviteCodeMutation) InviterUserIDCleared() bool {
+	_, ok := m.clearedFields[invitecode.FieldInviterUserID]
+	return ok
+}
+
+// ResetInviterUserID resets all changes to the "inviter_user_id" field.
+func (m *InviteCodeMutation) ResetInviterUserID() {
+	m.inviter_user_id = nil
+	m.addinviter_user_id = nil
+	delete(m.clearedFields, invitecode.FieldInviterUserID)
+}
+
+// SetCreatedBy sets the "created_by" field.
+func (m *InviteCodeMutation) SetCreatedBy(i int64) {
+	m.created_by = &i
+	m.addcreated_by = nil
+}
+
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *InviteCodeMutation) CreatedBy() (r int64, exists bool) {
+	v := m.created_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedBy returns the old "created_by" field's value of the InviteCode entity.
+// If the InviteCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeMutation) OldCreatedBy(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
+	}
+	return oldValue.CreatedBy, nil
+}
+
+// AddCreatedBy adds i to the "created_by" field.
+func (m *InviteCodeMutation) AddCreatedBy(i int64) {
+	if m.addcreated_by != nil {
+		*m.addcreated_by += i
+	} else {
+		m.addcreated_by = &i
+	}
+}
+
+// AddedCreatedBy returns the value that was added to the "created_by" field in this mutation.
+func (m *InviteCodeMutation) AddedCreatedBy() (r int64, exists bool) {
+	v := m.addcreated_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *InviteCodeMutation) ResetCreatedBy() {
+	m.created_by = nil
+	m.addcreated_by = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *InviteCodeMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *InviteCodeMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the InviteCode entity.
+// If the InviteCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *InviteCodeMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *InviteCodeMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *InviteCodeMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the InviteCode entity.
+// If the InviteCode object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *InviteCodeMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the InviteCodeMutation builder.
+func (m *InviteCodeMutation) Where(ps ...predicate.InviteCode) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the InviteCodeMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *InviteCodeMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.InviteCode, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *InviteCodeMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *InviteCodeMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (InviteCode).
+func (m *InviteCodeMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *InviteCodeMutation) Fields() []string {
+	fields := make([]string, 0, 15)
+	if m.code != nil {
+		fields = append(fields, invitecode.FieldCode)
+	}
+	if m.name != nil {
+		fields = append(fields, invitecode.FieldName)
+	}
+	if m.campaign_tag != nil {
+		fields = append(fields, invitecode.FieldCampaignTag)
+	}
+	if m.remark != nil {
+		fields = append(fields, invitecode.FieldRemark)
+	}
+	if m.enabled != nil {
+		fields = append(fields, invitecode.FieldEnabled)
+	}
+	if m.max_claims != nil {
+		fields = append(fields, invitecode.FieldMaxClaims)
+	}
+	if m.claimed_count != nil {
+		fields = append(fields, invitecode.FieldClaimedCount)
+	}
+	if m.starts_at != nil {
+		fields = append(fields, invitecode.FieldStartsAt)
+	}
+	if m.ends_at != nil {
+		fields = append(fields, invitecode.FieldEndsAt)
+	}
+	if m.invitee_bonus_reward != nil {
+		fields = append(fields, invitecode.FieldInviteeBonusReward)
+	}
+	if m.inviter_bonus_reward != nil {
+		fields = append(fields, invitecode.FieldInviterBonusReward)
+	}
+	if m.inviter_user_id != nil {
+		fields = append(fields, invitecode.FieldInviterUserID)
+	}
+	if m.created_by != nil {
+		fields = append(fields, invitecode.FieldCreatedBy)
+	}
+	if m.created_at != nil {
+		fields = append(fields, invitecode.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, invitecode.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *InviteCodeMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case invitecode.FieldCode:
+		return m.Code()
+	case invitecode.FieldName:
+		return m.Name()
+	case invitecode.FieldCampaignTag:
+		return m.CampaignTag()
+	case invitecode.FieldRemark:
+		return m.Remark()
+	case invitecode.FieldEnabled:
+		return m.Enabled()
+	case invitecode.FieldMaxClaims:
+		return m.MaxClaims()
+	case invitecode.FieldClaimedCount:
+		return m.ClaimedCount()
+	case invitecode.FieldStartsAt:
+		return m.StartsAt()
+	case invitecode.FieldEndsAt:
+		return m.EndsAt()
+	case invitecode.FieldInviteeBonusReward:
+		return m.InviteeBonusReward()
+	case invitecode.FieldInviterBonusReward:
+		return m.InviterBonusReward()
+	case invitecode.FieldInviterUserID:
+		return m.InviterUserID()
+	case invitecode.FieldCreatedBy:
+		return m.CreatedBy()
+	case invitecode.FieldCreatedAt:
+		return m.CreatedAt()
+	case invitecode.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *InviteCodeMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case invitecode.FieldCode:
+		return m.OldCode(ctx)
+	case invitecode.FieldName:
+		return m.OldName(ctx)
+	case invitecode.FieldCampaignTag:
+		return m.OldCampaignTag(ctx)
+	case invitecode.FieldRemark:
+		return m.OldRemark(ctx)
+	case invitecode.FieldEnabled:
+		return m.OldEnabled(ctx)
+	case invitecode.FieldMaxClaims:
+		return m.OldMaxClaims(ctx)
+	case invitecode.FieldClaimedCount:
+		return m.OldClaimedCount(ctx)
+	case invitecode.FieldStartsAt:
+		return m.OldStartsAt(ctx)
+	case invitecode.FieldEndsAt:
+		return m.OldEndsAt(ctx)
+	case invitecode.FieldInviteeBonusReward:
+		return m.OldInviteeBonusReward(ctx)
+	case invitecode.FieldInviterBonusReward:
+		return m.OldInviterBonusReward(ctx)
+	case invitecode.FieldInviterUserID:
+		return m.OldInviterUserID(ctx)
+	case invitecode.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case invitecode.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case invitecode.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown InviteCode field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InviteCodeMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case invitecode.FieldCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCode(v)
+		return nil
+	case invitecode.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case invitecode.FieldCampaignTag:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCampaignTag(v)
+		return nil
+	case invitecode.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	case invitecode.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	case invitecode.FieldMaxClaims:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaxClaims(v)
+		return nil
+	case invitecode.FieldClaimedCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClaimedCount(v)
+		return nil
+	case invitecode.FieldStartsAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartsAt(v)
+		return nil
+	case invitecode.FieldEndsAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEndsAt(v)
+		return nil
+	case invitecode.FieldInviteeBonusReward:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInviteeBonusReward(v)
+		return nil
+	case invitecode.FieldInviterBonusReward:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInviterBonusReward(v)
+		return nil
+	case invitecode.FieldInviterUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInviterUserID(v)
+		return nil
+	case invitecode.FieldCreatedBy:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedBy(v)
+		return nil
+	case invitecode.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case invitecode.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown InviteCode field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *InviteCodeMutation) AddedFields() []string {
+	var fields []string
+	if m.addmax_claims != nil {
+		fields = append(fields, invitecode.FieldMaxClaims)
+	}
+	if m.addclaimed_count != nil {
+		fields = append(fields, invitecode.FieldClaimedCount)
+	}
+	if m.addinvitee_bonus_reward != nil {
+		fields = append(fields, invitecode.FieldInviteeBonusReward)
+	}
+	if m.addinviter_bonus_reward != nil {
+		fields = append(fields, invitecode.FieldInviterBonusReward)
+	}
+	if m.addinviter_user_id != nil {
+		fields = append(fields, invitecode.FieldInviterUserID)
+	}
+	if m.addcreated_by != nil {
+		fields = append(fields, invitecode.FieldCreatedBy)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *InviteCodeMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case invitecode.FieldMaxClaims:
+		return m.AddedMaxClaims()
+	case invitecode.FieldClaimedCount:
+		return m.AddedClaimedCount()
+	case invitecode.FieldInviteeBonusReward:
+		return m.AddedInviteeBonusReward()
+	case invitecode.FieldInviterBonusReward:
+		return m.AddedInviterBonusReward()
+	case invitecode.FieldInviterUserID:
+		return m.AddedInviterUserID()
+	case invitecode.FieldCreatedBy:
+		return m.AddedCreatedBy()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InviteCodeMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case invitecode.FieldMaxClaims:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMaxClaims(v)
+		return nil
+	case invitecode.FieldClaimedCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddClaimedCount(v)
+		return nil
+	case invitecode.FieldInviteeBonusReward:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddInviteeBonusReward(v)
+		return nil
+	case invitecode.FieldInviterBonusReward:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddInviterBonusReward(v)
+		return nil
+	case invitecode.FieldInviterUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddInviterUserID(v)
+		return nil
+	case invitecode.FieldCreatedBy:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCreatedBy(v)
+		return nil
+	}
+	return fmt.Errorf("unknown InviteCode numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *InviteCodeMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(invitecode.FieldStartsAt) {
+		fields = append(fields, invitecode.FieldStartsAt)
+	}
+	if m.FieldCleared(invitecode.FieldEndsAt) {
+		fields = append(fields, invitecode.FieldEndsAt)
+	}
+	if m.FieldCleared(invitecode.FieldInviterUserID) {
+		fields = append(fields, invitecode.FieldInviterUserID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *InviteCodeMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *InviteCodeMutation) ClearField(name string) error {
+	switch name {
+	case invitecode.FieldStartsAt:
+		m.ClearStartsAt()
+		return nil
+	case invitecode.FieldEndsAt:
+		m.ClearEndsAt()
+		return nil
+	case invitecode.FieldInviterUserID:
+		m.ClearInviterUserID()
+		return nil
+	}
+	return fmt.Errorf("unknown InviteCode nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *InviteCodeMutation) ResetField(name string) error {
+	switch name {
+	case invitecode.FieldCode:
+		m.ResetCode()
+		return nil
+	case invitecode.FieldName:
+		m.ResetName()
+		return nil
+	case invitecode.FieldCampaignTag:
+		m.ResetCampaignTag()
+		return nil
+	case invitecode.FieldRemark:
+		m.ResetRemark()
+		return nil
+	case invitecode.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	case invitecode.FieldMaxClaims:
+		m.ResetMaxClaims()
+		return nil
+	case invitecode.FieldClaimedCount:
+		m.ResetClaimedCount()
+		return nil
+	case invitecode.FieldStartsAt:
+		m.ResetStartsAt()
+		return nil
+	case invitecode.FieldEndsAt:
+		m.ResetEndsAt()
+		return nil
+	case invitecode.FieldInviteeBonusReward:
+		m.ResetInviteeBonusReward()
+		return nil
+	case invitecode.FieldInviterBonusReward:
+		m.ResetInviterBonusReward()
+		return nil
+	case invitecode.FieldInviterUserID:
+		m.ResetInviterUserID()
+		return nil
+	case invitecode.FieldCreatedBy:
+		m.ResetCreatedBy()
+		return nil
+	case invitecode.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case invitecode.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown InviteCode field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *InviteCodeMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *InviteCodeMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *InviteCodeMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *InviteCodeMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *InviteCodeMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *InviteCodeMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *InviteCodeMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown InviteCode unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *InviteCodeMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown InviteCode edge %s", name)
+}
+
+// InviteCodeClaimMutation represents an operation that mutates the InviteCodeClaim nodes in the graph.
+type InviteCodeClaimMutation struct {
+	config
+	op                       Op
+	typ                      string
+	id                       *int64
+	invite_code_id           *int64
+	addinvite_code_id        *int64
+	user_id                  *int64
+	adduser_id               *int64
+	inviter_user_id          *int64
+	addinviter_user_id       *int64
+	claimed_at               *time.Time
+	reward_status            *string
+	failure_reason           *string
+	invitee_reward_amount    *float64
+	addinvitee_reward_amount *float64
+	inviter_reward_amount    *float64
+	addinviter_reward_amount *float64
+	source_ip                *string
+	clearedFields            map[string]struct{}
+	done                     bool
+	oldValue                 func(context.Context) (*InviteCodeClaim, error)
+	predicates               []predicate.InviteCodeClaim
+}
+
+var _ ent.Mutation = (*InviteCodeClaimMutation)(nil)
+
+// invitecodeclaimOption allows management of the mutation configuration using functional options.
+type invitecodeclaimOption func(*InviteCodeClaimMutation)
+
+// newInviteCodeClaimMutation creates new mutation for the InviteCodeClaim entity.
+func newInviteCodeClaimMutation(c config, op Op, opts ...invitecodeclaimOption) *InviteCodeClaimMutation {
+	m := &InviteCodeClaimMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeInviteCodeClaim,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withInviteCodeClaimID sets the ID field of the mutation.
+func withInviteCodeClaimID(id int64) invitecodeclaimOption {
+	return func(m *InviteCodeClaimMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *InviteCodeClaim
+		)
+		m.oldValue = func(ctx context.Context) (*InviteCodeClaim, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().InviteCodeClaim.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withInviteCodeClaim sets the old InviteCodeClaim of the mutation.
+func withInviteCodeClaim(node *InviteCodeClaim) invitecodeclaimOption {
+	return func(m *InviteCodeClaimMutation) {
+		m.oldValue = func(context.Context) (*InviteCodeClaim, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m InviteCodeClaimMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m InviteCodeClaimMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *InviteCodeClaimMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *InviteCodeClaimMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().InviteCodeClaim.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetInviteCodeID sets the "invite_code_id" field.
+func (m *InviteCodeClaimMutation) SetInviteCodeID(i int64) {
+	m.invite_code_id = &i
+	m.addinvite_code_id = nil
+}
+
+// InviteCodeID returns the value of the "invite_code_id" field in the mutation.
+func (m *InviteCodeClaimMutation) InviteCodeID() (r int64, exists bool) {
+	v := m.invite_code_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInviteCodeID returns the old "invite_code_id" field's value of the InviteCodeClaim entity.
+// If the InviteCodeClaim object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeClaimMutation) OldInviteCodeID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInviteCodeID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInviteCodeID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInviteCodeID: %w", err)
+	}
+	return oldValue.InviteCodeID, nil
+}
+
+// AddInviteCodeID adds i to the "invite_code_id" field.
+func (m *InviteCodeClaimMutation) AddInviteCodeID(i int64) {
+	if m.addinvite_code_id != nil {
+		*m.addinvite_code_id += i
+	} else {
+		m.addinvite_code_id = &i
+	}
+}
+
+// AddedInviteCodeID returns the value that was added to the "invite_code_id" field in this mutation.
+func (m *InviteCodeClaimMutation) AddedInviteCodeID() (r int64, exists bool) {
+	v := m.addinvite_code_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetInviteCodeID resets all changes to the "invite_code_id" field.
+func (m *InviteCodeClaimMutation) ResetInviteCodeID() {
+	m.invite_code_id = nil
+	m.addinvite_code_id = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *InviteCodeClaimMutation) SetUserID(i int64) {
+	m.user_id = &i
+	m.adduser_id = nil
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *InviteCodeClaimMutation) UserID() (r int64, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the InviteCodeClaim entity.
+// If the InviteCodeClaim object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeClaimMutation) OldUserID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// AddUserID adds i to the "user_id" field.
+func (m *InviteCodeClaimMutation) AddUserID(i int64) {
+	if m.adduser_id != nil {
+		*m.adduser_id += i
+	} else {
+		m.adduser_id = &i
+	}
+}
+
+// AddedUserID returns the value that was added to the "user_id" field in this mutation.
+func (m *InviteCodeClaimMutation) AddedUserID() (r int64, exists bool) {
+	v := m.adduser_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *InviteCodeClaimMutation) ResetUserID() {
+	m.user_id = nil
+	m.adduser_id = nil
+}
+
+// SetInviterUserID sets the "inviter_user_id" field.
+func (m *InviteCodeClaimMutation) SetInviterUserID(i int64) {
+	m.inviter_user_id = &i
+	m.addinviter_user_id = nil
+}
+
+// InviterUserID returns the value of the "inviter_user_id" field in the mutation.
+func (m *InviteCodeClaimMutation) InviterUserID() (r int64, exists bool) {
+	v := m.inviter_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInviterUserID returns the old "inviter_user_id" field's value of the InviteCodeClaim entity.
+// If the InviteCodeClaim object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeClaimMutation) OldInviterUserID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInviterUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInviterUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInviterUserID: %w", err)
+	}
+	return oldValue.InviterUserID, nil
+}
+
+// AddInviterUserID adds i to the "inviter_user_id" field.
+func (m *InviteCodeClaimMutation) AddInviterUserID(i int64) {
+	if m.addinviter_user_id != nil {
+		*m.addinviter_user_id += i
+	} else {
+		m.addinviter_user_id = &i
+	}
+}
+
+// AddedInviterUserID returns the value that was added to the "inviter_user_id" field in this mutation.
+func (m *InviteCodeClaimMutation) AddedInviterUserID() (r int64, exists bool) {
+	v := m.addinviter_user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearInviterUserID clears the value of the "inviter_user_id" field.
+func (m *InviteCodeClaimMutation) ClearInviterUserID() {
+	m.inviter_user_id = nil
+	m.addinviter_user_id = nil
+	m.clearedFields[invitecodeclaim.FieldInviterUserID] = struct{}{}
+}
+
+// InviterUserIDCleared returns if the "inviter_user_id" field was cleared in this mutation.
+func (m *InviteCodeClaimMutation) InviterUserIDCleared() bool {
+	_, ok := m.clearedFields[invitecodeclaim.FieldInviterUserID]
+	return ok
+}
+
+// ResetInviterUserID resets all changes to the "inviter_user_id" field.
+func (m *InviteCodeClaimMutation) ResetInviterUserID() {
+	m.inviter_user_id = nil
+	m.addinviter_user_id = nil
+	delete(m.clearedFields, invitecodeclaim.FieldInviterUserID)
+}
+
+// SetClaimedAt sets the "claimed_at" field.
+func (m *InviteCodeClaimMutation) SetClaimedAt(t time.Time) {
+	m.claimed_at = &t
+}
+
+// ClaimedAt returns the value of the "claimed_at" field in the mutation.
+func (m *InviteCodeClaimMutation) ClaimedAt() (r time.Time, exists bool) {
+	v := m.claimed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClaimedAt returns the old "claimed_at" field's value of the InviteCodeClaim entity.
+// If the InviteCodeClaim object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeClaimMutation) OldClaimedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClaimedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClaimedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClaimedAt: %w", err)
+	}
+	return oldValue.ClaimedAt, nil
+}
+
+// ResetClaimedAt resets all changes to the "claimed_at" field.
+func (m *InviteCodeClaimMutation) ResetClaimedAt() {
+	m.claimed_at = nil
+}
+
+// SetRewardStatus sets the "reward_status" field.
+func (m *InviteCodeClaimMutation) SetRewardStatus(s string) {
+	m.reward_status = &s
+}
+
+// RewardStatus returns the value of the "reward_status" field in the mutation.
+func (m *InviteCodeClaimMutation) RewardStatus() (r string, exists bool) {
+	v := m.reward_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRewardStatus returns the old "reward_status" field's value of the InviteCodeClaim entity.
+// If the InviteCodeClaim object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeClaimMutation) OldRewardStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRewardStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRewardStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRewardStatus: %w", err)
+	}
+	return oldValue.RewardStatus, nil
+}
+
+// ResetRewardStatus resets all changes to the "reward_status" field.
+func (m *InviteCodeClaimMutation) ResetRewardStatus() {
+	m.reward_status = nil
+}
+
+// SetFailureReason sets the "failure_reason" field.
+func (m *InviteCodeClaimMutation) SetFailureReason(s string) {
+	m.failure_reason = &s
+}
+
+// FailureReason returns the value of the "failure_reason" field in the mutation.
+func (m *InviteCodeClaimMutation) FailureReason() (r string, exists bool) {
+	v := m.failure_reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFailureReason returns the old "failure_reason" field's value of the InviteCodeClaim entity.
+// If the InviteCodeClaim object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeClaimMutation) OldFailureReason(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFailureReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFailureReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFailureReason: %w", err)
+	}
+	return oldValue.FailureReason, nil
+}
+
+// ResetFailureReason resets all changes to the "failure_reason" field.
+func (m *InviteCodeClaimMutation) ResetFailureReason() {
+	m.failure_reason = nil
+}
+
+// SetInviteeRewardAmount sets the "invitee_reward_amount" field.
+func (m *InviteCodeClaimMutation) SetInviteeRewardAmount(f float64) {
+	m.invitee_reward_amount = &f
+	m.addinvitee_reward_amount = nil
+}
+
+// InviteeRewardAmount returns the value of the "invitee_reward_amount" field in the mutation.
+func (m *InviteCodeClaimMutation) InviteeRewardAmount() (r float64, exists bool) {
+	v := m.invitee_reward_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInviteeRewardAmount returns the old "invitee_reward_amount" field's value of the InviteCodeClaim entity.
+// If the InviteCodeClaim object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeClaimMutation) OldInviteeRewardAmount(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInviteeRewardAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInviteeRewardAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInviteeRewardAmount: %w", err)
+	}
+	return oldValue.InviteeRewardAmount, nil
+}
+
+// AddInviteeRewardAmount adds f to the "invitee_reward_amount" field.
+func (m *InviteCodeClaimMutation) AddInviteeRewardAmount(f float64) {
+	if m.addinvitee_reward_amount != nil {
+		*m.addinvitee_reward_amount += f
+	} else {
+		m.addinvitee_reward_amount = &f
+	}
+}
+
+// AddedInviteeRewardAmount returns the value that was added to the "invitee_reward_amount" field in this mutation.
+func (m *InviteCodeClaimMutation) AddedInviteeRewardAmount() (r float64, exists bool) {
+	v := m.addinvitee_reward_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetInviteeRewardAmount resets all changes to the "invitee_reward_amount" field.
+func (m *InviteCodeClaimMutation) ResetInviteeRewardAmount() {
+	m.invitee_reward_amount = nil
+	m.addinvitee_reward_amount = nil
+}
+
+// SetInviterRewardAmount sets the "inviter_reward_amount" field.
+func (m *InviteCodeClaimMutation) SetInviterRewardAmount(f float64) {
+	m.inviter_reward_amount = &f
+	m.addinviter_reward_amount = nil
+}
+
+// InviterRewardAmount returns the value of the "inviter_reward_amount" field in the mutation.
+func (m *InviteCodeClaimMutation) InviterRewardAmount() (r float64, exists bool) {
+	v := m.inviter_reward_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInviterRewardAmount returns the old "inviter_reward_amount" field's value of the InviteCodeClaim entity.
+// If the InviteCodeClaim object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeClaimMutation) OldInviterRewardAmount(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInviterRewardAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInviterRewardAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInviterRewardAmount: %w", err)
+	}
+	return oldValue.InviterRewardAmount, nil
+}
+
+// AddInviterRewardAmount adds f to the "inviter_reward_amount" field.
+func (m *InviteCodeClaimMutation) AddInviterRewardAmount(f float64) {
+	if m.addinviter_reward_amount != nil {
+		*m.addinviter_reward_amount += f
+	} else {
+		m.addinviter_reward_amount = &f
+	}
+}
+
+// AddedInviterRewardAmount returns the value that was added to the "inviter_reward_amount" field in this mutation.
+func (m *InviteCodeClaimMutation) AddedInviterRewardAmount() (r float64, exists bool) {
+	v := m.addinviter_reward_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetInviterRewardAmount resets all changes to the "inviter_reward_amount" field.
+func (m *InviteCodeClaimMutation) ResetInviterRewardAmount() {
+	m.inviter_reward_amount = nil
+	m.addinviter_reward_amount = nil
+}
+
+// SetSourceIP sets the "source_ip" field.
+func (m *InviteCodeClaimMutation) SetSourceIP(s string) {
+	m.source_ip = &s
+}
+
+// SourceIP returns the value of the "source_ip" field in the mutation.
+func (m *InviteCodeClaimMutation) SourceIP() (r string, exists bool) {
+	v := m.source_ip
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceIP returns the old "source_ip" field's value of the InviteCodeClaim entity.
+// If the InviteCodeClaim object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteCodeClaimMutation) OldSourceIP(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceIP is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceIP requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceIP: %w", err)
+	}
+	return oldValue.SourceIP, nil
+}
+
+// ResetSourceIP resets all changes to the "source_ip" field.
+func (m *InviteCodeClaimMutation) ResetSourceIP() {
+	m.source_ip = nil
+}
+
+// Where appends a list predicates to the InviteCodeClaimMutation builder.
+func (m *InviteCodeClaimMutation) Where(ps ...predicate.InviteCodeClaim) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the InviteCodeClaimMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *InviteCodeClaimMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.InviteCodeClaim, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *InviteCodeClaimMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *InviteCodeClaimMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (InviteCodeClaim).
+func (m *InviteCodeClaimMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *InviteCodeClaimMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.invite_code_id != nil {
+		fields = append(fields, invitecodeclaim.FieldInviteCodeID)
+	}
+	if m.user_id != nil {
+		fields = append(fields, invitecodeclaim.FieldUserID)
+	}
+	if m.inviter_user_id != nil {
+		fields = append(fields, invitecodeclaim.FieldInviterUserID)
+	}
+	if m.claimed_at != nil {
+		fields = append(fields, invitecodeclaim.FieldClaimedAt)
+	}
+	if m.reward_status != nil {
+		fields = append(fields, invitecodeclaim.FieldRewardStatus)
+	}
+	if m.failure_reason != nil {
+		fields = append(fields, invitecodeclaim.FieldFailureReason)
+	}
+	if m.invitee_reward_amount != nil {
+		fields = append(fields, invitecodeclaim.FieldInviteeRewardAmount)
+	}
+	if m.inviter_reward_amount != nil {
+		fields = append(fields, invitecodeclaim.FieldInviterRewardAmount)
+	}
+	if m.source_ip != nil {
+		fields = append(fields, invitecodeclaim.FieldSourceIP)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *InviteCodeClaimMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case invitecodeclaim.FieldInviteCodeID:
+		return m.InviteCodeID()
+	case invitecodeclaim.FieldUserID:
+		return m.UserID()
+	case invitecodeclaim.FieldInviterUserID:
+		return m.InviterUserID()
+	case invitecodeclaim.FieldClaimedAt:
+		return m.ClaimedAt()
+	case invitecodeclaim.FieldRewardStatus:
+		return m.RewardStatus()
+	case invitecodeclaim.FieldFailureReason:
+		return m.FailureReason()
+	case invitecodeclaim.FieldInviteeRewardAmount:
+		return m.InviteeRewardAmount()
+	case invitecodeclaim.FieldInviterRewardAmount:
+		return m.InviterRewardAmount()
+	case invitecodeclaim.FieldSourceIP:
+		return m.SourceIP()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *InviteCodeClaimMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case invitecodeclaim.FieldInviteCodeID:
+		return m.OldInviteCodeID(ctx)
+	case invitecodeclaim.FieldUserID:
+		return m.OldUserID(ctx)
+	case invitecodeclaim.FieldInviterUserID:
+		return m.OldInviterUserID(ctx)
+	case invitecodeclaim.FieldClaimedAt:
+		return m.OldClaimedAt(ctx)
+	case invitecodeclaim.FieldRewardStatus:
+		return m.OldRewardStatus(ctx)
+	case invitecodeclaim.FieldFailureReason:
+		return m.OldFailureReason(ctx)
+	case invitecodeclaim.FieldInviteeRewardAmount:
+		return m.OldInviteeRewardAmount(ctx)
+	case invitecodeclaim.FieldInviterRewardAmount:
+		return m.OldInviterRewardAmount(ctx)
+	case invitecodeclaim.FieldSourceIP:
+		return m.OldSourceIP(ctx)
+	}
+	return nil, fmt.Errorf("unknown InviteCodeClaim field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InviteCodeClaimMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case invitecodeclaim.FieldInviteCodeID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInviteCodeID(v)
+		return nil
+	case invitecodeclaim.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case invitecodeclaim.FieldInviterUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInviterUserID(v)
+		return nil
+	case invitecodeclaim.FieldClaimedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClaimedAt(v)
+		return nil
+	case invitecodeclaim.FieldRewardStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRewardStatus(v)
+		return nil
+	case invitecodeclaim.FieldFailureReason:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFailureReason(v)
+		return nil
+	case invitecodeclaim.FieldInviteeRewardAmount:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInviteeRewardAmount(v)
+		return nil
+	case invitecodeclaim.FieldInviterRewardAmount:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInviterRewardAmount(v)
+		return nil
+	case invitecodeclaim.FieldSourceIP:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceIP(v)
+		return nil
+	}
+	return fmt.Errorf("unknown InviteCodeClaim field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *InviteCodeClaimMutation) AddedFields() []string {
+	var fields []string
+	if m.addinvite_code_id != nil {
+		fields = append(fields, invitecodeclaim.FieldInviteCodeID)
+	}
+	if m.adduser_id != nil {
+		fields = append(fields, invitecodeclaim.FieldUserID)
+	}
+	if m.addinviter_user_id != nil {
+		fields = append(fields, invitecodeclaim.FieldInviterUserID)
+	}
+	if m.addinvitee_reward_amount != nil {
+		fields = append(fields, invitecodeclaim.FieldInviteeRewardAmount)
+	}
+	if m.addinviter_reward_amount != nil {
+		fields = append(fields, invitecodeclaim.FieldInviterRewardAmount)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *InviteCodeClaimMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case invitecodeclaim.FieldInviteCodeID:
+		return m.AddedInviteCodeID()
+	case invitecodeclaim.FieldUserID:
+		return m.AddedUserID()
+	case invitecodeclaim.FieldInviterUserID:
+		return m.AddedInviterUserID()
+	case invitecodeclaim.FieldInviteeRewardAmount:
+		return m.AddedInviteeRewardAmount()
+	case invitecodeclaim.FieldInviterRewardAmount:
+		return m.AddedInviterRewardAmount()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InviteCodeClaimMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case invitecodeclaim.FieldInviteCodeID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddInviteCodeID(v)
+		return nil
+	case invitecodeclaim.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddUserID(v)
+		return nil
+	case invitecodeclaim.FieldInviterUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddInviterUserID(v)
+		return nil
+	case invitecodeclaim.FieldInviteeRewardAmount:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddInviteeRewardAmount(v)
+		return nil
+	case invitecodeclaim.FieldInviterRewardAmount:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddInviterRewardAmount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown InviteCodeClaim numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *InviteCodeClaimMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(invitecodeclaim.FieldInviterUserID) {
+		fields = append(fields, invitecodeclaim.FieldInviterUserID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *InviteCodeClaimMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *InviteCodeClaimMutation) ClearField(name string) error {
+	switch name {
+	case invitecodeclaim.FieldInviterUserID:
+		m.ClearInviterUserID()
+		return nil
+	}
+	return fmt.Errorf("unknown InviteCodeClaim nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *InviteCodeClaimMutation) ResetField(name string) error {
+	switch name {
+	case invitecodeclaim.FieldInviteCodeID:
+		m.ResetInviteCodeID()
+		return nil
+	case invitecodeclaim.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case invitecodeclaim.FieldInviterUserID:
+		m.ResetInviterUserID()
+		return nil
+	case invitecodeclaim.FieldClaimedAt:
+		m.ResetClaimedAt()
+		return nil
+	case invitecodeclaim.FieldRewardStatus:
+		m.ResetRewardStatus()
+		return nil
+	case invitecodeclaim.FieldFailureReason:
+		m.ResetFailureReason()
+		return nil
+	case invitecodeclaim.FieldInviteeRewardAmount:
+		m.ResetInviteeRewardAmount()
+		return nil
+	case invitecodeclaim.FieldInviterRewardAmount:
+		m.ResetInviterRewardAmount()
+		return nil
+	case invitecodeclaim.FieldSourceIP:
+		m.ResetSourceIP()
+		return nil
+	}
+	return fmt.Errorf("unknown InviteCodeClaim field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *InviteCodeClaimMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *InviteCodeClaimMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *InviteCodeClaimMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *InviteCodeClaimMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *InviteCodeClaimMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *InviteCodeClaimMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *InviteCodeClaimMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown InviteCodeClaim unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *InviteCodeClaimMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown InviteCodeClaim edge %s", name)
 }
 
 // ManualCreditMutation represents an operation that mutates the ManualCredit nodes in the graph.

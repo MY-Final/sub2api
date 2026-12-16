@@ -31,6 +31,8 @@ type CustomEndpoint struct {
 // SystemSettings represents the admin settings API response payload.
 type SystemSettings struct {
 	RegistrationEnabled                 bool                     `json:"registration_enabled"`
+	RegistrationInviteCodeEnabled       bool                     `json:"registration_invite_code_enabled"`
+	RegistrationInviteCodeRequired      bool                     `json:"registration_invite_code_required"`
 	EmailVerifyEnabled                  bool                     `json:"email_verify_enabled"`
 	RegistrationEmailSuffixWhitelist    []string                 `json:"registration_email_suffix_whitelist"`
 	RegistrationEmailDomainQuotaEnabled bool                     `json:"registration_email_domain_quota_enabled"`
@@ -371,6 +373,8 @@ type DefaultSubscriptionSetting struct {
 
 type PublicSettings struct {
 	RegistrationEnabled                 bool                     `json:"registration_enabled"`
+	RegistrationInviteCodeEnabled       bool                     `json:"registration_invite_code_enabled"`
+	RegistrationInviteCodeRequired      bool                     `json:"registration_invite_code_required"`
 	EmailVerifyEnabled                  bool                     `json:"email_verify_enabled"`
 	ForceEmailOnThirdPartySignup        bool                     `json:"force_email_on_third_party_signup"`
 	RegistrationEmailSuffixWhitelist    []string                 `json:"registration_email_suffix_whitelist"`

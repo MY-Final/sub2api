@@ -16,6 +16,7 @@ import (
 	dbent "github.com/Wei-Shaw/sub2api/ent"
 	"github.com/Wei-Shaw/sub2api/ent/authidentity"
 	"github.com/Wei-Shaw/sub2api/internal/config"
+	"github.com/Wei-Shaw/sub2api/internal/domain"
 	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
 
@@ -87,6 +88,7 @@ type AuthService struct {
 	defaultSubAssigner    DefaultSubscriptionAssigner
 	userPlatformQuotaRepo UserPlatformQuotaRepository
 	mcpGrantRevoker       MCPGrantRevoker
+	inviteCodeService     RegistrationInviteCodeApplier
 }
 
 type CaptchaProof struct {
@@ -164,6 +166,10 @@ func (s *AuthService) SetMCPGrantRevoker(revoker MCPGrantRevoker) {
 	s.mcpGrantRevoker = revoker
 }
 
+func (s *AuthService) SetInviteCodeService(inviteCodeService RegistrationInviteCodeApplier) {
+	s.inviteCodeService = inviteCodeService
+}
+
 // Register 用户注册，返回token和用户
 func (s *AuthService) Register(ctx context.Context, email, password string) (string, *User, error) {
 	return s.RegisterWithVerification(ctx, email, password, "", "", "", "")
@@ -171,6 +177,23 @@ func (s *AuthService) Register(ctx context.Context, email, password string) (str
 
 // RegisterWithVerification 用户注册（支持邮件验证、优惠码、邀请码和邀请返利码），返回token和用户。
 func (s *AuthService) RegisterWithVerification(ctx context.Context, email, password, verifyCode, promoCode, invitationCode, affiliateCode string) (string, *User, error) {
+	return s.RegisterWithInviteCode(
+		ctx,
+		email,
+		password,
+		verifyCode,
+		promoCode,
+		invitationCode,
+		affiliateCode,
+		"",
+		"",
+	)
+}
+
+func (s *AuthService) RegisterWithInviteCode(
+	ctx context.Context,
+	email, password, verifyCode, promoCode, invitationCode, affiliateCode, inviteCode, sourceIP string,
+) (string, *User, error) {
 	// 检查是否开放注册（默认关闭：settingService 未配置时不允许注册）
 	if s.settingService == nil || !s.settingService.IsRegistrationEnabled(ctx) {
 		return "", nil, ErrRegDisabled
@@ -229,6 +252,10 @@ func (s *AuthService) RegisterWithVerification(ctx context.Context, email, passw
 	if err := s.validateRegistrationEmailQuota(ctx, email); err != nil {
 		return "", nil, err
 	}
+	inviteCodeValue, err := s.resolveRegistrationInviteCode(ctx, inviteCode)
+	if err != nil {
+		return "", nil, err
+	}
 
 	// 密码哈希
 	hashedPassword, err := s.HashPassword(password)
@@ -256,7 +283,14 @@ func (s *AuthService) RegisterWithVerification(ctx context.Context, email, passw
 		Status:       StatusActive,
 	}
 
-	if err := s.createUserAndClaimInvitation(ctx, user, invitationRedeemCode); err != nil {
+	inviteOutcome, err := s.createUserAndClaimInvitation(
+		ctx,
+		user,
+		invitationRedeemCode,
+		inviteCodeValue,
+		sourceIP,
+	)
+	if err != nil {
 		// 优先检查邮箱冲突错误（竞态条件下可能发生）
 		switch {
 		case errors.Is(err, ErrEmailExists):
@@ -265,9 +299,32 @@ func (s *AuthService) RegisterWithVerification(ctx context.Context, email, passw
 			return "", nil, ErrEmailDomainRegistrationLimit
 		case errors.Is(err, ErrInvitationCodeInvalid):
 			return "", nil, ErrInvitationCodeInvalid
+		case errors.Is(err, domain.ErrInviteCodeRequired):
+			return "", nil, ErrInviteCodeRequired
+		case errors.Is(err, domain.ErrInviteCodeInvalid):
+			return "", nil, ErrInviteCodeInvalid
+		case errors.Is(err, domain.ErrInviteCodeExpired):
+			return "", nil, ErrInviteCodeExpired
+		case errors.Is(err, domain.ErrInviteCodeLimitReached):
+			return "", nil, ErrInviteCodeLimitReached
 		default:
 			logger.LegacyPrintf("service.auth", "[Auth] Database error creating user: %v", err)
 			return "", nil, ErrServiceUnavailable
+		}
+	}
+	if inviteOutcome != nil {
+		if inviteOutcome.InviteeRewardAmount.IsPositive() {
+			reward := inviteOutcome.InviteeRewardAmount.InexactFloat64()
+			user.Balance += reward
+			user.BonusBalance += reward
+			user.PaidBalance = user.Balance - user.BonusBalance
+		}
+		if inviteOutcome.RewardStatus == InviteCodeRewardStatusCredited && s.inviteCodeService != nil {
+			var inviterCacheID *int64
+			if inviteOutcome.InviterRewardAmount.IsPositive() {
+				inviterCacheID = inviteOutcome.InviterUserID
+			}
+			s.inviteCodeService.InvalidateRegistrationCaches(ctx, user.ID, inviterCacheID)
 		}
 	}
 	s.postAuthUserBootstrap(ctx, user, "email", true)
@@ -308,6 +365,26 @@ func (s *AuthService) RegisterWithVerification(ctx context.Context, email, passw
 	}
 
 	return token, user, nil
+}
+
+func (s *AuthService) resolveRegistrationInviteCode(ctx context.Context, raw string) (string, error) {
+	if s.settingService == nil || !s.settingService.IsRegistrationInviteCodeEnabled(ctx) {
+		return "", nil
+	}
+	if strings.TrimSpace(raw) == "" {
+		if s.settingService.IsRegistrationInviteCodeRequired(ctx) {
+			return "", domain.ErrInviteCodeRequired
+		}
+		return "", nil
+	}
+	normalized, err := domain.ValidateInviteCode(raw)
+	if err != nil {
+		return "", domain.ErrInviteCodeInvalid
+	}
+	if s.inviteCodeService == nil {
+		return "", ErrServiceUnavailable
+	}
+	return normalized, nil
 }
 
 // SendVerifyCodeResult 发送验证码返回结果
@@ -1302,7 +1379,7 @@ func (s *AuthService) createUserWithRegistrationEmailGuard(ctx context.Context, 
 	return quotaRepo.CreateWithEmailAliasGuardAndDomainLimit(ctx, user, domain)
 }
 
-// createUserAndClaimInvitation 原子化完成“用户创建 + 邀请码占用”。
+// createUserAndClaimInvitation 原子化完成“用户创建 + 旧邀请码占用 + 活动邀请码领取与奖励”。
 //
 // 背景：邀请码属于一次性凭证，必须保证“一个邀请码最多注册一个账号”。旧实现先检查
 // CanUse()、再创建用户、最后才 redeemRepo.Use()（且失败仅记日志），检查与消耗分离且
@@ -1313,51 +1390,82 @@ func (s *AuthService) createUserWithRegistrationEmailGuard(ctx context.Context, 
 //   - 并发下只有一个事务能占用成功，其余事务回滚——既不产生多余账号，也不让码被烧掉；
 //   - 事务回滚同时撤销用户创建，避免“账号已建、码被占用”的中间态。
 //
-// 无邀请码时保持原单次创建路径（不开事务）；entClient 缺失的异常配置下退化为顺序执行，
-// 并发正确性仍由 Use 的条件更新兜底（可能产生孤儿用户，但不会放行第二个注册）。
-func (s *AuthService) createUserAndClaimInvitation(ctx context.Context, user *User, invitation *RedeemCode) error {
+// 无邀请码时保持原单次创建路径（不开事务）；entClient 缺失的异常配置下退化为顺序执行。
+func (s *AuthService) createUserAndClaimInvitation(
+	ctx context.Context,
+	user *User,
+	invitation *RedeemCode,
+	inviteCode string,
+	sourceIP string,
+) (*domain.InviteCodeClaimOutcome, error) {
+	var outcome *domain.InviteCodeClaimOutcome
 	commitUser := func(execCtx context.Context) error {
+		now := time.Now().UTC()
+		var reservedInviteCode *domain.InviteCode
+		if inviteCode != "" {
+			if s.inviteCodeService == nil {
+				return ErrServiceUnavailable
+			}
+			var err error
+			reservedInviteCode, err = s.inviteCodeService.ReserveRegistration(execCtx, inviteCode, now)
+			if err != nil {
+				return err
+			}
+		}
 		if err := s.createUserWithRegistrationEmailGuard(execCtx, user); err != nil {
 			return err
 		}
-		if invitation == nil {
-			return nil
+		if invitation != nil {
+			// createUserWithRegistrationEmailGuard 会回填 user.ID（applyUserEntityToService），
+			// 直接以其原子占用邀请码；占用失败即整体回滚（含用户创建，见 user_repo.create
+			// 对外部事务的复用）。
+			if err := s.redeemRepo.Use(execCtx, invitation.ID, user.ID); err != nil {
+				// 并发下唯一的合法失败路径：另一个注册已占用该码
+				logger.LegacyPrintf("service.auth",
+					"[Auth] Rejected registration: invitation code %s already claimed (user_id=%d err=%v)",
+					invitation.Code, user.ID, err)
+				return ErrInvitationCodeInvalid
+			}
 		}
-		// createUserWithRegistrationEmailGuard 会回填 user.ID（applyUserEntityToService），
-		// 直接以其原子占用邀请码；占用失败即整体回滚（含用户创建，见 user_repo.create
-		// 对外部事务的复用）。
-		if err := s.redeemRepo.Use(execCtx, invitation.ID, user.ID); err != nil {
-			// 并发下唯一的合法失败路径：另一个注册已占用该码
-			logger.LegacyPrintf("service.auth",
-				"[Auth] Rejected registration: invitation code %s already claimed (user_id=%d err=%v)",
-				invitation.Code, user.ID, err)
-			return ErrInvitationCodeInvalid
+		if reservedInviteCode != nil {
+			applied, err := s.inviteCodeService.ApplyRegistrationClaim(
+				execCtx,
+				reservedInviteCode,
+				user.ID,
+				sourceIP,
+				now,
+			)
+			if err != nil {
+				return err
+			}
+			outcome = applied
 		}
 		return nil
 	}
 
-	if invitation == nil {
-		return commitUser(ctx)
+	if invitation == nil && inviteCode == "" {
+		return nil, commitUser(ctx)
 	}
 	if s.entClient == nil {
-		return commitUser(ctx)
+		err := commitUser(ctx)
+		return outcome, err
 	}
 
 	tx, err := s.entClient.Tx(ctx)
 	if err != nil {
 		logger.LegacyPrintf("service.auth", "[Auth] Failed to start registration transaction: %v", err)
-		return ErrServiceUnavailable
+		return nil, ErrServiceUnavailable
 	}
 	defer func() { _ = tx.Rollback() }()
 	execCtx := dbent.NewTxContext(ctx, tx)
 	if err := commitUser(execCtx); err != nil {
-		return err
+		return nil, err
 	}
 	if err := tx.Commit(); err != nil {
 		logger.LegacyPrintf("service.auth", "[Auth] Failed to commit registration transaction: %v", err)
-		return ErrServiceUnavailable
+		return nil, ErrServiceUnavailable
 	}
-	return nil
+	return outcome, nil
 }
 
 func buildEmailSuffixNotAllowedError(whitelist []string) error {

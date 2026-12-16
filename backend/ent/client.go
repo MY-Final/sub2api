@@ -40,6 +40,8 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/group"
 	"github.com/Wei-Shaw/sub2api/ent/idempotencyrecord"
 	"github.com/Wei-Shaw/sub2api/ent/identityadoptiondecision"
+	"github.com/Wei-Shaw/sub2api/ent/invitecode"
+	"github.com/Wei-Shaw/sub2api/ent/invitecodeclaim"
 	"github.com/Wei-Shaw/sub2api/ent/manualcredit"
 	"github.com/Wei-Shaw/sub2api/ent/manualcreditreversal"
 	"github.com/Wei-Shaw/sub2api/ent/paymentauditlog"
@@ -129,6 +131,10 @@ type Client struct {
 	IdempotencyRecord *IdempotencyRecordClient
 	// IdentityAdoptionDecision is the client for interacting with the IdentityAdoptionDecision builders.
 	IdentityAdoptionDecision *IdentityAdoptionDecisionClient
+	// InviteCode is the client for interacting with the InviteCode builders.
+	InviteCode *InviteCodeClient
+	// InviteCodeClaim is the client for interacting with the InviteCodeClaim builders.
+	InviteCodeClaim *InviteCodeClaimClient
 	// ManualCredit is the client for interacting with the ManualCredit builders.
 	ManualCredit *ManualCreditClient
 	// ManualCreditReversal is the client for interacting with the ManualCreditReversal builders.
@@ -225,6 +231,8 @@ func (c *Client) init() {
 	c.Group = NewGroupClient(c.config)
 	c.IdempotencyRecord = NewIdempotencyRecordClient(c.config)
 	c.IdentityAdoptionDecision = NewIdentityAdoptionDecisionClient(c.config)
+	c.InviteCode = NewInviteCodeClient(c.config)
+	c.InviteCodeClaim = NewInviteCodeClaimClient(c.config)
 	c.ManualCredit = NewManualCreditClient(c.config)
 	c.ManualCreditReversal = NewManualCreditReversalClient(c.config)
 	c.PaymentAuditLog = NewPaymentAuditLogClient(c.config)
@@ -372,6 +380,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Group:                         NewGroupClient(cfg),
 		IdempotencyRecord:             NewIdempotencyRecordClient(cfg),
 		IdentityAdoptionDecision:      NewIdentityAdoptionDecisionClient(cfg),
+		InviteCode:                    NewInviteCodeClient(cfg),
+		InviteCodeClaim:               NewInviteCodeClaimClient(cfg),
 		ManualCredit:                  NewManualCreditClient(cfg),
 		ManualCreditReversal:          NewManualCreditReversalClient(cfg),
 		PaymentAuditLog:               NewPaymentAuditLogClient(cfg),
@@ -446,6 +456,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Group:                         NewGroupClient(cfg),
 		IdempotencyRecord:             NewIdempotencyRecordClient(cfg),
 		IdentityAdoptionDecision:      NewIdentityAdoptionDecisionClient(cfg),
+		InviteCode:                    NewInviteCodeClient(cfg),
+		InviteCodeClaim:               NewInviteCodeClaimClient(cfg),
 		ManualCredit:                  NewManualCreditClient(cfg),
 		ManualCreditReversal:          NewManualCreditReversalClient(cfg),
 		PaymentAuditLog:               NewPaymentAuditLogClient(cfg),
@@ -512,15 +524,15 @@ func (c *Client) Use(hooks ...Hook) {
 		c.ChannelMonitorRequestTemplate, c.CompositeModelRoute, c.DailyUsageReport,
 		c.DailyUsageReportRecipient, c.DailyUsageReportRun, c.EmailSendStat,
 		c.ErrorPassthroughRule, c.FinancialOperation, c.Group, c.IdempotencyRecord,
-		c.IdentityAdoptionDecision, c.ManualCredit, c.ManualCreditReversal,
-		c.PaymentAuditLog, c.PaymentOrder, c.PaymentProviderInstance,
-		c.PendingAuthSession, c.PromoCode, c.PromoCodeUsage, c.Proxy, c.RedeemCode,
-		c.SecuritySecret, c.Setting, c.SiteImage, c.SubscriptionPlan,
-		c.TLSFingerprintProfile, c.Ticket, c.TicketAttachment, c.TicketEvent,
-		c.TicketMessage, c.TicketRead, c.TicketStoredObject, c.UsageCleanupTask,
-		c.UsageLog, c.User, c.UserAllowedGroup, c.UserAttributeDefinition,
-		c.UserAttributeValue, c.UserNotificationPreference, c.UserPlatformQuota,
-		c.UserSubscription,
+		c.IdentityAdoptionDecision, c.InviteCode, c.InviteCodeClaim, c.ManualCredit,
+		c.ManualCreditReversal, c.PaymentAuditLog, c.PaymentOrder,
+		c.PaymentProviderInstance, c.PendingAuthSession, c.PromoCode, c.PromoCodeUsage,
+		c.Proxy, c.RedeemCode, c.SecuritySecret, c.Setting, c.SiteImage,
+		c.SubscriptionPlan, c.TLSFingerprintProfile, c.Ticket, c.TicketAttachment,
+		c.TicketEvent, c.TicketMessage, c.TicketRead, c.TicketStoredObject,
+		c.UsageCleanupTask, c.UsageLog, c.User, c.UserAllowedGroup,
+		c.UserAttributeDefinition, c.UserAttributeValue, c.UserNotificationPreference,
+		c.UserPlatformQuota, c.UserSubscription,
 	} {
 		n.Use(hooks...)
 	}
@@ -537,15 +549,15 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.ChannelMonitorRequestTemplate, c.CompositeModelRoute, c.DailyUsageReport,
 		c.DailyUsageReportRecipient, c.DailyUsageReportRun, c.EmailSendStat,
 		c.ErrorPassthroughRule, c.FinancialOperation, c.Group, c.IdempotencyRecord,
-		c.IdentityAdoptionDecision, c.ManualCredit, c.ManualCreditReversal,
-		c.PaymentAuditLog, c.PaymentOrder, c.PaymentProviderInstance,
-		c.PendingAuthSession, c.PromoCode, c.PromoCodeUsage, c.Proxy, c.RedeemCode,
-		c.SecuritySecret, c.Setting, c.SiteImage, c.SubscriptionPlan,
-		c.TLSFingerprintProfile, c.Ticket, c.TicketAttachment, c.TicketEvent,
-		c.TicketMessage, c.TicketRead, c.TicketStoredObject, c.UsageCleanupTask,
-		c.UsageLog, c.User, c.UserAllowedGroup, c.UserAttributeDefinition,
-		c.UserAttributeValue, c.UserNotificationPreference, c.UserPlatformQuota,
-		c.UserSubscription,
+		c.IdentityAdoptionDecision, c.InviteCode, c.InviteCodeClaim, c.ManualCredit,
+		c.ManualCreditReversal, c.PaymentAuditLog, c.PaymentOrder,
+		c.PaymentProviderInstance, c.PendingAuthSession, c.PromoCode, c.PromoCodeUsage,
+		c.Proxy, c.RedeemCode, c.SecuritySecret, c.Setting, c.SiteImage,
+		c.SubscriptionPlan, c.TLSFingerprintProfile, c.Ticket, c.TicketAttachment,
+		c.TicketEvent, c.TicketMessage, c.TicketRead, c.TicketStoredObject,
+		c.UsageCleanupTask, c.UsageLog, c.User, c.UserAllowedGroup,
+		c.UserAttributeDefinition, c.UserAttributeValue, c.UserNotificationPreference,
+		c.UserPlatformQuota, c.UserSubscription,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -604,6 +616,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.IdempotencyRecord.mutate(ctx, m)
 	case *IdentityAdoptionDecisionMutation:
 		return c.IdentityAdoptionDecision.mutate(ctx, m)
+	case *InviteCodeMutation:
+		return c.InviteCode.mutate(ctx, m)
+	case *InviteCodeClaimMutation:
+		return c.InviteCodeClaim.mutate(ctx, m)
 	case *ManualCreditMutation:
 		return c.ManualCredit.mutate(ctx, m)
 	case *ManualCreditReversalMutation:
@@ -4510,6 +4526,272 @@ func (c *IdentityAdoptionDecisionClient) mutate(ctx context.Context, m *Identity
 		return (&IdentityAdoptionDecisionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown IdentityAdoptionDecision mutation op: %q", m.Op())
+	}
+}
+
+// InviteCodeClient is a client for the InviteCode schema.
+type InviteCodeClient struct {
+	config
+}
+
+// NewInviteCodeClient returns a client for the InviteCode from the given config.
+func NewInviteCodeClient(c config) *InviteCodeClient {
+	return &InviteCodeClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `invitecode.Hooks(f(g(h())))`.
+func (c *InviteCodeClient) Use(hooks ...Hook) {
+	c.hooks.InviteCode = append(c.hooks.InviteCode, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `invitecode.Intercept(f(g(h())))`.
+func (c *InviteCodeClient) Intercept(interceptors ...Interceptor) {
+	c.inters.InviteCode = append(c.inters.InviteCode, interceptors...)
+}
+
+// Create returns a builder for creating a InviteCode entity.
+func (c *InviteCodeClient) Create() *InviteCodeCreate {
+	mutation := newInviteCodeMutation(c.config, OpCreate)
+	return &InviteCodeCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of InviteCode entities.
+func (c *InviteCodeClient) CreateBulk(builders ...*InviteCodeCreate) *InviteCodeCreateBulk {
+	return &InviteCodeCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *InviteCodeClient) MapCreateBulk(slice any, setFunc func(*InviteCodeCreate, int)) *InviteCodeCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &InviteCodeCreateBulk{err: fmt.Errorf("calling to InviteCodeClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*InviteCodeCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &InviteCodeCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for InviteCode.
+func (c *InviteCodeClient) Update() *InviteCodeUpdate {
+	mutation := newInviteCodeMutation(c.config, OpUpdate)
+	return &InviteCodeUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *InviteCodeClient) UpdateOne(_m *InviteCode) *InviteCodeUpdateOne {
+	mutation := newInviteCodeMutation(c.config, OpUpdateOne, withInviteCode(_m))
+	return &InviteCodeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *InviteCodeClient) UpdateOneID(id int64) *InviteCodeUpdateOne {
+	mutation := newInviteCodeMutation(c.config, OpUpdateOne, withInviteCodeID(id))
+	return &InviteCodeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for InviteCode.
+func (c *InviteCodeClient) Delete() *InviteCodeDelete {
+	mutation := newInviteCodeMutation(c.config, OpDelete)
+	return &InviteCodeDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *InviteCodeClient) DeleteOne(_m *InviteCode) *InviteCodeDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *InviteCodeClient) DeleteOneID(id int64) *InviteCodeDeleteOne {
+	builder := c.Delete().Where(invitecode.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &InviteCodeDeleteOne{builder}
+}
+
+// Query returns a query builder for InviteCode.
+func (c *InviteCodeClient) Query() *InviteCodeQuery {
+	return &InviteCodeQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeInviteCode},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a InviteCode entity by its id.
+func (c *InviteCodeClient) Get(ctx context.Context, id int64) (*InviteCode, error) {
+	return c.Query().Where(invitecode.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *InviteCodeClient) GetX(ctx context.Context, id int64) *InviteCode {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *InviteCodeClient) Hooks() []Hook {
+	return c.hooks.InviteCode
+}
+
+// Interceptors returns the client interceptors.
+func (c *InviteCodeClient) Interceptors() []Interceptor {
+	return c.inters.InviteCode
+}
+
+func (c *InviteCodeClient) mutate(ctx context.Context, m *InviteCodeMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&InviteCodeCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&InviteCodeUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&InviteCodeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&InviteCodeDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown InviteCode mutation op: %q", m.Op())
+	}
+}
+
+// InviteCodeClaimClient is a client for the InviteCodeClaim schema.
+type InviteCodeClaimClient struct {
+	config
+}
+
+// NewInviteCodeClaimClient returns a client for the InviteCodeClaim from the given config.
+func NewInviteCodeClaimClient(c config) *InviteCodeClaimClient {
+	return &InviteCodeClaimClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `invitecodeclaim.Hooks(f(g(h())))`.
+func (c *InviteCodeClaimClient) Use(hooks ...Hook) {
+	c.hooks.InviteCodeClaim = append(c.hooks.InviteCodeClaim, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `invitecodeclaim.Intercept(f(g(h())))`.
+func (c *InviteCodeClaimClient) Intercept(interceptors ...Interceptor) {
+	c.inters.InviteCodeClaim = append(c.inters.InviteCodeClaim, interceptors...)
+}
+
+// Create returns a builder for creating a InviteCodeClaim entity.
+func (c *InviteCodeClaimClient) Create() *InviteCodeClaimCreate {
+	mutation := newInviteCodeClaimMutation(c.config, OpCreate)
+	return &InviteCodeClaimCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of InviteCodeClaim entities.
+func (c *InviteCodeClaimClient) CreateBulk(builders ...*InviteCodeClaimCreate) *InviteCodeClaimCreateBulk {
+	return &InviteCodeClaimCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *InviteCodeClaimClient) MapCreateBulk(slice any, setFunc func(*InviteCodeClaimCreate, int)) *InviteCodeClaimCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &InviteCodeClaimCreateBulk{err: fmt.Errorf("calling to InviteCodeClaimClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*InviteCodeClaimCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &InviteCodeClaimCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for InviteCodeClaim.
+func (c *InviteCodeClaimClient) Update() *InviteCodeClaimUpdate {
+	mutation := newInviteCodeClaimMutation(c.config, OpUpdate)
+	return &InviteCodeClaimUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *InviteCodeClaimClient) UpdateOne(_m *InviteCodeClaim) *InviteCodeClaimUpdateOne {
+	mutation := newInviteCodeClaimMutation(c.config, OpUpdateOne, withInviteCodeClaim(_m))
+	return &InviteCodeClaimUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *InviteCodeClaimClient) UpdateOneID(id int64) *InviteCodeClaimUpdateOne {
+	mutation := newInviteCodeClaimMutation(c.config, OpUpdateOne, withInviteCodeClaimID(id))
+	return &InviteCodeClaimUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for InviteCodeClaim.
+func (c *InviteCodeClaimClient) Delete() *InviteCodeClaimDelete {
+	mutation := newInviteCodeClaimMutation(c.config, OpDelete)
+	return &InviteCodeClaimDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *InviteCodeClaimClient) DeleteOne(_m *InviteCodeClaim) *InviteCodeClaimDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *InviteCodeClaimClient) DeleteOneID(id int64) *InviteCodeClaimDeleteOne {
+	builder := c.Delete().Where(invitecodeclaim.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &InviteCodeClaimDeleteOne{builder}
+}
+
+// Query returns a query builder for InviteCodeClaim.
+func (c *InviteCodeClaimClient) Query() *InviteCodeClaimQuery {
+	return &InviteCodeClaimQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeInviteCodeClaim},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a InviteCodeClaim entity by its id.
+func (c *InviteCodeClaimClient) Get(ctx context.Context, id int64) (*InviteCodeClaim, error) {
+	return c.Query().Where(invitecodeclaim.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *InviteCodeClaimClient) GetX(ctx context.Context, id int64) *InviteCodeClaim {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *InviteCodeClaimClient) Hooks() []Hook {
+	return c.hooks.InviteCodeClaim
+}
+
+// Interceptors returns the client interceptors.
+func (c *InviteCodeClaimClient) Interceptors() []Interceptor {
+	return c.inters.InviteCodeClaim
+}
+
+func (c *InviteCodeClaimClient) mutate(ctx context.Context, m *InviteCodeClaimMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&InviteCodeClaimCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&InviteCodeClaimUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&InviteCodeClaimUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&InviteCodeClaimDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown InviteCodeClaim mutation op: %q", m.Op())
 	}
 }
 
@@ -9113,14 +9395,14 @@ type (
 		ChannelMonitorHistory, ChannelMonitorRequestTemplate, CompositeModelRoute,
 		DailyUsageReport, DailyUsageReportRecipient, DailyUsageReportRun,
 		EmailSendStat, ErrorPassthroughRule, FinancialOperation, Group,
-		IdempotencyRecord, IdentityAdoptionDecision, ManualCredit,
-		ManualCreditReversal, PaymentAuditLog, PaymentOrder, PaymentProviderInstance,
-		PendingAuthSession, PromoCode, PromoCodeUsage, Proxy, RedeemCode,
-		SecuritySecret, Setting, SiteImage, SubscriptionPlan, TLSFingerprintProfile,
-		Ticket, TicketAttachment, TicketEvent, TicketMessage, TicketRead,
-		TicketStoredObject, UsageCleanupTask, UsageLog, User, UserAllowedGroup,
-		UserAttributeDefinition, UserAttributeValue, UserNotificationPreference,
-		UserPlatformQuota, UserSubscription []ent.Hook
+		IdempotencyRecord, IdentityAdoptionDecision, InviteCode, InviteCodeClaim,
+		ManualCredit, ManualCreditReversal, PaymentAuditLog, PaymentOrder,
+		PaymentProviderInstance, PendingAuthSession, PromoCode, PromoCodeUsage, Proxy,
+		RedeemCode, SecuritySecret, Setting, SiteImage, SubscriptionPlan,
+		TLSFingerprintProfile, Ticket, TicketAttachment, TicketEvent, TicketMessage,
+		TicketRead, TicketStoredObject, UsageCleanupTask, UsageLog, User,
+		UserAllowedGroup, UserAttributeDefinition, UserAttributeValue,
+		UserNotificationPreference, UserPlatformQuota, UserSubscription []ent.Hook
 	}
 	inters struct {
 		APIKey, Account, AccountGroup, Announcement, AnnouncementImage,
@@ -9129,14 +9411,15 @@ type (
 		ChannelMonitorHistory, ChannelMonitorRequestTemplate, CompositeModelRoute,
 		DailyUsageReport, DailyUsageReportRecipient, DailyUsageReportRun,
 		EmailSendStat, ErrorPassthroughRule, FinancialOperation, Group,
-		IdempotencyRecord, IdentityAdoptionDecision, ManualCredit,
-		ManualCreditReversal, PaymentAuditLog, PaymentOrder, PaymentProviderInstance,
-		PendingAuthSession, PromoCode, PromoCodeUsage, Proxy, RedeemCode,
-		SecuritySecret, Setting, SiteImage, SubscriptionPlan, TLSFingerprintProfile,
-		Ticket, TicketAttachment, TicketEvent, TicketMessage, TicketRead,
-		TicketStoredObject, UsageCleanupTask, UsageLog, User, UserAllowedGroup,
-		UserAttributeDefinition, UserAttributeValue, UserNotificationPreference,
-		UserPlatformQuota, UserSubscription []ent.Interceptor
+		IdempotencyRecord, IdentityAdoptionDecision, InviteCode, InviteCodeClaim,
+		ManualCredit, ManualCreditReversal, PaymentAuditLog, PaymentOrder,
+		PaymentProviderInstance, PendingAuthSession, PromoCode, PromoCodeUsage, Proxy,
+		RedeemCode, SecuritySecret, Setting, SiteImage, SubscriptionPlan,
+		TLSFingerprintProfile, Ticket, TicketAttachment, TicketEvent, TicketMessage,
+		TicketRead, TicketStoredObject, UsageCleanupTask, UsageLog, User,
+		UserAllowedGroup, UserAttributeDefinition, UserAttributeValue,
+		UserNotificationPreference, UserPlatformQuota,
+		UserSubscription []ent.Interceptor
 	}
 )
 

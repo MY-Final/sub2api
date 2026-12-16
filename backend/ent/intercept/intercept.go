@@ -33,6 +33,8 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/group"
 	"github.com/Wei-Shaw/sub2api/ent/idempotencyrecord"
 	"github.com/Wei-Shaw/sub2api/ent/identityadoptiondecision"
+	"github.com/Wei-Shaw/sub2api/ent/invitecode"
+	"github.com/Wei-Shaw/sub2api/ent/invitecodeclaim"
 	"github.com/Wei-Shaw/sub2api/ent/manualcredit"
 	"github.com/Wei-Shaw/sub2api/ent/manualcreditreversal"
 	"github.com/Wei-Shaw/sub2api/ent/paymentauditlog"
@@ -795,6 +797,60 @@ func (f TraverseIdentityAdoptionDecision) Traverse(ctx context.Context, q ent.Qu
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *ent.IdentityAdoptionDecisionQuery", q)
+}
+
+// The InviteCodeFunc type is an adapter to allow the use of ordinary function as a Querier.
+type InviteCodeFunc func(context.Context, *ent.InviteCodeQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f InviteCodeFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.InviteCodeQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.InviteCodeQuery", q)
+}
+
+// The TraverseInviteCode type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseInviteCode func(context.Context, *ent.InviteCodeQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseInviteCode) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseInviteCode) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.InviteCodeQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.InviteCodeQuery", q)
+}
+
+// The InviteCodeClaimFunc type is an adapter to allow the use of ordinary function as a Querier.
+type InviteCodeClaimFunc func(context.Context, *ent.InviteCodeClaimQuery) (ent.Value, error)
+
+// Query calls f(ctx, q).
+func (f InviteCodeClaimFunc) Query(ctx context.Context, q ent.Query) (ent.Value, error) {
+	if q, ok := q.(*ent.InviteCodeClaimQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *ent.InviteCodeClaimQuery", q)
+}
+
+// The TraverseInviteCodeClaim type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseInviteCodeClaim func(context.Context, *ent.InviteCodeClaimQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseInviteCodeClaim) Intercept(next ent.Querier) ent.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseInviteCodeClaim) Traverse(ctx context.Context, q ent.Query) error {
+	if q, ok := q.(*ent.InviteCodeClaimQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *ent.InviteCodeClaimQuery", q)
 }
 
 // The ManualCreditFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -1660,6 +1716,10 @@ func NewQuery(q ent.Query) (Query, error) {
 		return &query[*ent.IdempotencyRecordQuery, predicate.IdempotencyRecord, idempotencyrecord.OrderOption]{typ: ent.TypeIdempotencyRecord, tq: q}, nil
 	case *ent.IdentityAdoptionDecisionQuery:
 		return &query[*ent.IdentityAdoptionDecisionQuery, predicate.IdentityAdoptionDecision, identityadoptiondecision.OrderOption]{typ: ent.TypeIdentityAdoptionDecision, tq: q}, nil
+	case *ent.InviteCodeQuery:
+		return &query[*ent.InviteCodeQuery, predicate.InviteCode, invitecode.OrderOption]{typ: ent.TypeInviteCode, tq: q}, nil
+	case *ent.InviteCodeClaimQuery:
+		return &query[*ent.InviteCodeClaimQuery, predicate.InviteCodeClaim, invitecodeclaim.OrderOption]{typ: ent.TypeInviteCodeClaim, tq: q}, nil
 	case *ent.ManualCreditQuery:
 		return &query[*ent.ManualCreditQuery, predicate.ManualCredit, manualcredit.OrderOption]{typ: ent.TypeManualCredit, tq: q}, nil
 	case *ent.ManualCreditReversalQuery:

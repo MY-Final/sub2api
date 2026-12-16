@@ -53,6 +53,7 @@ func RegisterAdminRoutes(
 
 		registerSiteAdminRoutes(admin, h)
 		registerFinanceAdminRoutes(admin, h, stepUpAuth)
+		registerInviteCodeAdminRoutes(admin, h)
 
 		// OpenAI OAuth
 		registerOpenAIOAuthRoutes(admin, h)

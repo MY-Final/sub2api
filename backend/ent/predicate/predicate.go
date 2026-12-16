@@ -81,6 +81,12 @@ type IdempotencyRecord func(*sql.Selector)
 // IdentityAdoptionDecision is the predicate function for identityadoptiondecision builders.
 type IdentityAdoptionDecision func(*sql.Selector)
 
+// InviteCode is the predicate function for invitecode builders.
+type InviteCode func(*sql.Selector)
+
+// InviteCodeClaim is the predicate function for invitecodeclaim builders.
+type InviteCodeClaim func(*sql.Selector)
+
 // ManualCredit is the predicate function for manualcredit builders.
 type ManualCredit func(*sql.Selector)
 
