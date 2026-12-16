@@ -1544,6 +1544,35 @@
                 </div>
                 <Toggle v-model="form.invitation_code_enabled" />
               </div>
+              <div
+                class="flex items-center justify-between border-t border-gray-100 pt-4 dark:border-dark-700"
+              >
+                <div>
+                  <label class="font-medium text-gray-900 dark:text-white">{{
+                    t("admin.settings.registration.inviteCodeEnabled")
+                  }}</label>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                    {{ t("admin.settings.registration.inviteCodeEnabledHint") }}
+                  </p>
+                </div>
+                <Toggle v-model="form.registration_invite_code_enabled" />
+              </div>
+              <div
+                class="flex items-center justify-between border-t border-gray-100 pt-4 dark:border-dark-700"
+              >
+                <div>
+                  <label class="font-medium text-gray-900 dark:text-white">{{
+                    t("admin.settings.registration.inviteCodeRequired")
+                  }}</label>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                    {{ t("admin.settings.registration.inviteCodeRequiredHint") }}
+                  </p>
+                </div>
+                <Toggle
+                  v-model="form.registration_invite_code_required"
+                  :disabled="!form.registration_invite_code_enabled"
+                />
+              </div>
               <!-- Password Reset - Only show when email verification is enabled -->
               <div
                 v-if="form.email_verify_enabled"
@@ -9683,6 +9712,8 @@ const form = reactive<SettingsForm>({
   registration_email_domain_quota_enabled: false,
   promo_code_enabled: true,
   invitation_code_enabled: false,
+  registration_invite_code_enabled: false,
+  registration_invite_code_required: false,
   password_reset_enabled: false,
   totp_enabled: false,
   totp_encryption_key_configured: false,
@@ -11475,6 +11506,8 @@ async function saveSettings() {
         form.registration_email_domain_quota_enabled,
       promo_code_enabled: form.promo_code_enabled,
       invitation_code_enabled: form.invitation_code_enabled,
+      registration_invite_code_enabled: form.registration_invite_code_enabled,
+      registration_invite_code_required: form.registration_invite_code_required,
       password_reset_enabled: form.password_reset_enabled,
       totp_enabled: form.totp_enabled,
       passkey_enabled: form.passkey_enabled,

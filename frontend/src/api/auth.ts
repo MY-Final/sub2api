@@ -167,13 +167,41 @@ export async function login2FA(request: TotpLogin2FARequest): Promise<AuthRespon
   return data
 }
 
+function readPendingRegistrationInviteCode(): string | undefined {
+  if (typeof window === 'undefined') {
+    return undefined
+  }
+  const basePath = (import.meta.env.BASE_URL || '/').replace(/\/$/, '')
+  const verifyPath = `${basePath}/email-verify`
+  const currentPath = window.location.pathname.replace(/\/$/, '') || '/'
+  if (currentPath !== verifyPath) {
+    return undefined
+  }
+  const raw = new URLSearchParams(window.location.search).get('invite_code')
+  return raw?.trim().toLowerCase() || undefined
+}
+
+function normalizeRegisterPayload(userData: RegisterRequest): RegisterRequest {
+  if (userData.invite_code !== undefined) {
+    return userData
+  }
+  const pendingInviteCode = readPendingRegistrationInviteCode()
+  if (!pendingInviteCode) {
+    return userData
+  }
+  return { ...userData, invite_code: pendingInviteCode }
+}
+
 /**
  * User registration
  * @param userData - Registration data (username, email, password)
  * @returns Authentication response with token and user data
  */
 export async function register(userData: RegisterRequest): Promise<AuthResponse> {
-  const { data } = await apiClient.post<AuthResponse>('/auth/register', userData)
+  const { data } = await apiClient.post<AuthResponse>(
+    '/auth/register',
+    normalizeRegisterPayload(userData)
+  )
 
   // Store token and user data
   setAuthToken(data.access_token)

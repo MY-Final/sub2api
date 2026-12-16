@@ -194,6 +194,7 @@ export default {
     redeemCodes: 'Redeem Codes',
     ops: 'Ops',
     promoCodes: 'Promo Codes',
+    inviteCodes: 'Invite Codes',
     settings: 'Settings',
     myAccount: 'My Account',
     lightMode: 'Light Mode',
@@ -258,6 +259,10 @@ export default {
     errors: {
       USER_NOT_ACTIVE: 'Account has been disabled.',
       EMAIL_BLOCKED: 'This email address is not allowed. Please use a different one.',
+      INVITE_CODE_REQUIRED: 'Invite code is required.',
+      INVITE_CODE_INVALID: 'Invite code is invalid, disabled, or not found.',
+      INVITE_CODE_EXPIRED: 'Invite code is not active yet or has expired.',
+      INVITE_CODE_LIMIT_REACHED: 'Invite code claim limit has been reached.',
     },
     registrationFailed: 'Registration failed. Please try again.',
     emailDomainRegistrationLimit:
@@ -313,6 +318,11 @@ export default {
     invitationCodeInvalid: 'Invalid or used invitation code',
     invitationCodeValidating: 'Validating invitation code...',
     invitationCodeInvalidCannotRegister: 'Invalid invitation code. Please check and try again',
+    inviteCodeLabel: 'Registration Invite Code',
+    inviteCodePlaceholder: 'Enter invite code',
+    inviteCodeHint: '3-64 lowercase letters, numbers, hyphens, or underscores, starting with a letter or number',
+    inviteCodeRequired: 'Invite code is required',
+    inviteCodeInvalidFormat: 'Invalid invite code format. Use 3-64 lowercase letters, numbers, hyphens, or underscores, starting with a letter or number.',
     oauthOrContinue: 'or continue with others',
     linuxdo: {
       signIn: 'Continue with Linux.do',

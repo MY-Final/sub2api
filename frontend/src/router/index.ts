@@ -657,6 +657,18 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/admin/invite-codes',
+    name: 'AdminInviteCodes',
+    component: () => import('@/views/admin/InviteCodesView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: true,
+      title: 'Invite Code Management',
+      titleKey: 'admin.inviteCodes.title',
+      descriptionKey: 'admin.inviteCodes.description'
+    }
+  },
+  {
     path: '/admin/settings',
     name: 'AdminSettings',
     component: () => import('@/views/admin/SettingsView.vue'),

@@ -119,6 +119,51 @@
           </div>
         </div>
 
+        <!-- Registration Invite Code Input -->
+        <div v-if="registrationInviteCodeEnabled" data-testid="registration-invite-code">
+          <label for="registration_invite_code" class="input-label">
+            {{ t('auth.inviteCodeLabel') }}
+            <span
+              v-if="registrationInviteCodeRequired"
+              class="ml-1 text-red-500"
+              aria-hidden="true"
+            >
+              *
+            </span>
+            <span
+              v-else
+              class="ml-1 text-xs font-normal text-gray-400 dark:text-dark-500"
+            >
+              ({{ t('common.optional') }})
+            </span>
+          </label>
+          <div class="relative">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
+              <Icon name="key" size="md" class="text-gray-400 dark:text-dark-500" />
+            </div>
+            <input
+              id="registration_invite_code"
+              v-model="formData.invite_code"
+              type="text"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              maxlength="64"
+              :required="registrationInviteCodeRequired"
+              :aria-required="registrationInviteCodeRequired"
+              :disabled="registrationActionDisabled"
+              class="input pl-11 font-mono"
+              :class="{ 'input-error': errors.invite_code || inviteCodeServerError }"
+              :placeholder="t('auth.inviteCodePlaceholder')"
+              @input="handleInviteCodeInput"
+            />
+          </div>
+          <p v-if="errors.invite_code || inviteCodeServerError" class="input-error-text">
+            {{ errors.invite_code || inviteCodeServerError }}
+          </p>
+          <p v-else class="input-hint">{{ t('auth.inviteCodeHint') }}</p>
+        </div>
+
         <!-- Invitation Code Input (Required when enabled) -->
         <div v-if="invitationCodeEnabled">
           <label for="invitation_code" class="input-label">
@@ -387,18 +432,32 @@ import {
   validateInvitationCode
 } from '@/api/auth'
 import { buildAuthErrorMessage } from '@/utils/authError'
-import { extractApiErrorCode, extractI18nErrorMessage } from '@/utils/apiError'
+import {
+  extractApiErrorCode,
+  extractApiErrorMessage,
+  extractI18nErrorMessage
+} from '@/utils/apiError'
 import {
   formatRegistrationEmailSuffixWhitelistForMessage,
   isRegistrationEmailSuffixAllowed,
   normalizeRegistrationEmailSuffixWhitelist
 } from '@/utils/registrationEmailPolicy'
 import {
+  isInviteCodeFormatValid,
+  normalizeInviteCode,
+  normalizeInviteCodePrefill,
+  readInviteCodeQueryValue
+} from '@/features/invite-codes/inviteCode'
+import {
+  REGISTRATION_INVITE_CODE_ERROR_KEYS,
+  isRegistrationInviteCodeErrorCode
+} from '@/features/invite-codes/inviteCodeErrors'
+import {
   clearAffiliateReferralCode,
   loadAffiliateReferralCode,
   resolveAffiliateReferralCode
 } from '@/utils/oauthAffiliate'
-import type { LoginAgreementDocument } from '@/types'
+import type { LoginAgreementDocument, RegisterRequest } from '@/types'
 
 const { t, locale } = useI18n()
 const LOGIN_AGREEMENT_STORAGE_KEY = 'sub2api_login_agreement_consent'
@@ -429,6 +488,12 @@ const emailVerifyEnabled = ref<boolean>(false)
 const promoCodeEnabled = ref<boolean>(
   appStore.cachedPublicSettings?.promo_code_enabled === true
 )
+const registrationInviteCodeEnabled = ref<boolean>(
+  appStore.cachedPublicSettings?.registration_invite_code_enabled === true
+)
+const registrationInviteCodeRequired = ref<boolean>(
+  appStore.cachedPublicSettings?.registration_invite_code_required === true
+)
 const invitationCodeEnabled = ref<boolean>(false)
 const affiliateEnabled = ref<boolean>(false)
 const turnstileEnabled = ref<boolean>(false)
@@ -457,6 +522,7 @@ const loginAgreementRevision = ref<string>('')
 const loginAgreementDocuments = ref<LoginAgreementDocument[]>([])
 const agreementAccepted = ref<boolean>(false)
 const showAgreementModal = ref<boolean>(false)
+const inviteCodeServerError = ref<string>('')
 
 // Turnstile
 const turnstileRef = ref<InstanceType<typeof TurnstileWidget> | null>(null)
@@ -503,6 +569,7 @@ const formData = reactive({
   password: '',
   promo_code: '',
   invitation_code: '',
+  invite_code: '',
   aff_code: ''
 })
 
@@ -511,13 +578,15 @@ const errors = reactive({
   password: '',
   confirmPassword: '',
   turnstile: '',
-  invitation_code: ''
+  invitation_code: '',
+  invite_code: ''
 })
 
 const validationToastMessage = computed(() =>
   errors.email ||
   errors.password ||
   errors.confirmPassword ||
+  errors.invite_code ||
   (invitationValidation.invalid ? invitationValidation.message : '') ||
   errors.invitation_code ||
   (promoValidation.invalid ? promoValidation.message : '') ||
@@ -556,6 +625,17 @@ function syncAffiliateReferralCode(): string {
   return code
 }
 
+function syncInviteCodeFromRoute(): string {
+  if (!registrationInviteCodeEnabled.value) {
+    return ''
+  }
+  const code = readInviteCodeQueryValue(route.query.invite_code)
+  if (code) {
+    formData.invite_code = normalizeInviteCodePrefill(code)
+  }
+  return code
+}
+
 // ==================== Lifecycle ====================
 
 onMounted(async () => {
@@ -566,6 +646,14 @@ onMounted(async () => {
     registrationEnabled.value = settings.registration_enabled
     emailVerifyEnabled.value = settings.email_verify_enabled
     promoCodeEnabled.value = settings.promo_code_enabled
+    registrationInviteCodeEnabled.value = settings.registration_invite_code_enabled === true
+    registrationInviteCodeRequired.value =
+      registrationInviteCodeEnabled.value && settings.registration_invite_code_required === true
+    if (!registrationInviteCodeEnabled.value) {
+      formData.invite_code = ''
+      errors.invite_code = ''
+      inviteCodeServerError.value = ''
+    }
     invitationCodeEnabled.value = settings.invitation_code_enabled
     affiliateEnabled.value = settings.affiliate_enabled
     turnstileEnabled.value = settings.turnstile_enabled
@@ -599,6 +687,9 @@ onMounted(async () => {
         await validatePromoCodeDebounced(promoParam)
       }
     }
+    if (registrationInviteCodeEnabled.value) {
+      syncInviteCodeFromRoute()
+    }
     syncAffiliateReferralCode()
   } catch (error) {
     console.error('Failed to load public settings:', error)
@@ -613,6 +704,13 @@ watch(
   () => [route.query.aff, route.query.aff_code],
   () => {
     syncAffiliateReferralCode()
+  }
+)
+
+watch(
+  () => route.query.invite_code,
+  () => {
+    syncInviteCodeFromRoute()
   }
 )
 
@@ -761,6 +859,11 @@ function getPromoErrorMessage(errorCode?: string): string {
 }
 
 // ==================== Invitation Code Validation ====================
+
+function handleInviteCodeInput(): void {
+  errors.invite_code = ''
+  inviteCodeServerError.value = ''
+}
 
 function handleInvitationCodeInput(): void {
   const code = formData.invitation_code.trim()
@@ -929,6 +1032,7 @@ function validateForm(): boolean {
   errors.confirmPassword = ''
   errors.turnstile = ''
   errors.invitation_code = ''
+  errors.invite_code = ''
 
   let isValid = true
 
@@ -974,6 +1078,20 @@ function validateForm(): boolean {
     isValid = false
   }
 
+  // Registration invite code validation
+  if (registrationInviteCodeEnabled.value) {
+    const inviteCode = formData.invite_code.trim()
+    if (!inviteCode) {
+      if (registrationInviteCodeRequired.value) {
+        errors.invite_code = t('auth.inviteCodeRequired')
+        isValid = false
+      }
+    } else if (!isInviteCodeFormatValid(inviteCode)) {
+      errors.invite_code = t('auth.inviteCodeInvalidFormat')
+      isValid = false
+    }
+  }
+
   // Invitation code validation (required when enabled)
   if (invitationCodeEnabled.value) {
     if (!formData.invitation_code.trim()) {
@@ -996,6 +1114,7 @@ function validateForm(): boolean {
 async function handleRegister(): Promise<void> {
   // Clear previous error
   errorMessage.value = ''
+  inviteCodeServerError.value = ''
 
   // Validate form
   if (!validateForm()) {
@@ -1051,6 +1170,9 @@ async function handleRegister(): Promise<void> {
     if (affCode) {
       formData.aff_code = affCode
     }
+    const inviteCode = registrationInviteCodeEnabled.value
+      ? normalizeInviteCode(formData.invite_code)
+      : ''
 
     // If email verification is enabled, redirect to verification page
     if (emailVerifyEnabled.value) {
@@ -1071,12 +1193,16 @@ async function handleRegister(): Promise<void> {
       )
 
       // Navigate to email verification page
-      await router.push('/email-verify')
+      await router.push(
+        inviteCode
+          ? { path: '/email-verify', query: { invite_code: inviteCode } }
+          : '/email-verify'
+      )
       return
     }
 
     // Otherwise, directly register
-    await authStore.register({
+    const registrationPayload: RegisterRequest = {
       email: formData.email,
       password: formData.password,
       turnstile_token:
@@ -1085,8 +1211,10 @@ async function handleRegister(): Promise<void> {
       tencent_captcha_randstr: tencentCaptchaEnabled.value ? tencentCaptchaRandstr.value : undefined,
       promo_code: formData.promo_code || undefined,
       invitation_code: formData.invitation_code || undefined,
-      ...(affCode ? { aff_code: affCode } : {})
-    })
+      ...(affCode ? { aff_code: affCode } : {}),
+      ...(inviteCode ? { invite_code: inviteCode } : {})
+    }
+    await authStore.register(registrationPayload)
     clearAffiliateReferralCode()
 
     // Show success toast
@@ -1097,6 +1225,9 @@ async function handleRegister(): Promise<void> {
   } catch (error: unknown) {
     // Handle registration error
     errorMessage.value = buildRegistrationErrorMessage(error, t('auth.registrationFailed'))
+    if (isRegistrationInviteCodeErrorCode(extractApiErrorCode(error)) && registrationInviteCodeEnabled.value) {
+      inviteCodeServerError.value = errorMessage.value
+    }
 
     // Also show error toast
     appStore.showError(errorMessage.value)
@@ -1114,6 +1245,14 @@ function buildRegistrationErrorMessage(error: unknown, fallback: string): string
   }
   if (extractApiErrorCode(error) === 'EMAIL_BLOCKED') {
     return t('auth.errors.EMAIL_BLOCKED')
+  }
+  const errorCode = extractApiErrorCode(error)
+  const inviteCodeErrorKey = errorCode
+    ? REGISTRATION_INVITE_CODE_ERROR_KEYS[errorCode]
+    : undefined
+  if (inviteCodeErrorKey) {
+    const serverMessage = extractApiErrorMessage(error, '')
+    return serverMessage || t(inviteCodeErrorKey)
   }
   return buildAuthErrorMessage(error, { fallback })
 }

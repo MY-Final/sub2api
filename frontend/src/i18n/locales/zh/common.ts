@@ -194,6 +194,7 @@ export default {
     redeemCodes: '兑换码',
     ops: '运维监控',
     promoCodes: '优惠码',
+    inviteCodes: '活动邀请码',
     settings: '系统设置',
     myAccount: '我的账户',
     lightMode: '浅色模式',
@@ -258,6 +259,10 @@ export default {
     errors: {
       USER_NOT_ACTIVE: '账号已被禁用',
       EMAIL_BLOCKED: '该邮箱不允许注册，请更换其他邮箱。',
+      INVITE_CODE_REQUIRED: '请输入邀请码。',
+      INVITE_CODE_INVALID: '邀请码无效、已停用或不存在。',
+      INVITE_CODE_EXPIRED: '邀请码尚未生效或已过期。',
+      INVITE_CODE_LIMIT_REACHED: '邀请码领取名额已用完。',
     },
     registrationFailed: '注册失败，请重试。',
     emailDomainRegistrationLimit:
@@ -312,6 +317,11 @@ export default {
     invitationCodeInvalid: '邀请码无效或已被使用',
     invitationCodeValidating: '正在验证邀请码...',
     invitationCodeInvalidCannotRegister: '邀请码无效，请检查后重试',
+    inviteCodeLabel: '注册邀请码',
+    inviteCodePlaceholder: '请输入邀请码',
+    inviteCodeHint: '3-64 位小写字母、数字、连字符或下划线，以字母或数字开头',
+    inviteCodeRequired: '请输入邀请码',
+    inviteCodeInvalidFormat: '邀请码格式错误，请输入 3-64 位小写字母、数字、连字符或下划线，并以字母或数字开头。',
     oauthOrContinue: '或使用其他继续',
     linuxdo: {
       signIn: '使用 Linux.do 登录',

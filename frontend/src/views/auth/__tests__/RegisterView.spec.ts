@@ -8,7 +8,8 @@ const {
   showErrorMock,
   pushMock,
   verifyActionMock,
-  appStoreMock
+  appStoreMock,
+  routeQuery
 } = vi.hoisted(() => ({
   getPublicSettingsMock: vi.fn(),
   registerMock: vi.fn(),
@@ -16,17 +17,24 @@ const {
   pushMock: vi.fn(),
   verifyActionMock: vi.fn(),
   appStoreMock: {
-    cachedPublicSettings: null as { promo_code_enabled?: boolean } | null,
+    cachedPublicSettings: null as {
+      promo_code_enabled?: boolean
+      registration_invite_code_enabled?: boolean
+      registration_invite_code_required?: boolean
+    } | null,
     showError: (...args: unknown[]) => showErrorMock(...args),
     showSuccess: vi.fn(),
     showWarning: vi.fn()
-  }
+  },
+  routeQuery: {} as Record<string, unknown>
 }))
 
 const publicSettings = {
   registration_enabled: true,
   email_verify_enabled: false,
   promo_code_enabled: false,
+  registration_invite_code_enabled: false,
+  registration_invite_code_required: false,
   invitation_code_enabled: false,
   affiliate_enabled: true,
   turnstile_enabled: true,
@@ -42,7 +50,7 @@ const publicSettings = {
 
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push: pushMock }),
-  useRoute: () => ({ query: {} })
+  useRoute: () => ({ query: routeQuery })
 }))
 
 vi.mock('vue-i18n', () => ({
@@ -103,6 +111,9 @@ describe('RegisterView', () => {
     pushMock.mockReset()
     verifyActionMock.mockReset()
     appStoreMock.cachedPublicSettings = null
+    for (const key of Object.keys(routeQuery)) {
+      delete routeQuery[key]
+    }
     sessionStorage.removeItem('register_data')
     verifyActionMock.mockResolvedValue({ token: 'ticket', randstr: 'randstr' })
     getPublicSettingsMock.mockResolvedValue(publicSettings)
@@ -324,5 +335,179 @@ describe('RegisterView', () => {
       expect.objectContaining({ email: 'user@allowed.com' })
     )
     expect(showErrorMock).not.toHaveBeenCalled()
+  })
+
+  it('prefills invite_code from the URL, marks it required, and sends the normalized value', async () => {
+    routeQuery.invite_code = ' WINTER-2026 '
+    getPublicSettingsMock.mockResolvedValueOnce({
+      ...publicSettings,
+      turnstile_enabled: false,
+      registration_invite_code_enabled: true,
+      registration_invite_code_required: true
+    })
+
+    const wrapper = mountRegister()
+    await flushPromises()
+    const input = wrapper.get('#registration_invite_code')
+
+    expect(input.element.value).toBe('WINTER-2026')
+    expect(input.attributes('required')).toBeDefined()
+    expect(input.attributes('maxlength')).toBe('64')
+    expect(input.element.getAttribute('aria-required')).toBe('true')
+
+    await wrapper.get('#email').setValue('invitee@example.com')
+    await wrapper.get('#password').setValue('secret-123')
+    await wrapper.get('#confirmPassword').setValue('secret-123')
+    await wrapper.get('form').trigger('submit.prevent')
+    await flushPromises()
+
+    expect(registerMock).toHaveBeenCalledWith(
+      expect.objectContaining({ invite_code: 'winter-2026' })
+    )
+  })
+
+  it('requires invite_code only when the public setting enables the required flag', async () => {
+    getPublicSettingsMock.mockResolvedValueOnce({
+      ...publicSettings,
+      turnstile_enabled: false,
+      registration_invite_code_enabled: true,
+      registration_invite_code_required: true
+    })
+
+    const wrapper = mountRegister()
+    await flushPromises()
+    await wrapper.get('#email').setValue('invitee@example.com')
+    await wrapper.get('#password').setValue('secret-123')
+    await wrapper.get('#confirmPassword').setValue('secret-123')
+    await wrapper.get('form').trigger('submit.prevent')
+    await flushPromises()
+
+    expect(registerMock).not.toHaveBeenCalled()
+    expect(showErrorMock).toHaveBeenCalledWith('auth.inviteCodeRequired')
+    expect(wrapper.get('#registration_invite_code').classes()).toContain('input-error')
+  })
+
+  it('rejects invalid invite code characters and preserves the entered value', async () => {
+    getPublicSettingsMock.mockResolvedValueOnce({
+      ...publicSettings,
+      turnstile_enabled: false,
+      registration_invite_code_enabled: true
+    })
+
+    const wrapper = mountRegister()
+    await flushPromises()
+    await wrapper.get('#email').setValue('invitee@example.com')
+    await wrapper.get('#password').setValue('secret-123')
+    await wrapper.get('#confirmPassword').setValue('secret-123')
+    await wrapper.get('#registration_invite_code').setValue('bad code!')
+    await wrapper.get('form').trigger('submit.prevent')
+    await flushPromises()
+
+    expect(registerMock).not.toHaveBeenCalled()
+    expect(showErrorMock).toHaveBeenCalledWith('auth.inviteCodeInvalidFormat')
+    expect(wrapper.get('#registration_invite_code').element.value).toBe('bad code!')
+  })
+
+  it('rejects an overlong invite code from the URL without truncating it silently', async () => {
+    routeQuery.invite_code = 'a'.repeat(65)
+    getPublicSettingsMock.mockResolvedValueOnce({
+      ...publicSettings,
+      turnstile_enabled: false,
+      registration_invite_code_enabled: true
+    })
+
+    const wrapper = mountRegister()
+    await flushPromises()
+    await wrapper.get('#email').setValue('invitee@example.com')
+    await wrapper.get('#password').setValue('secret-123')
+    await wrapper.get('#confirmPassword').setValue('secret-123')
+    await wrapper.get('form').trigger('submit.prevent')
+    await flushPromises()
+
+    expect(registerMock).not.toHaveBeenCalled()
+    expect(showErrorMock).toHaveBeenCalledWith('auth.inviteCodeInvalidFormat')
+    expect(wrapper.get('#registration_invite_code').element.value).toHaveLength(65)
+  })
+
+  it('ignores invite_code from the URL when the feature is disabled', async () => {
+    routeQuery.invite_code = 'winter-2026'
+    getPublicSettingsMock.mockResolvedValueOnce({
+      ...publicSettings,
+      turnstile_enabled: false,
+      registration_invite_code_enabled: false,
+      registration_invite_code_required: true
+    })
+
+    const wrapper = mountRegister()
+    await flushPromises()
+
+    expect(wrapper.find('#registration_invite_code').exists()).toBe(false)
+
+    await wrapper.get('#email').setValue('invitee@example.com')
+    await wrapper.get('#password').setValue('secret-123')
+    await wrapper.get('#confirmPassword').setValue('secret-123')
+    await wrapper.get('form').trigger('submit.prevent')
+    await flushPromises()
+
+    expect(registerMock).toHaveBeenCalledOnce()
+    const payload = registerMock.mock.calls[0][0] as Record<string, unknown>
+    expect(payload).not.toHaveProperty('invite_code')
+  })
+
+  it('shows the server invite code error and keeps the invite code after failure', async () => {
+    getPublicSettingsMock.mockResolvedValueOnce({
+      ...publicSettings,
+      turnstile_enabled: false,
+      registration_invite_code_enabled: true
+    })
+    registerMock.mockRejectedValueOnce({
+      reason: 'INVITE_CODE_EXPIRED',
+      message: '邀请码已过期，请使用新的邀请码'
+    })
+
+    const wrapper = mountRegister()
+    await flushPromises()
+    await wrapper.get('#email').setValue('invitee@example.com')
+    await wrapper.get('#password').setValue('secret-123')
+    await wrapper.get('#confirmPassword').setValue('secret-123')
+    await wrapper.get('#registration_invite_code').setValue('winter-2026')
+    await wrapper.get('form').trigger('submit.prevent')
+    await flushPromises()
+
+    expect(registerMock).toHaveBeenCalledWith(
+      expect.objectContaining({ invite_code: 'winter-2026' })
+    )
+    expect(showErrorMock).toHaveBeenCalledWith('邀请码已过期，请使用新的邀请码')
+    expect(wrapper.get('#registration_invite_code').element.value).toBe('winter-2026')
+    expect(wrapper.get('#registration_invite_code').classes()).toContain('input-error')
+    expect(wrapper.text()).toContain('邀请码已过期，请使用新的邀请码')
+  })
+
+  it('forwards invite_code through the email-verification URL without writing browser storage', async () => {
+    getPublicSettingsMock.mockResolvedValueOnce({
+      ...publicSettings,
+      turnstile_enabled: false,
+      email_verify_enabled: true,
+      registration_invite_code_enabled: true
+    })
+
+    const wrapper = mountRegister()
+    await flushPromises()
+    await wrapper.get('#email').setValue('invitee@example.com')
+    await wrapper.get('#password').setValue('secret-123')
+    await wrapper.get('#confirmPassword').setValue('secret-123')
+    await wrapper.get('#registration_invite_code').setValue('winter-2026')
+    await wrapper.get('form').trigger('submit.prevent')
+    await flushPromises()
+
+    expect(pushMock).toHaveBeenCalledWith({
+      path: '/email-verify',
+      query: { invite_code: 'winter-2026' }
+    })
+    expect(JSON.parse(sessionStorage.getItem('register_data')!)).toEqual({
+      email: 'invitee@example.com',
+      password: 'secret-123'
+    })
+    expect(localStorage.getItem('register_data')).toBeNull()
   })
 })

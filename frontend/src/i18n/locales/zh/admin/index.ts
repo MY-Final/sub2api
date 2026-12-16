@@ -10,6 +10,7 @@ import plugins from './plugins'
 import email from './email'
 import tickets from './tickets'
 import finance from './finance'
+import inviteCodes from './inviteCodes'
 
 export default {
   ...overview,
@@ -24,4 +25,5 @@ export default {
   ...email,
   ...tickets,
   ...finance,
+  ...inviteCodes,
 }
