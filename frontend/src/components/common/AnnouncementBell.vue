@@ -269,6 +269,12 @@
                     class="markdown-body prose prose-sm max-w-none dark:prose-invert"
                     v-html="renderMarkdown(selectedAnnouncement.content)"
                   ></div>
+                  <AnnouncementImages
+                    v-if="selectedAnnouncement.images?.length"
+                    :images="selectedAnnouncement.images"
+                    source="user"
+                    class="mt-5"
+                  />
                 </div>
               </div>
             </div>
@@ -320,8 +326,9 @@ import DOMPurify from 'dompurify'
 import { useAppStore } from '@/stores/app'
 import { useAnnouncementStore } from '@/stores/announcements'
 import { formatRelativeTime, formatRelativeWithDateTime } from '@/utils/format'
-import type { UserAnnouncement } from '@/types'
+import type { UserAnnouncementWithImages } from '@/types/announcementImages'
 import Icon from '@/components/icons/Icon.vue'
+import AnnouncementImages from '@/components/announcements/AnnouncementImages.vue'
 import '@/styles/announcement-markdown.css'
 
 const { t } = useI18n()
@@ -341,7 +348,7 @@ const unreadCount = computed(() => announcementStore.unreadCount)
 // Local modal state
 const isModalOpen = ref(false)
 const detailModalOpen = ref(false)
-const selectedAnnouncement = ref<UserAnnouncement | null>(null)
+const selectedAnnouncement = ref<UserAnnouncementWithImages | null>(null)
 
 // Methods
 function renderMarkdown(content: string): string {
@@ -358,7 +365,7 @@ function closeModal() {
   isModalOpen.value = false
 }
 
-function openDetail(announcement: UserAnnouncement) {
+function openDetail(announcement: UserAnnouncementWithImages) {
   selectedAnnouncement.value = announcement
   detailModalOpen.value = true
   if (!announcement.read_at) {

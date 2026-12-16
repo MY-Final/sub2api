@@ -1,11 +1,18 @@
 package admin
 
 import (
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/domain"
 	"github.com/Wei-Shaw/sub2api/internal/handler/dto"
+	"github.com/Wei-Shaw/sub2api/internal/pkg/adminaccess"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/response"
 	middleware2 "github.com/Wei-Shaw/sub2api/internal/server/middleware"
@@ -34,6 +41,8 @@ type CreateAnnouncementRequest struct {
 	Targeting  service.AnnouncementTargeting `json:"targeting"`
 	StartsAt   *int64                        `json:"starts_at"` // Unix seconds, 0/empty = immediate
 	EndsAt     *int64                        `json:"ends_at"`   // Unix seconds, 0/empty = never
+	ImageIDs   []int64                       `json:"image_ids"`
+	Images     []int64                       `json:"images"`
 }
 
 type UpdateAnnouncementRequest struct {
@@ -44,6 +53,8 @@ type UpdateAnnouncementRequest struct {
 	Targeting  *service.AnnouncementTargeting `json:"targeting"`
 	StartsAt   *int64                         `json:"starts_at"` // Unix seconds, 0 = clear
 	EndsAt     *int64                         `json:"ends_at"`   // Unix seconds, 0 = clear
+	ImageIDs   *[]int64                       `json:"image_ids"`
+	Images     *[]int64                       `json:"images"`
 }
 
 // List handles listing announcements with filters
@@ -121,6 +132,7 @@ func (h *AnnouncementHandler) Create(c *gin.Context) {
 		Status:     req.Status,
 		NotifyMode: req.NotifyMode,
 		Targeting:  req.Targeting,
+		ImageIDs:   createAnnouncementImageIDs(req),
 		ActorID:    &subject.UserID,
 	}
 
@@ -169,6 +181,7 @@ func (h *AnnouncementHandler) Update(c *gin.Context) {
 		Status:     req.Status,
 		NotifyMode: req.NotifyMode,
 		Targeting:  req.Targeting,
+		ImageIDs:   updateAnnouncementImageIDs(req),
 		ActorID:    &subject.UserID,
 	}
 
@@ -253,4 +266,181 @@ func (h *AnnouncementHandler) ListReadStatus(c *gin.Context) {
 	}
 
 	response.Paginated(c, adminAnnouncementReadResponse(c, items), paginationResult.Total, page, pageSize)
+}
+
+type uploadAnnouncementImageRequest struct {
+	Data string `json:"data"`
+}
+
+// UploadImage handles uploading an announcement image
+// POST /api/v1/admin/announcements/images
+func (h *AnnouncementHandler) UploadImage(c *gin.Context) {
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, domain.AnnouncementImageUploadBodyLimit)
+	defer func() { _ = c.Request.Body.Close() }()
+
+	body, err := io.ReadAll(c.Request.Body)
+	if err != nil {
+		var maxBytesErr *http.MaxBytesError
+		if errors.As(err, &maxBytesErr) {
+			response.ErrorFrom(c, service.ErrAnnouncementImageRequestTooLarge)
+			return
+		}
+		response.ErrorFrom(c, service.ErrAnnouncementImageInvalid)
+		return
+	}
+	var req uploadAnnouncementImageRequest
+	if err := json.Unmarshal(body, &req); err != nil {
+		response.ErrorFrom(c, service.ErrAnnouncementImageInvalid)
+		return
+	}
+	data, err := decodeAnnouncementImageData(req.Data)
+	if err != nil {
+		response.ErrorFrom(c, err)
+		return
+	}
+	image, err := h.announcementService.UploadImage(c.Request.Context(), data)
+	if err != nil {
+		response.ErrorFrom(c, err)
+		return
+	}
+	response.Success(c, dto.AnnouncementImageFromService(image))
+}
+
+// GetImage handles reading an announcement image for administrators
+// GET /api/v1/admin/announcements/images/:id
+func (h *AnnouncementHandler) GetImage(c *gin.Context) {
+	setAnnouncementImageHeaders(c)
+	imageID, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil || imageID <= 0 {
+		response.ErrorFrom(c, service.ErrAnnouncementImageNotFound)
+		return
+	}
+	content, err := h.announcementService.GetAdminImage(c.Request.Context(), imageID)
+	if err != nil {
+		response.ErrorFrom(c, err)
+		return
+	}
+	c.Data(http.StatusOK, content.ContentType, content.Data)
+}
+
+// ListReaders handles listing eligible readers for an announcement
+// GET /api/v1/admin/announcements/:id/readers
+func (h *AnnouncementHandler) ListReaders(c *gin.Context) {
+	announcementID, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil || announcementID <= 0 {
+		response.BadRequest(c, "Invalid announcement ID")
+		return
+	}
+
+	page, pageSize := response.ParsePagination(c)
+	params := pagination.PaginationParams{
+		Page:      page,
+		PageSize:  pageSize,
+		SortBy:    c.DefaultQuery("sort_by", "email"),
+		SortOrder: c.DefaultQuery("sort_order", "asc"),
+	}
+	search := strings.TrimSpace(c.Query("search"))
+	if len(search) > 200 {
+		search = search[:200]
+	}
+	filter := strings.TrimSpace(c.Query("filter"))
+	if filter == "" {
+		filter = strings.TrimSpace(c.Query("read_filter"))
+	}
+
+	result, err := h.announcementService.ListReaders(
+		c.Request.Context(),
+		announcementID,
+		params,
+		search,
+		filter,
+	)
+	if err != nil {
+		response.ErrorFrom(c, err)
+		return
+	}
+
+	items := dto.AnnouncementReadersFromService(result.Items)
+	if adminaccess.RestrictedFromContext(c.Request.Context()) != nil {
+		restricted := make([]gin.H, 0, len(items))
+		for i := range items {
+			restricted = append(restricted, gin.H{
+				"id":       items[i].ID,
+				"user_id":  items[i].UserID,
+				"username": items[i].Username,
+				"read_at":  items[i].ReadAt,
+			})
+		}
+		response.Success(c, gin.H{
+			"items":          restricted,
+			"read":           result.Read,
+			"read_count":     result.Read,
+			"unread_count":   result.AudienceTotal - result.Read,
+			"total":          result.AudienceTotal,
+			"audience_total": result.AudienceTotal,
+			"filtered_total": result.FilteredTotal,
+			"page":           result.Page,
+			"page_size":      result.PageSize,
+			"pages":          result.Pages,
+		})
+		return
+	}
+
+	response.Success(c, dto.AnnouncementReadersResponse{
+		Items:         items,
+		Read:          result.Read,
+		ReadCount:     result.Read,
+		UnreadCount:   result.AudienceTotal - result.Read,
+		Total:         result.AudienceTotal,
+		AudienceTotal: result.AudienceTotal,
+		FilteredTotal: result.FilteredTotal,
+		Page:          result.Page,
+		PageSize:      result.PageSize,
+		Pages:         result.Pages,
+	})
+}
+
+func createAnnouncementImageIDs(req CreateAnnouncementRequest) []int64 {
+	if req.ImageIDs != nil {
+		return req.ImageIDs
+	}
+	return req.Images
+}
+
+func updateAnnouncementImageIDs(req UpdateAnnouncementRequest) *[]int64 {
+	if req.ImageIDs != nil {
+		return req.ImageIDs
+	}
+	return req.Images
+}
+
+func decodeAnnouncementImageData(raw string) ([]byte, error) {
+	encoded := strings.TrimSpace(raw)
+	if encoded == "" {
+		return nil, service.ErrAnnouncementImageInvalid
+	}
+	if strings.HasPrefix(strings.ToLower(encoded), "data:") {
+		comma := strings.IndexByte(encoded, ',')
+		if comma < 0 {
+			return nil, service.ErrAnnouncementImageInvalid
+		}
+		header := strings.ToLower(encoded[:comma])
+		if header != "data:image/png;base64" && header != "data:image/jpeg;base64" {
+			return nil, service.ErrAnnouncementImageInvalid
+		}
+		encoded = encoded[comma+1:]
+	}
+	data, err := base64.StdEncoding.DecodeString(encoded)
+	if err != nil {
+		data, err = base64.RawStdEncoding.DecodeString(encoded)
+	}
+	if err != nil || len(data) < 1 || len(data) > domain.AnnouncementImageMaxBytes {
+		return nil, service.ErrAnnouncementImageInvalid
+	}
+	return data, nil
+}
+
+func setAnnouncementImageHeaders(c *gin.Context) {
+	c.Header("Cache-Control", "private, no-store")
+	c.Header("X-Content-Type-Options", "nosniff")
 }

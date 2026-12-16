@@ -29,6 +29,7 @@ func RegisterUserRoutes(
 		user := authenticated.Group("/user")
 		{
 			user.GET("/profile", h.User.GetProfile)
+			user.GET("/announcements/images/:id", h.Announcement.GetImage)
 			user.GET("/checkin", h.User.GetCheckinStatus)
 			user.POST("/checkin", h.User.Checkin)
 			if h.MCPOAuth != nil {

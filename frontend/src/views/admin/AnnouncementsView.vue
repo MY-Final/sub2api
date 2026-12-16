@@ -186,6 +186,12 @@
           <textarea v-model="form.content" rows="6" class="input" required></textarea>
         </div>
 
+        <AnnouncementImagesEditor
+          v-model="form.images"
+          :disabled="saving"
+          @uploading-change="uploadingImages = $event"
+        />
+
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label class="input-label">{{ t('admin.announcements.form.status') }}</label>
@@ -222,7 +228,7 @@
           <button type="button" @click="closeEdit" class="btn btn-secondary">
             {{ t('common.cancel') }}
           </button>
-          <button type="submit" form="announcement-form" :disabled="saving" class="btn btn-primary">
+          <button type="submit" form="announcement-form" :disabled="saving || uploadingImages" class="btn btn-primary">
             {{ saving ? t('common.saving') : t('common.save') }}
           </button>
         </div>
@@ -263,7 +269,18 @@ import { useAppStore } from '@/stores/app'
 import { getPersistedPageSize } from '@/composables/usePersistedPageSize'
 import { adminAPI } from '@/api/admin'
 import { formatDateTime, formatDateTimeLocalInput, parseDateTimeLocalInput } from '@/utils/format'
-import type { AdminGroup, Announcement, AnnouncementTargeting } from '@/types'
+import type {
+  AdminGroup,
+  AnnouncementNotifyMode,
+  AnnouncementStatus,
+  AnnouncementTargeting
+} from '@/types'
+import type {
+  AnnouncementImage,
+  AnnouncementWithImages,
+  CreateAnnouncementWithImagesRequest,
+  UpdateAnnouncementWithImagesRequest
+} from '@/types/announcementImages'
 import type { Column } from '@/components/common/types'
 
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -278,12 +295,13 @@ import Icon from '@/components/icons/Icon.vue'
 
 import AnnouncementTargetingEditor from '@/components/admin/announcements/AnnouncementTargetingEditor.vue'
 import AnnouncementReadStatusDialog from '@/components/admin/announcements/AnnouncementReadStatusDialog.vue'
+import AnnouncementImagesEditor from '@/components/admin/announcements/AnnouncementImagesEditor.vue'
 import AnnouncementPopup from '@/components/common/AnnouncementPopup.vue'
 
 const { t } = useI18n()
 const appStore = useAppStore()
 
-const announcements = ref<Announcement[]>([])
+const announcements = ref<AnnouncementWithImages[]>([])
 const loading = ref(false)
 
 const filters = reactive({
@@ -423,7 +441,8 @@ function handleSearch() {
 // ===== Create/Edit dialog =====
 const showEditDialog = ref(false)
 const saving = ref(false)
-const editingAnnouncement = ref<Announcement | null>(null)
+const uploadingImages = ref(false)
+const editingAnnouncement = ref<AnnouncementWithImages | null>(null)
 
 const isEditing = computed(() => !!editingAnnouncement.value)
 
@@ -434,7 +453,8 @@ const form = reactive({
   notify_mode: 'silent',
   starts_at_str: '',
   ends_at_str: '',
-  targeting: { any_of: [] } as AnnouncementTargeting
+  targeting: { any_of: [] } as AnnouncementTargeting,
+  images: [] as AnnouncementImage[]
 })
 
 const subscriptionGroups = ref<AdminGroup[]>([])
@@ -457,9 +477,10 @@ function resetForm() {
   form.starts_at_str = ''
   form.ends_at_str = ''
   form.targeting = { any_of: [] }
+  form.images = []
 }
 
-function fillFormFromAnnouncement(a: Announcement) {
+function fillFormFromAnnouncement(a: AnnouncementWithImages) {
   form.title = a.title
   form.content = a.content
   form.status = a.status
@@ -470,6 +491,7 @@ function fillFormFromAnnouncement(a: Announcement) {
   form.ends_at_str = a.ends_at ? formatDateTimeLocalInput(Math.floor(new Date(a.ends_at).getTime() / 1000)) : ''
 
   form.targeting = a.targeting ?? { any_of: [] }
+  form.images = [...(a.images ?? [])]
 }
 
 function openCreateDialog() {
@@ -478,7 +500,7 @@ function openCreateDialog() {
   showEditDialog.value = true
 }
 
-function openEditDialog(row: Announcement) {
+function openEditDialog(row: AnnouncementWithImages) {
   editingAnnouncement.value = row
   fillFormFromAnnouncement(row)
   showEditDialog.value = true
@@ -489,7 +511,7 @@ function closeEdit() {
   editingAnnouncement.value = null
 }
 
-function buildCreatePayload() {
+function buildCreatePayload(): CreateAnnouncementWithImagesRequest {
   const startsAt = parseDateTimeLocalInput(form.starts_at_str)
   const endsAt = parseDateTimeLocalInput(form.ends_at_str)
 
@@ -500,17 +522,20 @@ function buildCreatePayload() {
     notify_mode: form.notify_mode as any,
     targeting: form.targeting,
     starts_at: startsAt ?? undefined,
-    ends_at: endsAt ?? undefined
+    ends_at: endsAt ?? undefined,
+    image_ids: form.images.map((image) => image.id)
   }
 }
 
-function buildUpdatePayload(original: Announcement) {
-  const payload: any = {}
+function buildUpdatePayload(original: AnnouncementWithImages): UpdateAnnouncementWithImagesRequest {
+  const payload: UpdateAnnouncementWithImagesRequest = {}
 
   if (form.title !== original.title) payload.title = form.title
   if (form.content !== original.content) payload.content = form.content
-  if (form.status !== original.status) payload.status = form.status
-  if (form.notify_mode !== (original.notify_mode || 'silent')) payload.notify_mode = form.notify_mode
+  if (form.status !== original.status) payload.status = form.status as AnnouncementStatus
+  if (form.notify_mode !== (original.notify_mode || 'silent')) {
+    payload.notify_mode = form.notify_mode as AnnouncementNotifyMode
+  }
 
   // starts_at / ends_at: distinguish unchanged vs clear(0) vs set
   const originalStarts = original.starts_at ? Math.floor(new Date(original.starts_at).getTime() / 1000) : null
@@ -529,6 +554,12 @@ function buildUpdatePayload(original: Announcement) {
   // targeting: do shallow compare by JSON
   if (JSON.stringify(form.targeting ?? {}) !== JSON.stringify(original.targeting ?? {})) {
     payload.targeting = form.targeting
+  }
+
+  const originalImageIDs = (original.images ?? []).map((image) => image.id)
+  const nextImageIDs = form.images.map((image) => image.id)
+  if (JSON.stringify(originalImageIDs) !== JSON.stringify(nextImageIDs)) {
+    payload.image_ids = nextImageIDs
   }
 
   return payload
@@ -577,9 +608,9 @@ async function handleSave() {
 
 // ===== Delete =====
 const showDeleteDialog = ref(false)
-const deletingAnnouncement = ref<Announcement | null>(null)
+const deletingAnnouncement = ref<AnnouncementWithImages | null>(null)
 
-function handleDelete(row: Announcement) {
+function handleDelete(row: AnnouncementWithImages) {
   deletingAnnouncement.value = row
   showDeleteDialog.value = true
 }
@@ -602,13 +633,13 @@ async function confirmDelete() {
 // ===== Read status =====
 const showReadStatusDialog = ref(false)
 const readStatusAnnouncementId = ref<number | null>(null)
-const previewAnnouncement = ref<Announcement | null>(null)
+const previewAnnouncement = ref<AnnouncementWithImages | null>(null)
 
-function openPreview(row: Announcement) {
+function openPreview(row: AnnouncementWithImages) {
   previewAnnouncement.value = row
 }
 
-function openReadStatus(row: Announcement) {
+function openReadStatus(row: AnnouncementWithImages) {
   readStatusAnnouncementId.value = row.id
   showReadStatusDialog.value = true
 }

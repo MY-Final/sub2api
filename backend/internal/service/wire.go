@@ -851,9 +851,11 @@ func ProvideAnnouncementService(
 	readRepo AnnouncementReadRepository,
 	userRepo UserRepository,
 	userSubRepo UserSubscriptionRepository,
+	objectStorage ObjectStorage,
 	consoleEvents *ConsoleEventBus,
 ) *AnnouncementService {
 	svc := NewAnnouncementService(announcementRepo, readRepo, userRepo, userSubRepo)
+	svc.SetObjectStorage(objectStorage)
 	svc.SetConsoleEventPublisher(consoleEvents)
 	return svc
 }
@@ -973,11 +975,13 @@ var ProviderSet = wire.NewSet(
 	NewTicketObjectStorage,
 	ProvideTicketStorageRepository,
 	wire.Bind(new(TicketStorageBackend), new(*TicketObjectStorage)),
+	wire.Bind(new(ObjectStorage), new(*TicketObjectStorage)),
 	ProvideTicketStorageService,
 	NewTicketNotifier,
 	wire.Bind(new(EmailPurposeSender), new(*EmailService)),
 	NewTicketService,
 	NewTicketCleanupScheduler,
+	NewAnnouncementImageCleanupScheduler,
 	NewTurnstileService,
 	NewTencentCaptchaService,
 	NewAliyunCaptchaService,

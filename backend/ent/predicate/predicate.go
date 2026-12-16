@@ -18,6 +18,9 @@ type AccountGroup func(*sql.Selector)
 // Announcement is the predicate function for announcement builders.
 type Announcement func(*sql.Selector)
 
+// AnnouncementImage is the predicate function for announcementimage builders.
+type AnnouncementImage func(*sql.Selector)
+
 // AnnouncementRead is the predicate function for announcementread builders.
 type AnnouncementRead func(*sql.Selector)
 

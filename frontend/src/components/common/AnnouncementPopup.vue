@@ -59,6 +59,12 @@
                 ></div>
               </div>
             </div>
+            <AnnouncementImages
+              v-if="displayedAnnouncement?.images?.length"
+              :images="displayedAnnouncement.images"
+              :source="preview ? 'admin' : 'user'"
+              class="mt-5"
+            />
           </div>
 
           <!-- Footer -->
@@ -95,9 +101,13 @@ import DOMPurify from 'dompurify'
 import { useAnnouncementStore } from '@/stores/announcements'
 import { formatRelativeWithDateTime } from '@/utils/format'
 import type { Announcement, UserAnnouncement } from '@/types'
+import type { AnnouncementImage } from '@/types/announcementImages'
+import AnnouncementImages from '@/components/announcements/AnnouncementImages.vue'
 import '@/styles/announcement-markdown.css'
 
-type PreviewAnnouncement = Pick<Announcement | UserAnnouncement, 'title' | 'content' | 'created_at'>
+type PreviewAnnouncement = Pick<Announcement | UserAnnouncement, 'title' | 'content' | 'created_at'> & {
+  images?: AnnouncementImage[]
+}
 
 const props = withDefaults(defineProps<{
   announcement?: PreviewAnnouncement | null
@@ -113,7 +123,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const announcementStore = useAnnouncementStore()
-const displayedAnnouncement = computed(() => (
+const displayedAnnouncement = computed<PreviewAnnouncement | null>(() => (
   props.preview ? props.announcement : announcementStore.currentPopup
 ))
 

@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"net/http"
 	"strconv"
 	"strings"
 
@@ -69,6 +70,50 @@ func (h *AnnouncementHandler) MarkRead(c *gin.Context) {
 	}
 
 	response.Success(c, gin.H{"message": "ok"})
+}
+
+// GetImage handles reading an announcement image visible to the current user
+// GET /api/v1/user/announcements/images/:id
+func (h *AnnouncementHandler) GetImage(c *gin.Context) {
+	writeAnnouncementImageHeaders(c)
+	subject, ok := middleware2.GetAuthSubjectFromContext(c)
+	if !ok {
+		response.Unauthorized(c, "User not found in context")
+		return
+	}
+	imageID, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil || imageID <= 0 {
+		response.ErrorFrom(c, service.ErrAnnouncementImageNotFound)
+		return
+	}
+	content, err := h.announcementService.GetUserImage(c.Request.Context(), subject.UserID, imageID)
+	if err != nil {
+		response.ErrorFrom(c, err)
+		return
+	}
+	c.Data(http.StatusOK, content.ContentType, content.Data)
+}
+
+// GetPublicImage handles reading an announcement image for all users
+// GET /api/v1/announcements/images/:id
+func (h *AnnouncementHandler) GetPublicImage(c *gin.Context) {
+	writeAnnouncementImageHeaders(c)
+	imageID, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil || imageID <= 0 {
+		response.ErrorFrom(c, service.ErrAnnouncementImageNotFound)
+		return
+	}
+	content, err := h.announcementService.GetPublicImage(c.Request.Context(), imageID)
+	if err != nil {
+		response.ErrorFrom(c, err)
+		return
+	}
+	c.Data(http.StatusOK, content.ContentType, content.Data)
+}
+
+func writeAnnouncementImageHeaders(c *gin.Context) {
+	c.Header("Cache-Control", "private, no-store")
+	c.Header("X-Content-Type-Options", "nosniff")
 }
 
 func parseBoolQuery(v string) bool {

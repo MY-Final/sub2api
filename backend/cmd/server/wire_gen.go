@@ -182,11 +182,11 @@ func initializeApplication(buildInfo handler.BuildInfo) (*Application, error) {
 	subscriptionHandler := handler.NewSubscriptionHandler(subscriptionService)
 	announcementRepository := repository.NewAnnouncementRepository(client)
 	announcementReadRepository := repository.NewAnnouncementReadRepository(client)
-	announcementService := service.ProvideAnnouncementService(announcementRepository, announcementReadRepository, userRepository, userSubscriptionRepository, consoleEventBus)
+	ticketObjectStorage := service.NewTicketObjectStorage(settingRepository)
+	announcementService := service.ProvideAnnouncementService(announcementRepository, announcementReadRepository, userRepository, userSubscriptionRepository, ticketObjectStorage, consoleEventBus)
 	announcementHandler := handler.NewAnnouncementHandler(announcementService)
 	ticketRepository := repository.NewTicketRepository(db)
 	ticketStorageRepository := service.ProvideTicketStorageRepository(ticketRepository)
-	ticketObjectStorage := service.NewTicketObjectStorage(settingRepository)
 	ticketStorageService := service.ProvideTicketStorageService(ticketStorageRepository, settingRepository, ticketObjectStorage, consoleEventBus)
 	ticketNotifier := service.NewTicketNotifier(settingRepository, emailService)
 	ticketService := service.NewTicketService(ticketRepository, ticketStorageService, ticketNotifier)
@@ -355,6 +355,7 @@ func initializeApplication(buildInfo handler.BuildInfo) (*Application, error) {
 	engine := server.ProvideRouter(configConfig, handlers, jwtAuthMiddleware, optionalJWTAuthMiddleware, adminAuthMiddleware, apiKeyAuthMiddleware, auditLogMiddleware, stepUpAuthMiddleware, apiKeyService, subscriptionService, opsService, settingService, compositeRouteResolver, redisClient)
 	httpServer := server.ProvideHTTPServer(configConfig, engine)
 	ticketCleanupScheduler := service.NewTicketCleanupScheduler(ticketStorageService)
+	announcementImageCleanupScheduler := service.NewAnnouncementImageCleanupScheduler(announcementService)
 	opsMetricsCollector := service.ProvideOpsMetricsCollector(opsRepository, settingRepository, accountRepository, concurrencyService, db, redisClient, configConfig)
 	opsAggregationService := service.ProvideOpsAggregationService(opsRepository, settingRepository, db, redisClient, configConfig)
 	opsAlertEvaluatorService := service.ProvideOpsAlertEvaluatorService(opsService, opsRepository, emailService, redisClient, configConfig, proxyRepository)
@@ -376,12 +377,13 @@ func initializeApplication(buildInfo handler.BuildInfo) (*Application, error) {
 	userPlatformQuotaUsageFlusher := service.ProvideUserPlatformQuotaUsageFlusher(configConfig, billingCache, serviceUserPlatformQuotaRepository, timingWheelService)
 	v := provideCleanup(client, redisClient, opsMetricsCollector, opsAggregationService, opsAlertEvaluatorService, opsCleanupService, opsScheduledReportService, opsSystemLogSink, opsService, opsIngressRejectAggregator, apiKeyService, authCacheInvalidationWorker, schedulerSnapshotService, tokenRefreshService, accountExpiryService, cnProviderBalanceCheckService, openAICodexVersionSyncService, claudeCodeVersionSyncService, proxyExpiryService, subscriptionExpiryService, usageCleanupService, idempotencyCleanupService, geminiCachedContentService, batchImageCleanupService, batchImageWorkerRuntime, pricingService, emailQueueService, billingCacheService, usageRecordWorkerPool, usageBillingLaneCombiner, balanceNotifyService, digestSessionStore, subscriptionService, oAuthService, openAIOAuthService, geminiOAuthService, antigravityOAuthService, grokOAuthService, openAIGatewayService, scheduledTestRunnerService, backupService, paymentOrderExpiryService, channelMonitorRunner, channelMonitorV2Aggregator, userPlatformQuotaUsageFlusher, upstreamBillingProbeService, ollamaCloudUsageService, openCodeGoUsageService, auditLogService, openAIQuotaAutoResetService, promptService, pluginManager, consoleEventBus)
 	application := &Application{
-		Server:        httpServer,
-		PromptAudit:   promptService,
-		PluginManager: pluginManager,
-		ConsoleEvents: consoleEventBus,
-		TicketCleanup: ticketCleanupScheduler,
-		Cleanup:       v,
+		Server:                   httpServer,
+		PromptAudit:              promptService,
+		PluginManager:            pluginManager,
+		ConsoleEvents:            consoleEventBus,
+		TicketCleanup:            ticketCleanupScheduler,
+		AnnouncementImageCleanup: announcementImageCleanupScheduler,
+		Cleanup:                  v,
 	}
 	return application, nil
 }
@@ -389,12 +391,13 @@ func initializeApplication(buildInfo handler.BuildInfo) (*Application, error) {
 // wire.go:
 
 type Application struct {
-	Server        *http.Server
-	PromptAudit   *securityaudit.PromptService
-	PluginManager *service.PluginManager
-	ConsoleEvents *service.ConsoleEventBus
-	TicketCleanup *service.TicketCleanupScheduler
-	Cleanup       func()
+	Server                   *http.Server
+	PromptAudit              *securityaudit.PromptService
+	PluginManager            *service.PluginManager
+	ConsoleEvents            *service.ConsoleEventBus
+	TicketCleanup            *service.TicketCleanupScheduler
+	AnnouncementImageCleanup *service.AnnouncementImageCleanupScheduler
+	Cleanup                  func()
 }
 
 func providePrivacyClientFactory() service.PrivacyClientFactory {

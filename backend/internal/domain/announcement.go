@@ -1,6 +1,11 @@
 package domain
 
 import (
+	"bytes"
+	"image"
+	_ "image/jpeg"
+	_ "image/png"
+	"net/http"
 	"strings"
 	"time"
 
@@ -32,9 +37,48 @@ const (
 	AnnouncementOperatorEQ  = "eq"
 )
 
+const (
+	AnnouncementMaxImages             = 9
+	AnnouncementImageMaxBytes         = 5 * 1024 * 1024
+	AnnouncementImageUploadBodyLimit  = 8 * 1024 * 1024
+	AnnouncementImageMaxPixels        = 40_000_000
+	AnnouncementImageCleanupGrace     = time.Hour
+	AnnouncementImageCleanupBatchSize = 100
+	AnnouncementImageCleanupTimeout   = 5 * time.Minute
+)
+
 var (
 	ErrAnnouncementNotFound      = infraerrors.NotFound("ANNOUNCEMENT_NOT_FOUND", "announcement not found")
 	ErrAnnouncementInvalidTarget = infraerrors.BadRequest("ANNOUNCEMENT_INVALID_TARGET", "invalid announcement targeting rules")
+	ErrAnnouncementInvalidImages = infraerrors.BadRequest(
+		"ANNOUNCEMENT_IMAGES_INVALID",
+		"invalid announcement image list",
+	)
+	ErrAnnouncementImageLimitExceeded = infraerrors.BadRequest(
+		"ANNOUNCEMENT_IMAGE_LIMIT_EXCEEDED",
+		"an announcement can include at most 9 images",
+	)
+	ErrAnnouncementImageInvalid = infraerrors.BadRequest(
+		"ANNOUNCEMENT_IMAGE_INVALID",
+		"choose a PNG or JPEG image up to 5 MB",
+	)
+	ErrAnnouncementImageRequestTooLarge = infraerrors.New(
+		http.StatusRequestEntityTooLarge,
+		"ANNOUNCEMENT_IMAGE_REQUEST_TOO_LARGE",
+		"announcement image upload request is too large",
+	)
+	ErrAnnouncementImageNotFound = infraerrors.NotFound(
+		"ANNOUNCEMENT_IMAGE_NOT_FOUND",
+		"announcement image not found",
+	)
+	ErrAnnouncementImageStorageUnavailable = infraerrors.ServiceUnavailable(
+		"ANNOUNCEMENT_IMAGE_STORAGE_UNAVAILABLE",
+		"announcement image storage is unavailable",
+	)
+	ErrAnnouncementReaderFilterInvalid = infraerrors.BadRequest(
+		"ANNOUNCEMENT_READER_FILTER_INVALID",
+		"reader filter must be read or unread",
+	)
 )
 
 type AnnouncementTargeting struct {
@@ -212,6 +256,39 @@ type Announcement struct {
 	UpdatedBy  *int64
 	CreatedAt  time.Time
 	UpdatedAt  time.Time
+	Images     []AnnouncementImage
+}
+
+type AnnouncementImage struct {
+	ID             int64
+	AnnouncementID *int64
+	ObjectKey      string
+	ContentType    string
+	Size           int64
+	Width          int
+	Height         int
+	Position       int
+	CreatedAt      time.Time
+}
+
+func ValidateAnnouncementImage(data []byte) (int, int, string, error) {
+	if len(data) < 1 || len(data) > AnnouncementImageMaxBytes {
+		return 0, 0, "", ErrAnnouncementImageInvalid
+	}
+	config, format, err := image.DecodeConfig(bytes.NewReader(data))
+	if err != nil || (format != "png" && format != "jpeg") {
+		return 0, 0, "", ErrAnnouncementImageInvalid
+	}
+	if config.Width <= 0 || config.Height <= 0 {
+		return 0, 0, "", ErrAnnouncementImageInvalid
+	}
+	if int64(config.Width)*int64(config.Height) > AnnouncementImageMaxPixels {
+		return 0, 0, "", ErrAnnouncementImageInvalid
+	}
+	if _, _, err := image.Decode(bytes.NewReader(data)); err != nil {
+		return 0, 0, "", ErrAnnouncementImageInvalid
+	}
+	return config.Width, config.Height, "image/" + format, nil
 }
 
 func (a *Announcement) IsActiveAt(now time.Time) bool {

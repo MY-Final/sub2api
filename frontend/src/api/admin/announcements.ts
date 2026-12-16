@@ -4,12 +4,16 @@
 
 import { apiClient } from '../client'
 import type {
-  Announcement,
   AnnouncementUserReadStatus,
-  BasePaginationResponse,
-  CreateAnnouncementRequest,
-  UpdateAnnouncementRequest
+  BasePaginationResponse
 } from '@/types'
+import type {
+  AnnouncementImage,
+  AnnouncementReadersResponse,
+  AnnouncementWithImages,
+  CreateAnnouncementWithImagesRequest,
+  UpdateAnnouncementWithImagesRequest
+} from '@/types/announcementImages'
 
 export async function list(
   page: number = 1,
@@ -23,26 +27,34 @@ export async function list(
   options?: {
     signal?: AbortSignal
   }
-): Promise<BasePaginationResponse<Announcement>> {
-  const { data } = await apiClient.get<BasePaginationResponse<Announcement>>('/admin/announcements', {
+): Promise<BasePaginationResponse<AnnouncementWithImages>> {
+  const { data } = await apiClient.get<BasePaginationResponse<AnnouncementWithImages>>('/admin/announcements', {
     params: { page, page_size: pageSize, ...filters },
     signal: options?.signal
   })
   return data
 }
 
-export async function getById(id: number): Promise<Announcement> {
-  const { data } = await apiClient.get<Announcement>(`/admin/announcements/${id}`)
+export async function getById(id: number): Promise<AnnouncementWithImages> {
+  const { data } = await apiClient.get<AnnouncementWithImages>(`/admin/announcements/${id}`)
   return data
 }
 
-export async function create(request: CreateAnnouncementRequest): Promise<Announcement> {
-  const { data } = await apiClient.post<Announcement>('/admin/announcements', request)
+export async function create(
+  request: CreateAnnouncementWithImagesRequest
+): Promise<AnnouncementWithImages> {
+  const { data } = await apiClient.post<AnnouncementWithImages>('/admin/announcements', request)
   return data
 }
 
-export async function update(id: number, request: UpdateAnnouncementRequest): Promise<Announcement> {
-  const { data } = await apiClient.put<Announcement>(`/admin/announcements/${id}`, request)
+export async function update(
+  id: number,
+  request: UpdateAnnouncementWithImagesRequest
+): Promise<AnnouncementWithImages> {
+  const { data } = await apiClient.put<AnnouncementWithImages>(
+    `/admin/announcements/${id}`,
+    request
+  )
   return data
 }
 
@@ -74,13 +86,63 @@ export async function getReadStatus(
   return data
 }
 
+export async function uploadImage(
+  data: string,
+  options?: { signal?: AbortSignal }
+): Promise<AnnouncementImage> {
+  const response = await apiClient.post<AnnouncementImage>(
+    '/admin/announcements/images',
+    { data },
+    { signal: options?.signal }
+  )
+  return response.data
+}
+
+export async function getImage(
+  id: number,
+  options?: { signal?: AbortSignal }
+): Promise<Blob> {
+  const { data } = await apiClient.get<Blob>(`/admin/announcements/images/${id}`, {
+    responseType: 'blob',
+    signal: options?.signal
+  })
+  return data
+}
+
+export async function getReaders(
+  id: number,
+  page: number = 1,
+  pageSize: number = 20,
+  filters?: {
+    filter?: '' | 'read' | 'unread'
+    search?: string
+    sort_by?: string
+    sort_order?: 'asc' | 'desc'
+  },
+  options?: {
+    signal?: AbortSignal
+  }
+): Promise<AnnouncementReadersResponse> {
+  const { data } = await apiClient.get<AnnouncementReadersResponse>(
+    `/admin/announcements/${id}/readers`,
+    {
+      params: { page, page_size: pageSize, ...filters },
+      signal: options?.signal
+    }
+  )
+  return data
+}
+
 const announcementsAPI = {
   list,
   getById,
   create,
   update,
   delete: deleteAnnouncement,
-  getReadStatus
+  getReadStatus,
+  uploadImage,
+  getImage,
+  getReaders
 }
 
 export default announcementsAPI

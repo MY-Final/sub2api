@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -9,14 +10,18 @@ import (
 
 	"github.com/Wei-Shaw/sub2api/internal/domain"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
+	"github.com/google/uuid"
 )
 
 type AnnouncementService struct {
 	announcementRepo AnnouncementRepository
 	readRepo         AnnouncementReadRepository
+	imageRepo        AnnouncementImageRepository
 	userRepo         UserRepository
 	userSubRepo      UserSubscriptionRepository
+	objectStorage    ObjectStorage
 	consoleEvents    ConsoleEventPublisher
+	now              func() time.Time
 }
 
 func NewAnnouncementService(
@@ -28,9 +33,33 @@ func NewAnnouncementService(
 	return &AnnouncementService{
 		announcementRepo: announcementRepo,
 		readRepo:         readRepo,
+		imageRepo:        announcementImageRepositoryOrNil(announcementRepo),
 		userRepo:         userRepo,
 		userSubRepo:      userSubRepo,
+		now:              time.Now,
 	}
+}
+
+func announcementImageRepositoryOrNil(repo AnnouncementRepository) AnnouncementImageRepository {
+	imageRepo, ok := repo.(AnnouncementImageRepository)
+	if !ok {
+		return nil
+	}
+	return imageRepo
+}
+
+func (s *AnnouncementService) SetObjectStorage(storage ObjectStorage) {
+	if s == nil {
+		return
+	}
+	s.objectStorage = storage
+}
+
+func (s *AnnouncementService) SetAnnouncementImageRepository(repo AnnouncementImageRepository) {
+	if s == nil {
+		return
+	}
+	s.imageRepo = repo
 }
 
 func (s *AnnouncementService) SetConsoleEventPublisher(publisher ConsoleEventPublisher) {
@@ -55,6 +84,7 @@ type CreateAnnouncementInput struct {
 	Targeting  AnnouncementTargeting
 	StartsAt   *time.Time
 	EndsAt     *time.Time
+	ImageIDs   []int64
 	ActorID    *int64 // 管理员用户ID
 }
 
@@ -66,6 +96,7 @@ type UpdateAnnouncementInput struct {
 	Targeting  *AnnouncementTargeting
 	StartsAt   **time.Time
 	EndsAt     **time.Time
+	ImageIDs   *[]int64
 	ActorID    *int64 // 管理员用户ID
 }
 
@@ -86,6 +117,13 @@ type AnnouncementUserReadStatus struct {
 func (s *AnnouncementService) Create(ctx context.Context, input *CreateAnnouncementInput) (*Announcement, error) {
 	if input == nil {
 		return nil, ErrAnnouncementNilInput
+	}
+	imageIDs, err := normalizeAnnouncementImageIDs(input.ImageIDs)
+	if err != nil {
+		return nil, err
+	}
+	if len(imageIDs) > 0 && s.imageRepo == nil {
+		return nil, ErrAnnouncementImageStorageUnavailable
 	}
 
 	if !isJSONTimeInRange(input.StartsAt) || !isJSONTimeInRange(input.EndsAt) {
@@ -142,8 +180,22 @@ func (s *AnnouncementService) Create(ctx context.Context, input *CreateAnnouncem
 		a.UpdatedBy = input.ActorID
 	}
 
-	if err := s.announcementRepo.Create(ctx, a); err != nil {
-		return nil, fmt.Errorf("create announcement: %w", err)
+	err = s.runInTransaction(ctx, func(txCtx context.Context) error {
+		if err := s.announcementRepo.Create(txCtx, a); err != nil {
+			return fmt.Errorf("create announcement: %w", err)
+		}
+		if len(imageIDs) == 0 {
+			return nil
+		}
+		images, err := s.imageRepo.ReplaceAnnouncementImages(txCtx, a.ID, imageIDs)
+		if err != nil {
+			return fmt.Errorf("attach announcement images: %w", err)
+		}
+		a.Images = images
+		return nil
+	})
+	if err != nil {
+		return nil, err
 	}
 	s.publishConsoleEvent(ctx)
 	return a, nil
@@ -152,6 +204,17 @@ func (s *AnnouncementService) Create(ctx context.Context, input *CreateAnnouncem
 func (s *AnnouncementService) Update(ctx context.Context, id int64, input *UpdateAnnouncementInput) (*Announcement, error) {
 	if input == nil {
 		return nil, ErrAnnouncementNilInput
+	}
+	var imageIDs []int64
+	if input.ImageIDs != nil {
+		normalized, err := normalizeAnnouncementImageIDs(*input.ImageIDs)
+		if err != nil {
+			return nil, err
+		}
+		imageIDs = normalized
+		if s.imageRepo == nil {
+			return nil, ErrAnnouncementImageStorageUnavailable
+		}
 	}
 
 	if (input.StartsAt != nil && !isJSONTimeInRange(*input.StartsAt)) ||
@@ -219,8 +282,22 @@ func (s *AnnouncementService) Update(ctx context.Context, id int64, input *Updat
 		a.UpdatedBy = input.ActorID
 	}
 
-	if err := s.announcementRepo.Update(ctx, a); err != nil {
-		return nil, fmt.Errorf("update announcement: %w", err)
+	err = s.runInTransaction(ctx, func(txCtx context.Context) error {
+		if err := s.announcementRepo.Update(txCtx, a); err != nil {
+			return fmt.Errorf("update announcement: %w", err)
+		}
+		if input.ImageIDs != nil {
+			images, err := s.imageRepo.ReplaceAnnouncementImages(txCtx, a.ID, imageIDs)
+			if err != nil {
+				return fmt.Errorf("update announcement images: %w", err)
+			}
+			a.Images = images
+			return nil
+		}
+		return s.loadImagesForAnnouncement(txCtx, a)
+	})
+	if err != nil {
+		return nil, err
 	}
 	s.publishConsoleEvent(ctx)
 	return a, nil
@@ -235,11 +312,26 @@ func (s *AnnouncementService) Delete(ctx context.Context, id int64) error {
 }
 
 func (s *AnnouncementService) GetByID(ctx context.Context, id int64) (*Announcement, error) {
-	return s.announcementRepo.GetByID(ctx, id)
+	a, err := s.announcementRepo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.loadImagesForAnnouncement(ctx, a); err != nil {
+		return nil, err
+	}
+	return a, nil
 }
 
 func (s *AnnouncementService) List(ctx context.Context, params pagination.PaginationParams, filters AnnouncementListFilters) ([]Announcement, *pagination.PaginationResult, error) {
-	return s.announcementRepo.List(ctx, params, filters)
+	items, result, err := s.announcementRepo.List(ctx, params, filters)
+	if err != nil {
+		return nil, nil, err
+	}
+	items, err = s.attachImages(ctx, items)
+	if err != nil {
+		return nil, nil, err
+	}
+	return items, result, nil
 }
 
 func (s *AnnouncementService) ListForUser(ctx context.Context, userID int64, unreadOnly bool) ([]UserAnnouncement, error) {
@@ -279,6 +371,10 @@ func (s *AnnouncementService) ListForUser(ctx context.Context, userID int64, unr
 
 	if len(visible) == 0 {
 		return []UserAnnouncement{}, nil
+	}
+	visible, err = s.attachImages(ctx, visible)
+	if err != nil {
+		return nil, err
 	}
 
 	readMap, err := s.readRepo.GetReadMapByUser(ctx, userID, ids)
@@ -412,6 +508,479 @@ func (s *AnnouncementService) ListUserReadStatus(
 	}
 
 	return out, page, nil
+}
+
+func (s *AnnouncementService) ListReaders(
+	ctx context.Context,
+	announcementID int64,
+	params pagination.PaginationParams,
+	search string,
+	filter string,
+) (*AnnouncementReadersResult, error) {
+	if s.userRepo == nil {
+		return nil, errors.New("announcement reader user repository is not configured")
+	}
+	ann, err := s.announcementRepo.GetByID(ctx, announcementID)
+	if err != nil {
+		return nil, err
+	}
+	normalizedFilter, err := normalizeAnnouncementReaderFilter(filter)
+	if err != nil {
+		return nil, err
+	}
+	if params.Page < 1 {
+		params.Page = 1
+	}
+	params.PageSize = params.Limit()
+	if strings.TrimSpace(params.SortBy) == "" {
+		params.SortBy = "email"
+		params.SortOrder = pagination.SortOrderAsc
+	}
+
+	offset := params.Offset()
+	limit := params.Limit()
+	trimmedSearch := strings.TrimSpace(search)
+	var audienceTotal int64
+	var readTotal int64
+	var filteredTotal int64
+	var items []AnnouncementReader
+	if trimmedSearch == "" {
+		audienceTotal, readTotal, filteredTotal, items, err = s.scanAnnouncementReaders(
+			ctx, ann, params, "", normalizedFilter, offset, limit,
+		)
+	} else {
+		audienceTotal, readTotal, _, _, err = s.scanAnnouncementReaders(
+			ctx, ann, params, "", "all", 0, 0,
+		)
+		if err == nil {
+			_, _, filteredTotal, items, err = s.scanAnnouncementReaders(
+				ctx, ann, params, trimmedSearch, normalizedFilter, offset, limit,
+			)
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	pages := 0
+	if filteredTotal > 0 {
+		pages = int((filteredTotal + int64(limit) - 1) / int64(limit))
+	}
+	return &AnnouncementReadersResult{
+		Items:         items,
+		Read:          readTotal,
+		AudienceTotal: audienceTotal,
+		FilteredTotal: filteredTotal,
+		Page:          params.Page,
+		PageSize:      limit,
+		Pages:         pages,
+	}, nil
+}
+
+func (s *AnnouncementService) scanAnnouncementReaders(
+	ctx context.Context,
+	ann *Announcement,
+	params pagination.PaginationParams,
+	search string,
+	filter string,
+	offset int,
+	limit int,
+) (int64, int64, int64, []AnnouncementReader, error) {
+	items := make([]AnnouncementReader, 0)
+	collect := limit > 0
+	if collect {
+		items = make([]AnnouncementReader, 0, limit)
+	}
+	var audienceTotal int64
+	var readTotal int64
+	var filteredTotal int64
+	const batchSize = 500
+
+	for pageIndex := 1; ; pageIndex++ {
+		if err := ctx.Err(); err != nil {
+			return 0, 0, 0, nil, err
+		}
+		users, result, err := s.userRepo.ListWithFilters(
+			ctx,
+			pagination.PaginationParams{
+				Page:      pageIndex,
+				PageSize:  batchSize,
+				SortBy:    params.SortBy,
+				SortOrder: params.SortOrder,
+			},
+			UserListFilters{
+				Search: search,
+				Status: domain.StatusActive,
+			},
+		)
+		if err != nil {
+			return 0, 0, 0, nil, fmt.Errorf("list announcement readers: %w", err)
+		}
+		if len(users) == 0 {
+			break
+		}
+
+		userIDs := make([]int64, 0, len(users))
+		for i := range users {
+			userIDs = append(userIDs, users[i].ID)
+		}
+		readMap := map[int64]time.Time{}
+		if s.readRepo != nil {
+			readMap, err = s.readRepo.GetReadMapByUsers(ctx, ann.ID, userIDs)
+			if err != nil {
+				return 0, 0, 0, nil, fmt.Errorf("get announcement read map: %w", err)
+			}
+		}
+
+		for i := range users {
+			u := users[i]
+			activeGroupIDs := map[int64]struct{}{}
+			if s.userSubRepo != nil {
+				subs, subErr := s.userSubRepo.ListActiveByUserID(ctx, u.ID)
+				if subErr != nil {
+					return 0, 0, 0, nil, fmt.Errorf("list active subscriptions: %w", subErr)
+				}
+				for j := range subs {
+					activeGroupIDs[subs[j].GroupID] = struct{}{}
+				}
+			}
+			if !ann.Targeting.Matches(u.Balance, activeGroupIDs) {
+				continue
+			}
+			audienceTotal++
+			readAt, read := readMap[u.ID]
+			if read {
+				readTotal++
+			}
+			if filter == "read" && !read {
+				continue
+			}
+			if filter == "unread" && read {
+				continue
+			}
+			if collect && filteredTotal >= int64(offset) && filteredTotal < int64(offset+limit) {
+				var readAtPointer *time.Time
+				if read {
+					t := readAt
+					readAtPointer = &t
+				}
+				items = append(items, AnnouncementReader{
+					ID:       u.ID,
+					UserID:   u.ID,
+					Email:    u.Email,
+					Username: u.Username,
+					Balance:  u.Balance,
+					ReadAt:   readAtPointer,
+				})
+			}
+			filteredTotal++
+		}
+
+		if result != nil && int64(pageIndex*batchSize) >= result.Total {
+			break
+		}
+		if len(users) < batchSize {
+			break
+		}
+	}
+	return audienceTotal, readTotal, filteredTotal, items, nil
+}
+
+func (s *AnnouncementService) ListAnnouncementReaders(
+	ctx context.Context,
+	announcementID int64,
+	params pagination.PaginationParams,
+	search string,
+	filter string,
+) (*AnnouncementReadersResult, error) {
+	return s.ListReaders(ctx, announcementID, params, search, filter)
+}
+
+func (s *AnnouncementService) UploadImage(ctx context.Context, data []byte) (*AnnouncementImage, error) {
+	if s.imageRepo == nil || s.objectStorage == nil {
+		return nil, ErrAnnouncementImageStorageUnavailable
+	}
+	width, height, contentType, err := domain.ValidateAnnouncementImage(data)
+	if err != nil {
+		return nil, ErrAnnouncementImageInvalid
+	}
+	now := s.now().UTC()
+	extension := ".png"
+	if contentType == "image/jpeg" {
+		extension = ".jpg"
+	}
+	objectKey := fmt.Sprintf("announcements/%s/%s%s", now.Format("2006/01/02"), uuid.NewString(), extension)
+	image := &AnnouncementImage{
+		ObjectKey:   objectKey,
+		ContentType: contentType,
+		Size:        int64(len(data)),
+		Width:       width,
+		Height:      height,
+		CreatedAt:   now,
+	}
+	if err := s.imageRepo.CreateImage(ctx, image); err != nil {
+		return nil, fmt.Errorf("create announcement image: %w", err)
+	}
+	if err := s.objectStorage.Put(ctx, objectKey, data, contentType); err != nil {
+		cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+		deleteErr := s.objectStorage.Delete(cleanupCtx, objectKey)
+		if deleteErr == nil || errors.Is(deleteErr, domain.ErrTicketObjectNotFound) {
+			_ = s.imageRepo.DeleteImage(cleanupCtx, image.ID)
+		}
+		cancel()
+		return nil, announcementImageStorageError("store announcement image", err)
+	}
+	return image, nil
+}
+
+func (s *AnnouncementService) GetAdminImage(ctx context.Context, imageID int64) (*AnnouncementImageContent, error) {
+	image, err := s.getImageByID(ctx, imageID)
+	if err != nil {
+		return nil, err
+	}
+	return s.readImageContent(ctx, image)
+}
+
+func (s *AnnouncementService) GetPublicImage(ctx context.Context, imageID int64) (*AnnouncementImageContent, error) {
+	image, err := s.getImageByID(ctx, imageID)
+	if err != nil {
+		return nil, err
+	}
+	announcement, err := s.imageAnnouncement(ctx, image)
+	if err != nil {
+		return nil, err
+	}
+	if !announcement.IsActiveAt(s.now()) || len(announcement.Targeting.AnyOf) != 0 {
+		return nil, ErrAnnouncementImageNotFound
+	}
+	return s.readImageContent(ctx, image)
+}
+
+func (s *AnnouncementService) GetUserImage(
+	ctx context.Context,
+	userID int64,
+	imageID int64,
+) (*AnnouncementImageContent, error) {
+	image, err := s.getImageByID(ctx, imageID)
+	if err != nil {
+		return nil, err
+	}
+	announcement, err := s.imageAnnouncement(ctx, image)
+	if err != nil {
+		return nil, err
+	}
+	if !announcement.IsActiveAt(s.now()) {
+		return nil, ErrAnnouncementImageNotFound
+	}
+	user, err := s.userRepo.GetByID(ctx, userID)
+	if err != nil {
+		return nil, fmt.Errorf("get user: %w", err)
+	}
+	activeGroupIDs := map[int64]struct{}{}
+	if s.userSubRepo != nil {
+		subs, subErr := s.userSubRepo.ListActiveByUserID(ctx, userID)
+		if subErr != nil {
+			return nil, fmt.Errorf("list active subscriptions: %w", subErr)
+		}
+		for i := range subs {
+			activeGroupIDs[subs[i].GroupID] = struct{}{}
+		}
+	}
+	if !announcement.Targeting.Matches(user.Balance, activeGroupIDs) {
+		return nil, ErrAnnouncementImageNotFound
+	}
+	return s.readImageContent(ctx, image)
+}
+
+func (s *AnnouncementService) CleanupImages(ctx context.Context) error {
+	return s.CleanupImagesAt(ctx, s.now())
+}
+
+func (s *AnnouncementService) CleanupImagesAt(ctx context.Context, now time.Time) error {
+	if s.imageRepo == nil || s.objectStorage == nil {
+		return nil
+	}
+	cleanupCtx, cancel := context.WithTimeout(ctx, domain.AnnouncementImageCleanupTimeout)
+	defer cancel()
+	cutoff := now.UTC().Add(-domain.AnnouncementImageCleanupGrace)
+	var failures []error
+	var cursor int64
+	for {
+		if err := cleanupCtx.Err(); err != nil {
+			failures = append(failures, err)
+			break
+		}
+		images, err := s.imageRepo.ListUnreferencedImagesBefore(
+			cleanupCtx,
+			cutoff,
+			cursor,
+			domain.AnnouncementImageCleanupBatchSize,
+		)
+		if err != nil {
+			failures = append(failures, err)
+			break
+		}
+		for i := range images {
+			cursor = images[i].ID
+			if err := s.objectStorage.Delete(cleanupCtx, images[i].ObjectKey); err != nil &&
+				!errors.Is(err, domain.ErrTicketObjectNotFound) {
+				failures = append(failures, err)
+				continue
+			}
+			if err := s.imageRepo.DeleteImage(cleanupCtx, images[i].ID); err != nil {
+				failures = append(failures, err)
+			}
+		}
+		if len(images) < domain.AnnouncementImageCleanupBatchSize {
+			break
+		}
+	}
+	return errors.Join(failures...)
+}
+
+func (s *AnnouncementService) loadImagesForAnnouncement(ctx context.Context, a *Announcement) error {
+	if a == nil || s.imageRepo == nil {
+		return nil
+	}
+	imagesByAnnouncement, err := s.imageRepo.GetImagesByAnnouncementIDs(ctx, []int64{a.ID})
+	if err != nil {
+		return fmt.Errorf("get announcement images: %w", err)
+	}
+	a.Images = imagesByAnnouncement[a.ID]
+	return nil
+}
+
+func (s *AnnouncementService) runInTransaction(
+	ctx context.Context,
+	fn func(ctx context.Context) error,
+) error {
+	runner, ok := s.announcementRepo.(AnnouncementTransactionRunner)
+	if !ok {
+		return fn(ctx)
+	}
+	return runner.RunInTransaction(ctx, fn)
+}
+
+func (s *AnnouncementService) attachImages(ctx context.Context, items []Announcement) ([]Announcement, error) {
+	if len(items) == 0 || s.imageRepo == nil {
+		return items, nil
+	}
+	ids := make([]int64, 0, len(items))
+	for i := range items {
+		ids = append(ids, items[i].ID)
+	}
+	imagesByAnnouncement, err := s.imageRepo.GetImagesByAnnouncementIDs(ctx, ids)
+	if err != nil {
+		return nil, fmt.Errorf("get announcement images: %w", err)
+	}
+	for i := range items {
+		items[i].Images = imagesByAnnouncement[items[i].ID]
+	}
+	return items, nil
+}
+
+func (s *AnnouncementService) getImageByID(ctx context.Context, imageID int64) (*AnnouncementImage, error) {
+	if imageID <= 0 {
+		return nil, ErrAnnouncementImageNotFound
+	}
+	if s.imageRepo == nil {
+		return nil, ErrAnnouncementImageStorageUnavailable
+	}
+	image, err := s.imageRepo.GetImageByID(ctx, imageID)
+	if err != nil {
+		if errors.Is(err, ErrAnnouncementImageNotFound) {
+			return nil, ErrAnnouncementImageNotFound
+		}
+		return nil, fmt.Errorf("get announcement image: %w", err)
+	}
+	if image == nil {
+		return nil, ErrAnnouncementImageNotFound
+	}
+	return image, nil
+}
+
+func (s *AnnouncementService) imageAnnouncement(ctx context.Context, image *AnnouncementImage) (*Announcement, error) {
+	if image == nil || image.AnnouncementID == nil || *image.AnnouncementID <= 0 {
+		return nil, ErrAnnouncementImageNotFound
+	}
+	announcement, err := s.announcementRepo.GetByID(ctx, *image.AnnouncementID)
+	if err != nil {
+		if errors.Is(err, ErrAnnouncementNotFound) {
+			return nil, ErrAnnouncementImageNotFound
+		}
+		return nil, fmt.Errorf("get announcement for image: %w", err)
+	}
+	if announcement == nil {
+		return nil, ErrAnnouncementImageNotFound
+	}
+	return announcement, nil
+}
+
+func (s *AnnouncementService) readImageContent(ctx context.Context, image *AnnouncementImage) (*AnnouncementImageContent, error) {
+	if s.objectStorage == nil {
+		return nil, ErrAnnouncementImageStorageUnavailable
+	}
+	data, storedContentType, err := s.objectStorage.Get(ctx, image.ObjectKey)
+	if err != nil {
+		if errors.Is(err, domain.ErrTicketObjectNotFound) {
+			return nil, ErrAnnouncementImageNotFound
+		}
+		return nil, announcementImageStorageError("read announcement image", err)
+	}
+	if len(data) == 0 || len(data) > domain.AnnouncementImageMaxBytes {
+		return nil, fmt.Errorf("read announcement image: invalid object size %d", len(data))
+	}
+	contentType := image.ContentType
+	if contentType == "" {
+		contentType = storedContentType
+	}
+	if contentType == "" {
+		contentType = "application/octet-stream"
+	}
+	return &AnnouncementImageContent{
+		Image:       *image,
+		Data:        data,
+		ContentType: contentType,
+	}, nil
+}
+
+func announcementImageStorageError(operation string, err error) error {
+	if errors.Is(err, domain.ErrTicketStorageUnavailable) || errors.Is(err, domain.ErrTicketImagesDisabled) {
+		return ErrAnnouncementImageStorageUnavailable
+	}
+	return fmt.Errorf("%s: %w", operation, err)
+}
+
+func normalizeAnnouncementImageIDs(ids []int64) ([]int64, error) {
+	if len(ids) > domain.AnnouncementMaxImages {
+		return nil, ErrAnnouncementImageLimitExceeded
+	}
+	normalized := make([]int64, 0, len(ids))
+	seen := make(map[int64]struct{}, len(ids))
+	for _, id := range ids {
+		if id <= 0 {
+			return nil, ErrAnnouncementInvalidImages
+		}
+		if _, exists := seen[id]; exists {
+			return nil, ErrAnnouncementInvalidImages
+		}
+		seen[id] = struct{}{}
+		normalized = append(normalized, id)
+	}
+	return normalized, nil
+}
+
+func normalizeAnnouncementReaderFilter(filter string) (string, error) {
+	switch strings.ToLower(strings.TrimSpace(filter)) {
+	case "", "all":
+		return "all", nil
+	case "read":
+		return "read", nil
+	case "unread":
+		return "unread", nil
+	default:
+		return "", ErrAnnouncementReaderFilterInvalid
+	}
 }
 
 func isValidAnnouncementStatus(status string) bool {

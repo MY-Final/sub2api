@@ -8,6 +8,7 @@ import (
 	"github.com/Wei-Shaw/sub2api/ent/account"
 	"github.com/Wei-Shaw/sub2api/ent/accountgroup"
 	"github.com/Wei-Shaw/sub2api/ent/announcement"
+	"github.com/Wei-Shaw/sub2api/ent/announcementimage"
 	"github.com/Wei-Shaw/sub2api/ent/announcementread"
 	"github.com/Wei-Shaw/sub2api/ent/apikey"
 	"github.com/Wei-Shaw/sub2api/ent/authidentity"
@@ -319,6 +320,66 @@ func init() {
 	announcement.DefaultUpdatedAt = announcementDescUpdatedAt.Default.(func() time.Time)
 	// announcement.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	announcement.UpdateDefaultUpdatedAt = announcementDescUpdatedAt.UpdateDefault.(func() time.Time)
+	announcementimageFields := schema.AnnouncementImage{}.Fields()
+	_ = announcementimageFields
+	// announcementimageDescObjectKey is the schema descriptor for object_key field.
+	announcementimageDescObjectKey := announcementimageFields[1].Descriptor()
+	// announcementimage.ObjectKeyValidator is a validator for the "object_key" field. It is called by the builders before save.
+	announcementimage.ObjectKeyValidator = func() func(string) error {
+		validators := announcementimageDescObjectKey.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(object_key string) error {
+			for _, fn := range fns {
+				if err := fn(object_key); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// announcementimageDescContentType is the schema descriptor for content_type field.
+	announcementimageDescContentType := announcementimageFields[2].Descriptor()
+	// announcementimage.ContentTypeValidator is a validator for the "content_type" field. It is called by the builders before save.
+	announcementimage.ContentTypeValidator = func() func(string) error {
+		validators := announcementimageDescContentType.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(content_type string) error {
+			for _, fn := range fns {
+				if err := fn(content_type); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// announcementimageDescSize is the schema descriptor for size field.
+	announcementimageDescSize := announcementimageFields[3].Descriptor()
+	// announcementimage.SizeValidator is a validator for the "size" field. It is called by the builders before save.
+	announcementimage.SizeValidator = announcementimageDescSize.Validators[0].(func(int64) error)
+	// announcementimageDescWidth is the schema descriptor for width field.
+	announcementimageDescWidth := announcementimageFields[4].Descriptor()
+	// announcementimage.WidthValidator is a validator for the "width" field. It is called by the builders before save.
+	announcementimage.WidthValidator = announcementimageDescWidth.Validators[0].(func(int) error)
+	// announcementimageDescHeight is the schema descriptor for height field.
+	announcementimageDescHeight := announcementimageFields[5].Descriptor()
+	// announcementimage.HeightValidator is a validator for the "height" field. It is called by the builders before save.
+	announcementimage.HeightValidator = announcementimageDescHeight.Validators[0].(func(int) error)
+	// announcementimageDescPosition is the schema descriptor for position field.
+	announcementimageDescPosition := announcementimageFields[6].Descriptor()
+	// announcementimage.DefaultPosition holds the default value on creation for the position field.
+	announcementimage.DefaultPosition = announcementimageDescPosition.Default.(int)
+	// announcementimage.PositionValidator is a validator for the "position" field. It is called by the builders before save.
+	announcementimage.PositionValidator = announcementimageDescPosition.Validators[0].(func(int) error)
+	// announcementimageDescCreatedAt is the schema descriptor for created_at field.
+	announcementimageDescCreatedAt := announcementimageFields[7].Descriptor()
+	// announcementimage.DefaultCreatedAt holds the default value on creation for the created_at field.
+	announcementimage.DefaultCreatedAt = announcementimageDescCreatedAt.Default.(func() time.Time)
 	announcementreadFields := schema.AnnouncementRead{}.Fields()
 	_ = announcementreadFields
 	// announcementreadDescReadAt is the schema descriptor for read_at field.

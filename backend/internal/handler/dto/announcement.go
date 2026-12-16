@@ -23,6 +23,9 @@ type Announcement struct {
 
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
+
+	Images   []AnnouncementImage `json:"images"`
+	ImageIDs []int64             `json:"image_ids"`
 }
 
 type UserAnnouncement struct {
@@ -38,6 +41,39 @@ type UserAnnouncement struct {
 
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
+
+	Images []AnnouncementImage `json:"images"`
+}
+
+type AnnouncementImage struct {
+	ID          int64     `json:"id"`
+	ContentType string    `json:"content_type"`
+	Size        int64     `json:"size"`
+	Width       int       `json:"width"`
+	Height      int       `json:"height"`
+	CreatedAt   time.Time `json:"created_at"`
+}
+
+type AnnouncementReader struct {
+	ID       int64      `json:"id"`
+	UserID   int64      `json:"user_id"`
+	Email    string     `json:"email"`
+	Username string     `json:"username"`
+	Balance  float64    `json:"balance"`
+	ReadAt   *time.Time `json:"read_at,omitempty"`
+}
+
+type AnnouncementReadersResponse struct {
+	Items         []AnnouncementReader `json:"items"`
+	Read          int64                `json:"read"`
+	ReadCount     int64                `json:"read_count"`
+	UnreadCount   int64                `json:"unread_count"`
+	Total         int64                `json:"total"`
+	AudienceTotal int64                `json:"audience_total"`
+	FilteredTotal int64                `json:"filtered_total"`
+	Page          int                  `json:"page"`
+	PageSize      int                  `json:"page_size"`
+	Pages         int                  `json:"pages"`
 }
 
 func AnnouncementFromService(a *service.Announcement) *Announcement {
@@ -57,6 +93,8 @@ func AnnouncementFromService(a *service.Announcement) *Announcement {
 		UpdatedBy:  a.UpdatedBy,
 		CreatedAt:  a.CreatedAt,
 		UpdatedAt:  a.UpdatedAt,
+		Images:     AnnouncementImagesFromService(a.Images),
+		ImageIDs:   announcementImageIDs(a.Images),
 	}
 }
 
@@ -74,5 +112,51 @@ func UserAnnouncementFromService(a *service.UserAnnouncement) *UserAnnouncement 
 		ReadAt:     a.ReadAt,
 		CreatedAt:  a.Announcement.CreatedAt,
 		UpdatedAt:  a.Announcement.UpdatedAt,
+		Images:     AnnouncementImagesFromService(a.Announcement.Images),
 	}
+}
+
+func AnnouncementImagesFromService(images []service.AnnouncementImage) []AnnouncementImage {
+	out := make([]AnnouncementImage, 0, len(images))
+	for i := range images {
+		out = append(out, *AnnouncementImageFromService(&images[i]))
+	}
+	return out
+}
+
+func AnnouncementImageFromService(image *service.AnnouncementImage) *AnnouncementImage {
+	if image == nil {
+		return nil
+	}
+	return &AnnouncementImage{
+		ID:          image.ID,
+		ContentType: image.ContentType,
+		Size:        image.Size,
+		Width:       image.Width,
+		Height:      image.Height,
+		CreatedAt:   image.CreatedAt,
+	}
+}
+
+func AnnouncementReadersFromService(items []service.AnnouncementReader) []AnnouncementReader {
+	out := make([]AnnouncementReader, 0, len(items))
+	for i := range items {
+		out = append(out, AnnouncementReader{
+			ID:       items[i].ID,
+			UserID:   items[i].UserID,
+			Email:    items[i].Email,
+			Username: items[i].Username,
+			Balance:  items[i].Balance,
+			ReadAt:   items[i].ReadAt,
+		})
+	}
+	return out
+}
+
+func announcementImageIDs(images []service.AnnouncementImage) []int64 {
+	ids := make([]int64, 0, len(images))
+	for i := range images {
+		ids = append(ids, images[i].ID)
+	}
+	return ids
 }

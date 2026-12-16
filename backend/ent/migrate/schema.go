@@ -302,6 +302,47 @@ var (
 			},
 		},
 	}
+	// AnnouncementImagesColumns holds the columns for the "announcement_images" table.
+	AnnouncementImagesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "announcement_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "object_key", Type: field.TypeString, Size: 512},
+		{Name: "content_type", Type: field.TypeString, Size: 32},
+		{Name: "size", Type: field.TypeInt64},
+		{Name: "width", Type: field.TypeInt},
+		{Name: "height", Type: field.TypeInt},
+		{Name: "position", Type: field.TypeInt, Default: 0, SchemaType: map[string]string{"postgres": "smallint"}},
+		{Name: "created_at", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "timestamptz"}},
+	}
+	// AnnouncementImagesTable holds the schema information for the "announcement_images" table.
+	AnnouncementImagesTable = &schema.Table{
+		Name:       "announcement_images",
+		Columns:    AnnouncementImagesColumns,
+		PrimaryKey: []*schema.Column{AnnouncementImagesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "announcementimage_object_key",
+				Unique:  true,
+				Columns: []*schema.Column{AnnouncementImagesColumns[2]},
+			},
+			{
+				Name:    "announcementimage_announcement_id_position",
+				Unique:  true,
+				Columns: []*schema.Column{AnnouncementImagesColumns[1], AnnouncementImagesColumns[7]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "announcement_id IS NOT NULL",
+				},
+			},
+			{
+				Name:    "announcementimage_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{AnnouncementImagesColumns[8], AnnouncementImagesColumns[0]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "announcement_id IS NULL",
+				},
+			},
+		},
+	}
 	// AnnouncementReadsColumns holds the columns for the "announcement_reads" table.
 	AnnouncementReadsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -2356,6 +2397,7 @@ var (
 		AccountsTable,
 		AccountGroupsTable,
 		AnnouncementsTable,
+		AnnouncementImagesTable,
 		AnnouncementReadsTable,
 		AuthIdentitiesTable,
 		AuthIdentityChannelsTable,
@@ -2419,6 +2461,9 @@ func init() {
 	}
 	AnnouncementsTable.Annotation = &entsql.Annotation{
 		Table: "announcements",
+	}
+	AnnouncementImagesTable.Annotation = &entsql.Annotation{
+		Table: "announcement_images",
 	}
 	AnnouncementReadsTable.ForeignKeys[0].RefTable = AnnouncementsTable
 	AnnouncementReadsTable.ForeignKeys[1].RefTable = UsersTable

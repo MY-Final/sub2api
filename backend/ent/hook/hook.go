@@ -57,6 +57,18 @@ func (f AnnouncementFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AnnouncementMutation", m)
 }
 
+// The AnnouncementImageFunc type is an adapter to allow the use of ordinary
+// function as AnnouncementImage mutator.
+type AnnouncementImageFunc func(context.Context, *ent.AnnouncementImageMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AnnouncementImageFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AnnouncementImageMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AnnouncementImageMutation", m)
+}
+
 // The AnnouncementReadFunc type is an adapter to allow the use of ordinary
 // function as AnnouncementRead mutator.
 type AnnouncementReadFunc func(context.Context, *ent.AnnouncementReadMutation) (ent.Value, error)

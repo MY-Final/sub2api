@@ -35,11 +35,18 @@ const (
 )
 
 var (
-	ErrAnnouncementNotFound        = domain.ErrAnnouncementNotFound
-	ErrAnnouncementInvalidTarget   = domain.ErrAnnouncementInvalidTarget
-	ErrAnnouncementNilInput        = infraerrors.BadRequest("ANNOUNCEMENT_INPUT_REQUIRED", "announcement input is required")
-	ErrAnnouncementInvalidTitle    = infraerrors.BadRequest("ANNOUNCEMENT_TITLE_INVALID", "announcement title is invalid")
-	ErrAnnouncementContentRequired = infraerrors.BadRequest(
+	ErrAnnouncementNotFound                = domain.ErrAnnouncementNotFound
+	ErrAnnouncementInvalidTarget           = domain.ErrAnnouncementInvalidTarget
+	ErrAnnouncementInvalidImages           = domain.ErrAnnouncementInvalidImages
+	ErrAnnouncementImageLimitExceeded      = domain.ErrAnnouncementImageLimitExceeded
+	ErrAnnouncementImageInvalid            = domain.ErrAnnouncementImageInvalid
+	ErrAnnouncementImageRequestTooLarge    = domain.ErrAnnouncementImageRequestTooLarge
+	ErrAnnouncementImageNotFound           = domain.ErrAnnouncementImageNotFound
+	ErrAnnouncementImageStorageUnavailable = domain.ErrAnnouncementImageStorageUnavailable
+	ErrAnnouncementReaderFilterInvalid     = domain.ErrAnnouncementReaderFilterInvalid
+	ErrAnnouncementNilInput                = infraerrors.BadRequest("ANNOUNCEMENT_INPUT_REQUIRED", "announcement input is required")
+	ErrAnnouncementInvalidTitle            = infraerrors.BadRequest("ANNOUNCEMENT_TITLE_INVALID", "announcement title is invalid")
+	ErrAnnouncementContentRequired         = infraerrors.BadRequest(
 		"ANNOUNCEMENT_CONTENT_REQUIRED",
 		"announcement content is required",
 	)
@@ -62,6 +69,8 @@ type AnnouncementCondition = domain.AnnouncementCondition
 
 type Announcement = domain.Announcement
 
+type AnnouncementImage = domain.AnnouncementImage
+
 type AnnouncementListFilters struct {
 	Status string
 	Search string
@@ -82,4 +91,42 @@ type AnnouncementReadRepository interface {
 	GetReadMapByUser(ctx context.Context, userID int64, announcementIDs []int64) (map[int64]time.Time, error)
 	GetReadMapByUsers(ctx context.Context, announcementID int64, userIDs []int64) (map[int64]time.Time, error)
 	CountByAnnouncementID(ctx context.Context, announcementID int64) (int64, error)
+}
+
+type AnnouncementImageRepository interface {
+	CreateImage(ctx context.Context, image *AnnouncementImage) error
+	GetImageByID(ctx context.Context, id int64) (*AnnouncementImage, error)
+	DeleteImage(ctx context.Context, id int64) error
+	GetImagesByAnnouncementIDs(ctx context.Context, announcementIDs []int64) (map[int64][]AnnouncementImage, error)
+	ReplaceAnnouncementImages(ctx context.Context, announcementID int64, imageIDs []int64) ([]AnnouncementImage, error)
+	ListUnreferencedImagesBefore(ctx context.Context, before time.Time, afterID int64, limit int) ([]AnnouncementImage, error)
+}
+
+type AnnouncementTransactionRunner interface {
+	RunInTransaction(ctx context.Context, fn func(ctx context.Context) error) error
+}
+
+type AnnouncementImageContent struct {
+	Image       AnnouncementImage
+	Data        []byte
+	ContentType string
+}
+
+type AnnouncementReader struct {
+	ID       int64      `json:"id"`
+	UserID   int64      `json:"user_id"`
+	Email    string     `json:"email"`
+	Username string     `json:"username"`
+	Balance  float64    `json:"balance"`
+	ReadAt   *time.Time `json:"read_at,omitempty"`
+}
+
+type AnnouncementReadersResult struct {
+	Items         []AnnouncementReader
+	Read          int64
+	AudienceTotal int64
+	FilteredTotal int64
+	Page          int
+	PageSize      int
+	Pages         int
 }

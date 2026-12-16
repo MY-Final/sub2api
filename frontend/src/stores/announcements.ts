@@ -1,17 +1,17 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { announcementsAPI } from '@/api'
-import type { UserAnnouncement } from '@/types'
+import type { UserAnnouncementWithImages } from '@/types/announcementImages'
 
 const THROTTLE_MS = 20 * 60 * 1000 // 20 minutes
 
 export const useAnnouncementStore = defineStore('announcements', () => {
   // State
-  const announcements = ref<UserAnnouncement[]>([])
+  const announcements = ref<UserAnnouncementWithImages[]>([])
   const loading = ref(false)
   const lastFetchTime = ref(0)
-  const popupQueue = ref<UserAnnouncement[]>([])
-  const currentPopup = ref<UserAnnouncement | null>(null)
+  const popupQueue = ref<UserAnnouncementWithImages[]>([])
+  const currentPopup = ref<UserAnnouncementWithImages | null>(null)
 
   // Session-scoped dedup set — not reactive, used as plain lookup only
   let shownPopupIds = new Set<number>()
