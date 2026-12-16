@@ -1,6 +1,32 @@
 <template>
   <AppLayout>
     <div class="space-y-4">
+      <div class="flex items-center gap-1 border-b border-gray-200 dark:border-dark-700">
+        <button
+          type="button"
+          class="border-b-2 px-4 py-2 text-sm font-medium transition-colors"
+          :class="activeTab === 'orders'
+            ? 'border-primary-600 text-primary-600 dark:border-primary-400 dark:text-primary-400'
+            : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-dark-400 dark:hover:text-gray-200'"
+          data-test="admin-orders-tab"
+          @click="switchTab('orders')"
+        >
+          {{ t('payment.admin.orders') }}
+        </button>
+        <button
+          type="button"
+          class="border-b-2 px-4 py-2 text-sm font-medium transition-colors"
+          :class="activeTab === 'manualCredits'
+            ? 'border-primary-600 text-primary-600 dark:border-primary-400 dark:text-primary-400'
+            : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-dark-400 dark:hover:text-gray-200'"
+          data-test="manual-credits-tab"
+          @click="switchTab('manualCredits')"
+        >
+          {{ t('admin.finance.tabs.manualCredits') }}
+        </button>
+      </div>
+
+      <template v-if="activeTab === 'orders'">
       <!-- Filters -->
       <div class="card p-4">
         <div class="flex flex-wrap items-center gap-3">
@@ -11,6 +37,26 @@
           <Select v-model="orderFilters.payment_type" :options="paymentTypeFilterOptions" class="w-40" @change="loadOrders" />
           <Select v-model="orderFilters.order_type" :options="orderTypeFilterOptions" class="w-36" @change="loadOrders" />
           <div class="flex flex-1 flex-wrap items-center justify-end gap-2">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              :disabled="ordersExporting || ordersLoading"
+              data-test="orders-export"
+              @click="exportOrders"
+            >
+              <Icon name="download" size="sm" />
+              {{ ordersExporting ? t('admin.finance.export.exporting') : t('admin.finance.export.orders') }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              :disabled="ordersExporting || ordersLoading"
+              data-test="refunds-export"
+              @click="exportRefunds"
+            >
+              <Icon name="download" size="sm" />
+              {{ ordersExporting ? t('admin.finance.export.exporting') : t('admin.finance.export.refunds') }}
+            </button>
             <button @click="loadOrders" :disabled="ordersLoading" class="btn btn-secondary" :title="t('common.refresh')">
               <Icon name="refresh" size="md" :class="ordersLoading ? 'animate-spin' : ''" />
             </button>
@@ -57,6 +103,9 @@
         </template>
       </OrderTable>
       <Pagination v-if="orderPagination.total > 0" :page="orderPagination.page" :total="orderPagination.total" :page-size="orderPagination.page_size" @update:page="handleOrderPageChange" @update:pageSize="handleOrderPageSizeChange" />
+      </template>
+
+      <ManualCreditWorkspace v-else />
     </div>
 
     <!-- Order Detail Dialog -->
@@ -121,8 +170,10 @@ import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'
 import { adminPaymentAPI } from '@/api/admin/payment'
 import { extractI18nErrorMessage } from '@/utils/apiError'
+import { buildCsvFilename, downloadCsvContent } from '@/utils/csv'
 import { formatOrderDateTime } from '@/components/payment/orderUtils'
 import type { PaymentOrder } from '@/types/payment'
+import type { AdminOrderExportRow } from '@/types/finance'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import Pagination from '@/components/common/Pagination.vue'
 import BaseDialog from '@/components/common/BaseDialog.vue'
@@ -132,6 +183,14 @@ import AdminRefundDialog from '@/components/admin/payment/AdminRefundDialog.vue'
 import OrderStatusBadge from '@/components/payment/OrderStatusBadge.vue'
 import OrderTable from '@/components/payment/OrderTable.vue'
 import { currencySymbol } from '@/components/payment/currency'
+import ManualCreditWorkspace from '@/features/finance/components/ManualCreditWorkspace.vue'
+import {
+  buildOrdersCsv,
+  buildRefundsCsv,
+  fetchAllPages,
+  isRefundOrder,
+  type PageResult,
+} from '@/features/finance/export'
 
 interface AuditLog {
   id: number
@@ -157,6 +216,8 @@ const refundRequireForce = ref(false)
 const refundWarning = ref('')
 const refundQueryingIds = ref(new Set<number>())
 const orderAuditLogs = ref<AuditLog[]>([])
+const activeTab = ref<'orders' | 'manualCredits'>('orders')
+const ordersExporting = ref(false)
 const creditedAmountSymbol = currencySymbol('USD')
 
 function paymentAmountSymbol(order: PaymentOrder | null | undefined): string {
@@ -186,6 +247,69 @@ async function loadOrders() {
 
 function handleOrderPageChange(page: number) { orderPagination.page = page; loadOrders() }
 function handleOrderPageSizeChange(size: number) { orderPagination.page_size = size; orderPagination.page = 1; loadOrders() }
+
+function switchTab(tab: 'orders' | 'manualCredits') {
+  activeTab.value = tab
+  if (tab !== 'orders') {
+    showDetailDialog.value = false
+    closeRefundDialog()
+  }
+}
+
+function buildOrderExportParams() {
+  return {
+    keyword: orderSearch.value.trim() || undefined,
+    status: orderFilters.status || undefined,
+    payment_type: orderFilters.payment_type || undefined,
+    order_type: orderFilters.order_type || undefined,
+  }
+}
+
+async function fetchAllOrdersForExport(
+  params: ReturnType<typeof buildOrderExportParams>,
+  auditExport: 'orders' | 'refunds',
+): Promise<AdminOrderExportRow[]> {
+  return fetchAllPages<AdminOrderExportRow>(async (page, pageSize) => {
+    const response = await adminPaymentAPI.getOrders(
+      { ...params, page, page_size: pageSize },
+      { auditExport },
+    )
+    return response.data as unknown as PageResult<AdminOrderExportRow>
+  }, 100)
+}
+
+async function exportOrders() {
+  if (ordersExporting.value) return
+  ordersExporting.value = true
+  try {
+    const items = await fetchAllOrdersForExport(buildOrderExportParams(), 'orders')
+    downloadCsvContent(buildCsvFilename('orders'), buildOrdersCsv(items))
+    appStore.showSuccess(t('admin.finance.export.success'))
+  } catch (err: unknown) {
+    appStore.showError(
+      extractI18nErrorMessage(err, t, 'payment.errors', t('admin.finance.export.failed')),
+    )
+  } finally {
+    ordersExporting.value = false
+  }
+}
+
+async function exportRefunds() {
+  if (ordersExporting.value) return
+  ordersExporting.value = true
+  try {
+    const items = await fetchAllOrdersForExport(buildOrderExportParams(), 'refunds')
+    const refunds = items.filter(isRefundOrder)
+    downloadCsvContent(buildCsvFilename('refunds'), buildRefundsCsv(refunds))
+    appStore.showSuccess(t('admin.finance.export.success'))
+  } catch (err: unknown) {
+    appStore.showError(
+      extractI18nErrorMessage(err, t, 'payment.errors', t('admin.finance.export.failed')),
+    )
+  } finally {
+    ordersExporting.value = false
+  }
+}
 
 const statusFilterOptions = computed(() => [
   { value: '', label: t('payment.admin.allStatuses') },

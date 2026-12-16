@@ -224,3 +224,62 @@ func TestAuditRecordsEveryMCPOAuthReadWithGrant(t *testing.T) {
 	require.Equal(t, "grant-1", logs[0].Extra["mcp_grant_id"])
 	require.Equal(t, "admin_list_users", logs[0].Extra["mcp_tool"])
 }
+
+func TestAuditRecordsFinanceExportsOnlyForAllowedIntent(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	repository := &auditCaptureRepository{}
+	auditService := service.NewAuditLogService(repository, nil)
+	auditService.Start()
+
+	router := gin.New()
+	router.Use(func(c *gin.Context) {
+		c.Set(string(ContextKeyUser), AuthSubject{UserID: 77})
+		c.Set(string(ContextKeyUserRole), service.RoleAdmin)
+		c.Next()
+	})
+	router.Use(gin.HandlerFunc(NewAuditLogMiddleware(auditService)))
+	router.GET("/api/v1/admin/payment/orders", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"items": []any{}})
+	})
+	router.GET("/api/v1/admin/affiliates/rebates", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"items": []any{}})
+	})
+
+	cases := []struct {
+		path   string
+		intent string
+	}{
+		{"/api/v1/admin/payment/orders", ""},
+		{"/api/v1/admin/payment/orders", "invalid"},
+		{"/api/v1/admin/payment/orders", "orders"},
+		{"/api/v1/admin/payment/orders", "refunds"},
+		{"/api/v1/admin/affiliates/rebates", ""},
+		{"/api/v1/admin/affiliates/rebates", "orders"},
+		{"/api/v1/admin/affiliates/rebates", "rebates"},
+	}
+	for _, tc := range cases {
+		request := httptest.NewRequest(http.MethodGet, tc.path, nil)
+		if tc.intent != "" {
+			request.Header.Set(auditExportIntentHeader, tc.intent)
+		}
+		recorder := httptest.NewRecorder()
+		router.ServeHTTP(recorder, request)
+		require.Equal(t, http.StatusOK, recorder.Code)
+	}
+	auditService.Stop()
+
+	repository.mu.Lock()
+	logs := append([]*service.AuditLog(nil), repository.logs...)
+	repository.mu.Unlock()
+	require.Len(t, logs, 3)
+	actions := make(map[string]int, len(logs))
+	for _, entry := range logs {
+		actions[entry.Action]++
+		require.Equal(t, http.MethodGet, entry.Method)
+	}
+	require.Equal(t, map[string]int{
+		"admin.payment.orders.export":     1,
+		"admin.payment.refunds.export":    1,
+		"admin.affiliates.rebates.export": 1,
+	}, actions)
+}

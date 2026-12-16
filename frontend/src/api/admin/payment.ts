@@ -61,6 +61,8 @@ export interface RefundResult {
   subscription_days_deducted?: number
 }
 
+export type PaymentOrderExportIntent = 'orders' | 'refunds'
+
 export const adminPaymentAPI = {
   // ==================== Config ====================
 
@@ -96,8 +98,13 @@ export const adminPaymentAPI = {
     start_date?: string
     end_date?: string
     order_type?: string
-  }) {
-    return apiClient.get<BasePaginationResponse<PaymentOrder>>('/admin/payment/orders', { params })
+  }, options?: { auditExport?: PaymentOrderExportIntent }) {
+    return apiClient.get<BasePaginationResponse<PaymentOrder>>('/admin/payment/orders', {
+      params,
+      headers: options?.auditExport
+        ? { 'X-Sub2API-Audit-Export': options.auditExport }
+        : undefined,
+    })
   },
 
   /** Get a specific order by ID */

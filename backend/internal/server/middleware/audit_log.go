@@ -124,6 +124,18 @@ var auditSensitiveReads = map[string]string{
 	"GET /api/v1/admin/data-management/s3/config":     "admin.data_management.s3_config.read",
 }
 
+const auditExportIntentHeader = "X-Sub2API-Audit-Export"
+
+var auditExportReads = map[string]map[string]string{
+	"GET /api/v1/admin/payment/orders": {
+		"orders":  "admin.payment.orders.export",
+		"refunds": "admin.payment.refunds.export",
+	},
+	"GET /api/v1/admin/affiliates/rebates": {
+		"rebates": "admin.affiliates.rebates.export",
+	},
+}
+
 // auditActionOverrides 变更类请求的动作名精确映射（未命中时自动推导）。
 var auditActionOverrides = map[string]string{
 	"POST /api/v1/auth/login":                                 service.AuditActionLogin,
@@ -184,6 +196,11 @@ func NewAuditLogMiddleware(auditService *service.AuditLogService) AuditLogMiddle
 			if v, ok := auditSensitiveReads[routeKey]; ok {
 				record = true
 				action = v
+			} else if actions, ok := auditExportReads[routeKey]; ok {
+				if v, ok := actions[c.GetHeader(auditExportIntentHeader)]; ok {
+					record = true
+					action = v
+				}
 			} else if c.GetString("auth_method") == service.AuditAuthMethodMCPOAuth {
 				// Machine credentials can read user data in bulk; every MCP tool
 				// call is attributable to its grant via audit extra fields.

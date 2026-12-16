@@ -9,6 +9,7 @@ import promptAudit from './promptAudit'
 import plugins from './plugins'
 import email from './email'
 import tickets from './tickets'
+import finance from './finance'
 
 export default {
   ...overview,
@@ -22,4 +23,5 @@ export default {
   ...plugins,
   ...email,
   ...tickets,
+  ...finance,
 }

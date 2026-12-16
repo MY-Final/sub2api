@@ -254,10 +254,16 @@ export async function listInviteRecords(
 
 export async function listRebateRecords(
   params: ListAffiliateRecordsParams = {},
+  options?: { auditExport?: 'rebates' },
 ): Promise<PaginatedResponse<AffiliateRebateRecord>> {
   const { data } = await apiClient.get<PaginatedResponse<AffiliateRebateRecord>>(
     '/admin/affiliates/rebates',
-    { params: recordParams(params) },
+    {
+      params: recordParams(params),
+      headers: options?.auditExport
+        ? { 'X-Sub2API-Audit-Export': options.auditExport }
+        : undefined,
+    },
   )
   return data
 }

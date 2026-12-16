@@ -1,7 +1,7 @@
 <template>
-  <AdminAffiliateRecordsTable type="rebates" />
+  <AffiliateRebatesWorkspace />
 </template>
 
 <script setup lang="ts">
-import AdminAffiliateRecordsTable from './AdminAffiliateRecordsTable.vue'
+import AffiliateRebatesWorkspace from '@/features/finance/components/AffiliateRebatesWorkspace.vue'
 </script>
