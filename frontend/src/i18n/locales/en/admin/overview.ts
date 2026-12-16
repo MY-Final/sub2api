@@ -508,6 +508,7 @@ export default {
         action: 'Set limits ({count})',
         title: 'Set user limits',
         selectedCount: '{count} users selected',
+        selectedUnit: 'users selected',
         selectionLimit: 'Select no more than {max} users at a time.',
         selectUser: 'Select {email}',
         enableConcurrency: 'Update concurrency',

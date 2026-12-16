@@ -714,6 +714,7 @@ export default {
         revoke: 'Bulk Revoke',
         restore: 'Bulk Restore',
         selected: '{count} subscriptions selected',
+        selectedUnit: 'subscriptions selected',
         selectSubscription: 'Select subscription #{id}',
         clearSelection: 'Clear Selection',
         selectionHint: 'Select up to 100 subscriptions on this page. Changing pages or filters clears the selection. Each action only processes subscriptions with an applicable status.',

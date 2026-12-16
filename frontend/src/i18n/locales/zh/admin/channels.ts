@@ -714,6 +714,7 @@ export default {
         revoke: '批量撤销',
         restore: '批量恢复',
         selected: '已选择 {count} 条订阅',
+        selectedUnit: '条订阅已选择',
         selectSubscription: '选择订阅 #{id}',
         clearSelection: '清空选择',
         selectionHint: '当前页选择，翻页或筛选会清空，最多 100 条。各操作仅处理适用状态的订阅。',

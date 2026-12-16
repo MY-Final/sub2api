@@ -675,7 +675,9 @@ export default {
       bulkSchedulableResultUnknown: '批量调度结果不完整，请稍后重试或刷新列表',
       bulkActions: {
         selected: '已选择 {count} 个账号',
+        selectedUnit: '个账号已选择',
         selectedAll: '已选择全部 {count} 个账号',
+        selectedAllUnit: '个账号已全选',
         selectCurrentPage: '本页全选',
         selectAllResults: '全选所有结果（{count}）',
         selectingAll: '正在选择全部结果...',

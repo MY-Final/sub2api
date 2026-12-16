@@ -508,6 +508,7 @@ export default {
         action: '批量设置限制（{count}）',
         title: '批量设置用户限制',
         selectedCount: '已选择 {count} 个用户',
+        selectedUnit: '用户已选择',
         selectionLimit: '一次最多选择 {max} 个用户。',
         selectUser: '选择 {email}',
         enableConcurrency: '修改并发数',

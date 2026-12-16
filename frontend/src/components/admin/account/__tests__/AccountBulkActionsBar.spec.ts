@@ -12,6 +12,7 @@ vi.mock('vue-i18n', () => ({
 describe('AccountBulkActionsBar', () => {
   it('allows selecting all results before any row is selected', async () => {
     const wrapper = mount(AccountBulkActionsBar, {
+      attachTo: document.body,
       props: {
         selectedIds: [],
         totalResults: 45,
@@ -20,17 +21,19 @@ describe('AccountBulkActionsBar', () => {
       }
     })
 
-    const button = wrapper.findAll('button').find(item =>
-      item.text().includes('admin.accounts.bulkActions.selectAllResults')
+    const button = Array.from(document.body.querySelectorAll('button')).find(item =>
+      item.textContent!.includes('admin.accounts.bulkActions.selectAllResults')
     )
 
     expect(button).toBeDefined()
-    await button!.trigger('click')
+    button!.click()
     expect(wrapper.emitted('select-all-results')).toHaveLength(1)
+    wrapper.unmount()
   })
 
   it('preserves the upstream billing probe action from v0.1.166', async () => {
     const wrapper = mount(AccountBulkActionsBar, {
+      attachTo: document.body,
       props: {
         selectedIds: [1],
         totalResults: 45,
@@ -39,12 +42,15 @@ describe('AccountBulkActionsBar', () => {
       }
     })
 
-    const button = wrapper.findAll('button').find(item =>
-      item.text().includes('admin.accounts.bulkActions.probeUpstreamBilling')
+    const button = Array.from(document.body.querySelectorAll('button')).find(item =>
+      item.textContent!.includes('admin.accounts.bulkActions.probeUpstreamBilling')
     )
 
     expect(button).toBeDefined()
-    await button!.trigger('click')
+    button!.click()
     expect(wrapper.emitted('probe-upstream-billing')).toHaveLength(1)
+    wrapper.unmount()
   })
 })
+
+

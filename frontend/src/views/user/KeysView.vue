@@ -1211,66 +1211,44 @@
       </div>
     </Teleport>
     <!-- Floating bulk actions -->
-    <Teleport to="body">
-      <div
-        v-if="selectedIds.length"
-        role="toolbar"
-        :aria-label="t('keys.bulkEdit.selectedCount', { count: selectedIds.length })"
-        class="fixed bottom-6 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2"
-        @keydown.escape="selectedIds = []"
+    <BulkActionsBar
+      :count="selectedIds.length"
+      :label="t('keys.bulkEdit.selectedUnit')"
+      :clear-label="t('keys.bulkEdit.clearSelection')"
+      @clear="selectedIds = []"
+    >
+      <button
+        type="button"
+        class="rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-dark-700 dark:hover:text-dark-200"
+        :title="t('keys.bulkCopy.action')"
+        :aria-label="t('keys.bulkCopy.action')"
+        :disabled="bulkCopying"
+        data-test="bulk-copy-keys"
+        @click="copySelectedKeys"
       >
-        <div class="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white/95 p-2 shadow-xl backdrop-blur dark:border-dark-600 dark:bg-dark-800/95">
-          <button
-            type="button"
-            class="rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-dark-700 dark:hover:text-dark-200"
-            :title="`${t('keys.bulkEdit.clearSelection')} (Esc)`"
-            :aria-label="t('keys.bulkEdit.clearSelection')"
-            @click="selectedIds = []"
-          >
-            <Icon name="x" size="sm" />
-          </button>
-          <span class="h-5 w-px bg-gray-200 dark:bg-dark-600" aria-hidden="true" />
-          <div class="flex items-center gap-x-1.5 text-sm text-gray-700 dark:text-dark-200">
-            <span class="min-w-8 rounded-lg bg-primary-600 px-2 py-0.5 text-center text-xs font-semibold text-white">
-              {{ selectedIds.length }}
-            </span>
-            <span>{{ t('keys.bulkEdit.selectedUnit') }}</span>
-          </div>
-          <span class="h-5 w-px bg-gray-200 dark:bg-dark-600" aria-hidden="true" />
-          <button
-            type="button"
-            class="rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-dark-700 dark:hover:text-dark-200"
-            :title="t('keys.bulkCopy.action')"
-            :aria-label="t('keys.bulkCopy.action')"
-            :disabled="bulkCopying"
-            data-test="bulk-copy-keys"
-            @click="copySelectedKeys"
-          >
-            <Icon name="copy" size="sm" :class="bulkCopying ? 'animate-spin' : ''" />
-          </button>
-          <button
-            type="button"
-            class="btn btn-primary btn-sm"
-            :disabled="loading"
-            data-test="bulk-edit-keys"
-            @click="showBulkEditModal = true"
-          >
-            {{ t('keys.bulkEdit.title') }}
-          </button>
-          <button
-            type="button"
-            class="rounded-lg bg-red-600 p-2 text-white shadow-sm transition-colors hover:bg-red-700 disabled:opacity-50"
-            :disabled="loading || bulkDeleting"
-            :title="t('keys.bulkDelete.action')"
-            :aria-label="t('keys.bulkDelete.action')"
-            data-test="bulk-delete-keys"
-            @click="bulkDeleteIds = [...selectedIds]"
-          >
-            <Icon name="trash" size="sm" />
-          </button>
-        </div>
-      </div>
-    </Teleport>
+        <Icon name="copy" size="sm" :class="bulkCopying ? 'animate-spin' : ''" />
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        :disabled="loading"
+        data-test="bulk-edit-keys"
+        @click="showBulkEditModal = true"
+      >
+        {{ t('keys.bulkEdit.title') }}
+      </button>
+      <button
+        type="button"
+        class="rounded-lg bg-red-600 p-2 text-white shadow-sm transition-colors hover:bg-red-700 disabled:opacity-50"
+        :disabled="loading || bulkDeleting"
+        :title="t('keys.bulkDelete.action')"
+        :aria-label="t('keys.bulkDelete.action')"
+        data-test="bulk-delete-keys"
+        @click="bulkDeleteIds = [...selectedIds]"
+      >
+        <Icon name="trash" size="sm" />
+      </button>
+    </BulkActionsBar>
   </AppLayout>
 </template>
 
@@ -1288,6 +1266,7 @@ import AppLayout from '@/components/layout/AppLayout.vue'
 import TablePageLayout from '@/components/layout/TablePageLayout.vue'
 import BulkEditKeysModal from '@/components/keys/BulkEditKeysModal.vue'
 	import DataTable from '@/components/common/DataTable.vue'
+	import BulkActionsBar from '@/components/common/BulkActionsBar.vue'
 	import Pagination from '@/components/common/Pagination.vue'
 	import BaseDialog from '@/components/common/BaseDialog.vue'
 	import ConfirmDialog from '@/components/common/ConfirmDialog.vue'

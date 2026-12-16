@@ -543,7 +543,9 @@ export default {
       bulkSchedulableResultUnknown: 'Bulk scheduling result incomplete. Please retry or refresh.',
       bulkActions: {
         selected: '{count} account(s) selected',
+        selectedUnit: 'account(s) selected',
         selectedAll: 'All {count} account(s) selected',
+        selectedAllUnit: 'account(s) all selected',
         selectCurrentPage: 'Select this page',
         selectAllResults: 'Select all results ({count})',
         selectingAll: 'Selecting all results...',

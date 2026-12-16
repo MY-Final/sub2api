@@ -242,27 +242,6 @@
               </button>
             </div>
 
-            <button
-              v-if="selectedCount > 0"
-              class="btn btn-secondary flex-1 md:flex-initial"
-              data-test="bulk-edit-limits"
-              @click="showBulkEditModal = true"
-            >
-              <Icon name="users" size="md" class="mr-2" />
-              {{ t('admin.users.bulkLimits.action', { count: selectedCount }) }}
-            </button>
-
-            <button
-              v-if="selectedCount > 0"
-              class="btn btn-danger flex-1 md:flex-initial"
-              data-test="bulk-delete-users"
-              :disabled="bulkDeleting"
-              @click="bulkDeleteIds = [...selectedIds]"
-            >
-              <Icon name="trash" size="md" class="mr-2" />
-              {{ t('admin.users.bulkDelete.action', { count: selectedCount }) }}
-            </button>
-
             <!-- Create User Button (full width on mobile, auto width on desktop) -->
             <button @click="showCreateModal = true" class="btn btn-primary flex-1 whitespace-nowrap md:flex-initial">
               <Icon name="plus" size="md" class="mr-2 shrink-0" />
@@ -789,6 +768,32 @@
     <UserBalanceHistoryModal :show="showBalanceHistoryModal" :user="balanceHistoryUser" @close="closeBalanceHistoryModal" @deposit="handleDepositFromHistory" @withdraw="handleWithdrawFromHistory" />
     <GroupReplaceModal :show="showGroupReplaceModal" :user="groupReplaceUser" :old-group="groupReplaceOldGroup" :all-groups="allGroups" @close="closeGroupReplaceModal" @success="loadUsers" />
     <UserAttributesConfigModal :show="showAttributesModal" @close="handleAttributesModalClose" />
+    <BulkActionsBar
+      :count="selectedCount"
+      :label="t('admin.users.bulkLimits.selectedUnit')"
+      :clear-label="t('common.clear')"
+      @clear="clearSelection"
+    >
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm"
+        data-test="bulk-edit-limits"
+        @click="showBulkEditModal = true"
+      >
+        <Icon name="users" size="sm" class="mr-1.5" />
+        {{ t('admin.users.bulkLimits.action', { count: selectedCount }) }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-danger btn-sm"
+        data-test="bulk-delete-users"
+        :disabled="bulkDeleting"
+        @click="bulkDeleteIds = [...selectedIds]"
+      >
+        <Icon name="trash" size="sm" class="mr-1.5" />
+        {{ t('admin.users.bulkDelete.action', { count: selectedCount }) }}
+      </button>
+    </BulkActionsBar>
   </AppLayout>
 </template>
 
@@ -811,6 +816,7 @@ import type { SelectOption } from '@/components/common/Select.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import TablePageLayout from '@/components/layout/TablePageLayout.vue'
 import DataTable from '@/components/common/DataTable.vue'
+import BulkActionsBar from '@/components/common/BulkActionsBar.vue'
 import Pagination from '@/components/common/Pagination.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import EmptyState from '@/components/common/EmptyState.vue'

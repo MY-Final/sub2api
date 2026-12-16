@@ -165,32 +165,6 @@
             </button>
           </div>
         </div>
-        <div
-          v-if="selectedCount > 0"
-          class="mt-3 space-y-2 rounded-xl border border-primary-200 bg-primary-50 p-3 dark:border-primary-800 dark:bg-primary-900/20"
-          data-test="subscription-bulk-actions"
-        >
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="mr-2 text-sm font-medium text-primary-800 dark:text-primary-200">
-              {{ t('admin.subscriptions.bulk.selected', { count: selectedCount }) }}
-            </span>
-            <button
-              v-for="action in bulkActions"
-              :key="action"
-              type="button"
-              :class="action === 'revoke' ? 'btn btn-danger btn-sm' : 'btn btn-secondary btn-sm'"
-              :data-test="`bulk-${action}`"
-              :disabled="loading || bulkTargets[action].length === 0"
-              @click="openBulkAction(action)"
-            >
-              {{ t(`admin.subscriptions.bulk.${action}`) }} ({{ bulkTargets[action].length }})
-            </button>
-            <button type="button" class="btn btn-secondary btn-sm" @click="clearSelection">
-              {{ t('admin.subscriptions.bulk.clearSelection') }}
-            </button>
-          </div>
-          <p class="text-xs text-gray-600 dark:text-gray-400">{{ t('admin.subscriptions.bulk.selectionHint') }}</p>
-        </div>
       </template>
 
       <!-- Subscriptions Table -->
@@ -836,6 +810,28 @@
         </div>
       </transition>
     </teleport>
+    <BulkActionsBar
+      :count="selectedCount"
+      :label="t('admin.subscriptions.bulk.selectedUnit')"
+      :clear-label="t('admin.subscriptions.bulk.clearSelection')"
+      data-test="subscription-bulk-actions"
+      @clear="clearSelection"
+    >
+      <button
+        v-for="action in bulkActions"
+        :key="action"
+        type="button"
+        :class="action === 'revoke' ? 'btn btn-danger btn-sm' : 'btn btn-secondary btn-sm'"
+        :data-test="`bulk-${action}`"
+        :disabled="loading || bulkTargets[action].length === 0"
+        @click="openBulkAction(action)"
+      >
+        {{ t(`admin.subscriptions.bulk.${action}`) }} ({{ bulkTargets[action].length }})
+      </button>
+      <span class="hidden max-w-64 text-xs leading-tight text-gray-500 lg:block dark:text-dark-400">
+        {{ t('admin.subscriptions.bulk.selectionHint') }}
+      </span>
+    </BulkActionsBar>
   </AppLayout>
 </template>
 
@@ -849,6 +845,7 @@ import type { SimpleUser } from '@/api/admin/usage'
 import type { SubscriptionBulkAction, SubscriptionBulkActionResult, BulkAssignSubscriptionResult } from '@/api/admin/subscriptions'
 import { useTableSelection } from '@/composables/useTableSelection'
 import BulkSubscriptionActionDialog from '@/components/admin/subscription/BulkSubscriptionActionDialog.vue'
+import BulkActionsBar from '@/components/common/BulkActionsBar.vue'
 import type { Column } from '@/components/common/types'
 import { formatDateTimeToMinute } from '@/utils/format'
 import { getPersistedPageSize } from '@/composables/usePersistedPageSize'
