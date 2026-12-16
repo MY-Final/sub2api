@@ -727,6 +727,7 @@ const purchaseNavLabel = computed(() => {
 const CheckinIcon = () => h(Icon, { name: 'calendar', size: 'md' })
 const flagCheckin = makeSidebarFlag(FeatureFlags.checkin)
 const flagAffiliate = makeSidebarFlag(FeatureFlags.affiliate)
+const flagTickets = makeSidebarFlag(FeatureFlags.tickets)
 const flagRiskControl = makeSidebarFlag(FeatureFlags.riskControl)
 const flagPluginManagement = makeSidebarFlag(FeatureFlags.pluginManagement)
 const flagMCP = makeSidebarFlag(FeatureFlags.mcp)
@@ -756,6 +757,7 @@ function buildSelfNavItems(withDashboard: boolean): NavItem[] {
     { path: '/redeem', label: t('nav.redeem'), icon: GiftIcon, hideInSimpleMode: true },
     { path: '/checkin', label: t('checkin.title'), icon: CheckinIcon, featureFlag: flagCheckin },
     { path: '/affiliate', label: t('nav.affiliate'), icon: UsersIcon, hideInSimpleMode: true, featureFlag: flagAffiliate },
+    { path: '/tickets', label: t('nav.tickets'), icon: TicketIcon, hideInSimpleMode: true, featureFlag: flagTickets },
     { path: '/profile', label: t('nav.profile'), icon: UserIcon },
     { path: '/settings/mcp', label: t('mcp.title'), icon: MCPIcon, featureFlag: flagMCP },
     ...customMenuItemsForUser.value.map((item): NavItem => ({
@@ -820,6 +822,7 @@ const adminNavItems = computed((): NavItem[] => {
     { path: '/admin/plugins', label: t('nav.plugins'), icon: PluginIcon, featureFlag: flagPluginManagement },
     { path: '/admin/announcements', label: t('nav.announcements'), icon: BellIcon },
     { path: '/admin/email', label: t('nav.email'), icon: MailIcon },
+    { path: '/admin/tickets', label: t('nav.tickets'), icon: TicketIcon, featureFlag: flagTickets },
     { path: '/admin/proxies', label: t('nav.proxies'), icon: ServerIcon },
     {
       path: '/admin/security-audit',

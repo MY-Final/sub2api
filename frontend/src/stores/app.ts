@@ -382,6 +382,7 @@ export const useAppStore = defineStore('app', () => {
         checkin_enabled: false,
         checkin_turnstile_enabled: true,
         allow_user_view_error_requests: false,
+        ticket_enabled: false,
         mcp_enabled: false,
       })
     }

@@ -222,6 +222,7 @@ export default {
     promptAudit: '提示词审计',
     auditLogs: '操作日志',
     email: '邮件中心',
+    tickets: '工单',
   },
 
   // Auth

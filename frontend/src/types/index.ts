@@ -325,6 +325,7 @@ export interface PublicSettings {
   checkin_enabled?: boolean
   checkin_turnstile_enabled?: boolean
   allow_user_view_error_requests?: boolean
+  ticket_enabled?: boolean
   /** True when the deployment configures MCP_PUBLIC_URL; MCP is disabled otherwise. */
   mcp_enabled?: boolean
 }

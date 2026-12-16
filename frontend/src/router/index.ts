@@ -253,6 +253,18 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/tickets',
+    name: 'Tickets',
+    component: () => import('@/features/tickets/TicketsView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: false,
+      title: 'Tickets',
+      titleKey: 'nav.tickets',
+      descriptionKey: 'tickets.description'
+    }
+  },
+  {
     path: '/checkin',
     name: 'Checkin',
     component: () => import('@/views/user/CheckinView.vue'),
@@ -594,6 +606,18 @@ const routes: RouteRecordRaw[] = [
       title: 'Email Center',
       titleKey: 'admin.email.title',
       descriptionKey: 'admin.email.description'
+    }
+  },
+  {
+    path: '/admin/tickets',
+    name: 'AdminTickets',
+    component: () => import('@/features/tickets/AdminTicketsView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: true,
+      title: 'Ticket Inbox',
+      titleKey: 'admin.tickets.title',
+      descriptionKey: 'admin.tickets.description'
     }
   },
   {

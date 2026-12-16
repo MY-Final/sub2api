@@ -222,6 +222,7 @@ export default {
     promptAudit: 'Prompt Audit',
     auditLogs: 'Audit Logs',
     email: 'Email Center',
+    tickets: 'Tickets',
   },
 
   // Auth

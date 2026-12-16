@@ -139,6 +139,11 @@ export const FeatureFlags = {
     mode: 'opt-in',
     label: 'Affiliate',
   }),
+  tickets: defineFlag({
+    key: 'ticket_enabled',
+    mode: 'opt-in',
+    label: 'Tickets',
+  }),
   // Read-only: enabled by the deployment's MCP_PUBLIC_URL, not an admin toggle.
   mcp: defineFlag({
     key: 'mcp_enabled',
