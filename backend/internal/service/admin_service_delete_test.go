@@ -419,6 +419,11 @@ type redeemRepoStub struct {
 	batchUpdateResult int64
 	batchUpdateErr    error
 	batchUpdateCalled bool
+
+	statsCodeType string
+	statsStatus   string
+	statsSearch   string
+	statsResult   *RedeemCodeStats
 }
 
 func (s *redeemRepoStub) Create(ctx context.Context, code *RedeemCode) error {
@@ -474,6 +479,16 @@ func (s *redeemRepoStub) List(ctx context.Context, params pagination.PaginationP
 
 func (s *redeemRepoStub) ListWithFilters(ctx context.Context, params pagination.PaginationParams, codeType, status, search string) ([]RedeemCode, *pagination.PaginationResult, error) {
 	panic("unexpected ListWithFilters call")
+}
+
+func (s *redeemRepoStub) GetStats(ctx context.Context, codeType, status, search string) (*RedeemCodeStats, error) {
+	s.statsCodeType = codeType
+	s.statsStatus = status
+	s.statsSearch = search
+	if s.statsResult != nil {
+		return s.statsResult, nil
+	}
+	return &RedeemCodeStats{}, nil
 }
 
 func (s *redeemRepoStub) ListByUser(ctx context.Context, userID int64, limit int) ([]RedeemCode, error) {
@@ -811,4 +826,24 @@ func TestAdminService_BatchDeleteRedeemCodes_PartialFailures(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, int64(2), deleted)
 	require.Equal(t, []int64{1, 2, 3}, repo.deletedIDs)
+}
+
+func TestAdminService_GetRedeemCodeStats_PassesFilters(t *testing.T) {
+	expected := &RedeemCodeStats{
+		Total:           4,
+		Unused:          2,
+		Used:            1,
+		Disabled:        1,
+		AvailableAmount: 25,
+		RedeemedAmount:  10,
+	}
+	repo := &redeemRepoStub{statsResult: expected}
+	svc := &adminServiceImpl{redeemCodeRepo: repo}
+
+	stats, err := svc.GetRedeemCodeStats(context.Background(), RedeemTypeBalance, StatusUnused, "alpha")
+	require.NoError(t, err)
+	require.Same(t, expected, stats)
+	require.Equal(t, RedeemTypeBalance, repo.statsCodeType)
+	require.Equal(t, StatusUnused, repo.statsStatus)
+	require.Equal(t, "alpha", repo.statsSearch)
 }

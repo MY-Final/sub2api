@@ -86,7 +86,14 @@ type stubAdminService struct {
 		sortOrder string
 		calls     int
 	}
-	mu sync.Mutex
+	lastGetRedeemCodeStats struct {
+		codeType string
+		status   string
+		search   string
+		calls    int
+	}
+	redeemStats *service.RedeemCodeStats
+	mu          sync.Mutex
 }
 
 func newStubAdminService() *stubAdminService {
@@ -740,6 +747,17 @@ func (s *stubAdminService) ListRedeemCodes(ctx context.Context, page, pageSize i
 	s.lastListRedeemCodes.sortOrder = sortOrder
 	s.lastListRedeemCodes.calls++
 	return s.redeems, int64(len(s.redeems)), nil
+}
+
+func (s *stubAdminService) GetRedeemCodeStats(ctx context.Context, codeType, status, search string) (*service.RedeemCodeStats, error) {
+	s.lastGetRedeemCodeStats.codeType = codeType
+	s.lastGetRedeemCodeStats.status = status
+	s.lastGetRedeemCodeStats.search = search
+	s.lastGetRedeemCodeStats.calls++
+	if s.redeemStats != nil {
+		return s.redeemStats, nil
+	}
+	return &service.RedeemCodeStats{Total: int64(len(s.redeems))}, nil
 }
 
 func (s *stubAdminService) GetRedeemCode(ctx context.Context, id int64) (*service.RedeemCode, error) {

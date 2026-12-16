@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"math"
 	"strings"
 	"time"
 
@@ -105,13 +106,38 @@ func (r *redeemCodeRepository) List(ctx context.Context, params pagination.Pagin
 }
 
 func (r *redeemCodeRepository) ListWithFilters(ctx context.Context, params pagination.PaginationParams, codeType, status, search string) ([]service.RedeemCode, *pagination.PaginationResult, error) {
-	q := r.client.RedeemCode.Query()
+	now := time.Now().UTC()
+	q := applyRedeemCodeFilters(r.client.RedeemCode.Query(), codeType, status, search, now)
 
+	total, err := q.Count(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	codesQuery := q.
+		WithUser().
+		WithGroup().
+		Offset(params.Offset()).
+		Limit(params.Limit())
+	for _, order := range redeemCodeListOrder(params) {
+		codesQuery = codesQuery.Order(order)
+	}
+
+	codes, err := codesQuery.All(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	outCodes := redeemCodeEntitiesToService(codes)
+
+	return outCodes, paginationResultFromTotal(int64(total), params), nil
+}
+
+func applyRedeemCodeFilters(q *dbent.RedeemCodeQuery, codeType, status, search string, now time.Time) *dbent.RedeemCodeQuery {
 	if codeType != "" {
 		q = q.Where(redeemcode.TypeEQ(codeType))
 	}
 	if status != "" {
-		now := time.Now()
 		switch status {
 		case service.StatusExpired:
 			q = q.Where(redeemcode.Or(
@@ -138,33 +164,124 @@ func (r *redeemCodeRepository) ListWithFilters(ctx context.Context, params pagin
 		q = q.Where(
 			redeemcode.Or(
 				redeemcode.CodeContainsFold(search),
+				redeemcode.NotesContainsFold(search),
 				redeemcode.HasUserWith(user.EmailContainsFold(search)),
 			),
 		)
 	}
+	return q
+}
 
-	total, err := q.Count(ctx)
+type redeemCodeStatsGroup struct {
+	Status      string  `json:"status"`
+	Type        string  `json:"type"`
+	Count       int64   `json:"count"`
+	Value       float64 `json:"value"`
+	BonusAmount float64 `json:"bonus_amount"`
+}
+
+type redeemCodeExpiredStatsGroup struct {
+	Type        string  `json:"type"`
+	Count       int64   `json:"count"`
+	Value       float64 `json:"value"`
+	BonusAmount float64 `json:"bonus_amount"`
+}
+
+func (r *redeemCodeRepository) GetStats(ctx context.Context, codeType, status, search string) (*service.RedeemCodeStats, error) {
+	client := clientFromContext(ctx, r.client)
+	now := time.Now().UTC()
+
+	var groups []redeemCodeStatsGroup
+	err := applyRedeemCodeFilters(client.RedeemCode.Query(), codeType, status, search, now).
+		GroupBy(redeemcode.FieldStatus, redeemcode.FieldType).
+		Aggregate(
+			dbent.Count(),
+			dbent.As(dbent.Sum(redeemcode.FieldValue), "value"),
+			dbent.As(dbent.Sum(redeemcode.FieldBonusAmount), "bonus_amount"),
+		).
+		Scan(ctx, &groups)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 
-	codesQuery := q.
-		WithUser().
-		WithGroup().
-		Offset(params.Offset()).
-		Limit(params.Limit())
-	for _, order := range redeemCodeListOrder(params) {
-		codesQuery = codesQuery.Order(order)
+	stats := &service.RedeemCodeStats{}
+	for _, group := range groups {
+		stats.Total += group.Count
+		if group.Type == service.RedeemTypeBalance {
+			stats.IssuedAmount += group.Value
+		}
+		switch group.Status {
+		case service.StatusUsed:
+			stats.Used += group.Count
+			if group.Type == service.RedeemTypeBalance {
+				stats.RedeemedPaidAmount += group.Value - group.BonusAmount
+				stats.RedeemedBonusAmount += group.BonusAmount
+			}
+		case service.StatusUnused:
+			stats.Unused += group.Count
+			if group.Type == service.RedeemTypeBalance {
+				stats.AvailablePaidAmount += group.Value - group.BonusAmount
+				stats.AvailableBonusAmount += group.BonusAmount
+			}
+		case service.StatusExpired:
+			stats.Expired += group.Count
+			if group.Type == service.RedeemTypeBalance {
+				stats.ExpiredAmount += group.Value
+			}
+		case service.StatusDisabled:
+			stats.Disabled += group.Count
+			if group.Type == service.RedeemTypeBalance {
+				stats.DisabledAmount += group.Value
+			}
+		}
 	}
 
-	codes, err := codesQuery.All(ctx)
+	var expiredGroups []redeemCodeExpiredStatsGroup
+	err = applyRedeemCodeFilters(client.RedeemCode.Query(), codeType, status, search, now).
+		Where(
+			redeemcode.StatusEQ(service.StatusUnused),
+			redeemcode.ExpiresAtNotNil(),
+			redeemcode.ExpiresAtLTE(now),
+		).
+		GroupBy(redeemcode.FieldType).
+		Aggregate(
+			dbent.Count(),
+			dbent.As(dbent.Sum(redeemcode.FieldValue), "value"),
+			dbent.As(dbent.Sum(redeemcode.FieldBonusAmount), "bonus_amount"),
+		).
+		Scan(ctx, &expiredGroups)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 
-	outCodes := redeemCodeEntitiesToService(codes)
+	for _, group := range expiredGroups {
+		stats.Unused -= group.Count
+		stats.Expired += group.Count
+		if group.Type == service.RedeemTypeBalance {
+			stats.AvailablePaidAmount -= group.Value - group.BonusAmount
+			stats.AvailableBonusAmount -= group.BonusAmount
+			stats.ExpiredAmount += group.Value
+		}
+	}
 
-	return outCodes, paginationResultFromTotal(int64(total), params), nil
+	stats.IssuedAmount = roundRedeemAmount(stats.IssuedAmount)
+	stats.AvailablePaidAmount = roundRedeemAmount(stats.AvailablePaidAmount)
+	stats.AvailableBonusAmount = roundRedeemAmount(stats.AvailableBonusAmount)
+	stats.AvailableAmount = roundRedeemAmount(stats.AvailablePaidAmount + stats.AvailableBonusAmount)
+	stats.RedeemedPaidAmount = roundRedeemAmount(stats.RedeemedPaidAmount)
+	stats.RedeemedBonusAmount = roundRedeemAmount(stats.RedeemedBonusAmount)
+	stats.RedeemedAmount = roundRedeemAmount(stats.RedeemedPaidAmount + stats.RedeemedBonusAmount)
+	stats.ExpiredAmount = roundRedeemAmount(stats.ExpiredAmount)
+	stats.DisabledAmount = roundRedeemAmount(stats.DisabledAmount)
+	return stats, nil
+}
+
+func roundRedeemAmount(value float64) float64 {
+	rounded := math.Round(value*1e8) / 1e8
+	if rounded == 0 {
+		return 0
+	}
+	return rounded
 }
 
 func redeemCodeListOrder(params pagination.PaginationParams) []func(*entsql.Selector) {

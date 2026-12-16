@@ -3010,6 +3010,10 @@ func (r *oauthPendingFlowRedeemCodeRepo) ListWithFilters(context.Context, pagina
 	panic("unexpected ListWithFilters call")
 }
 
+func (r *oauthPendingFlowRedeemCodeRepo) GetStats(context.Context, string, string, string) (*service.RedeemCodeStats, error) {
+	panic("unexpected GetStats call")
+}
+
 func (r *oauthPendingFlowRedeemCodeRepo) ListByUser(context.Context, int64, int) ([]service.RedeemCode, error) {
 	panic("unexpected ListByUser call")
 }

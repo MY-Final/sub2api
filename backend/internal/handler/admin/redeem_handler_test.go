@@ -170,3 +170,45 @@ func TestResolveRedeemCodeExpiresAt_RejectsConflictingInputs(t *testing.T) {
 	require.Error(t, err)
 	require.Nil(t, expiresAt)
 }
+
+func TestRedeemStatsPassesFiltersAndReturnsAggregates(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	adminSvc := newStubAdminService()
+	adminSvc.redeemStats = &service.RedeemCodeStats{
+		Total:           7,
+		Unused:          3,
+		AvailableAmount: 42.5,
+		RedeemedAmount:  18.25,
+	}
+	h := NewRedeemHandler(adminSvc, nil)
+	router.GET("/api/v1/admin/redeem-codes/stats", h.GetStats)
+
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(
+		http.MethodGet,
+		"/api/v1/admin/redeem-codes/stats?type=balance&status=unused&search=alpha",
+		nil,
+	)
+	router.ServeHTTP(rec, req)
+
+	require.Equal(t, http.StatusOK, rec.Code)
+	require.Equal(t, 1, adminSvc.lastGetRedeemCodeStats.calls)
+	require.Equal(t, "balance", adminSvc.lastGetRedeemCodeStats.codeType)
+	require.Equal(t, "unused", adminSvc.lastGetRedeemCodeStats.status)
+	require.Equal(t, "alpha", adminSvc.lastGetRedeemCodeStats.search)
+
+	var payload struct {
+		Data struct {
+			Total           int64   `json:"total"`
+			Unused          int64   `json:"unused"`
+			AvailableAmount float64 `json:"available_amount"`
+			RedeemedAmount  float64 `json:"redeemed_amount"`
+		} `json:"data"`
+	}
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &payload))
+	require.Equal(t, int64(7), payload.Data.Total)
+	require.Equal(t, int64(3), payload.Data.Unused)
+	require.Equal(t, 42.5, payload.Data.AvailableAmount)
+	require.Equal(t, 18.25, payload.Data.RedeemedAmount)
+}

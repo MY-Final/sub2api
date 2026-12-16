@@ -218,6 +218,51 @@ func (s *RedeemCodeRepoSuite) TestListWithFilters_GroupPreload() {
 	s.Require().Equal(group.ID, codes[0].Group.ID)
 }
 
+func (s *RedeemCodeRepoSuite) TestGetStats() {
+	past := time.Now().UTC().Add(-time.Hour)
+	codes := []*service.RedeemCode{
+		{Code: "STATS-UNUSED", Type: service.RedeemTypeBalance, Value: 10, Status: service.StatusUnused, Notes: "alpha"},
+		{Code: "STATS-EXPIRED-BY-TIME", Type: service.RedeemTypeBalance, Value: 20, BonusAmount: 5, Status: service.StatusUnused, ExpiresAt: &past},
+		{Code: "STATS-USED", Type: service.RedeemTypeBalance, Value: 30, BonusAmount: 10, Status: service.StatusUsed},
+		{Code: "STATS-DISABLED", Type: service.RedeemTypeBalance, Value: 40, Status: service.StatusDisabled},
+		{Code: "STATS-CONCURRENCY", Type: service.RedeemTypeConcurrency, Value: 5, Status: service.StatusUnused},
+	}
+	for _, code := range codes {
+		s.Require().NoError(s.repo.Create(s.ctx, code))
+	}
+
+	stats, err := s.repo.GetStats(s.ctx, "", "", "")
+	s.Require().NoError(err)
+	s.Require().Equal(int64(5), stats.Total)
+	s.Require().Equal(int64(1), stats.Unused)
+	s.Require().Equal(int64(1), stats.Used)
+	s.Require().Equal(int64(1), stats.Expired)
+	s.Require().Equal(int64(1), stats.Disabled)
+	s.Require().InDelta(100.0, stats.IssuedAmount, 1e-8)
+	s.Require().InDelta(10.0, stats.AvailableAmount, 1e-8)
+	s.Require().InDelta(10.0, stats.AvailablePaidAmount, 1e-8)
+	s.Require().InDelta(0.0, stats.AvailableBonusAmount, 1e-8)
+	s.Require().InDelta(30.0, stats.RedeemedAmount, 1e-8)
+	s.Require().InDelta(20.0, stats.RedeemedPaidAmount, 1e-8)
+	s.Require().InDelta(10.0, stats.RedeemedBonusAmount, 1e-8)
+	s.Require().InDelta(20.0, stats.ExpiredAmount, 1e-8)
+	s.Require().InDelta(40.0, stats.DisabledAmount, 1e-8)
+
+	balanceStats, err := s.repo.GetStats(s.ctx, service.RedeemTypeBalance, "", "")
+	s.Require().NoError(err)
+	s.Require().Equal(int64(4), balanceStats.Total)
+
+	expiredStats, err := s.repo.GetStats(s.ctx, "", service.StatusExpired, "")
+	s.Require().NoError(err)
+	s.Require().Equal(int64(1), expiredStats.Total)
+	s.Require().Equal(int64(1), expiredStats.Expired)
+
+	noteStats, err := s.repo.GetStats(s.ctx, "", "", "alpha")
+	s.Require().NoError(err)
+	s.Require().Equal(int64(1), noteStats.Total)
+	s.Require().Equal(int64(1), noteStats.Unused)
+}
+
 // --- Update ---
 
 func (s *RedeemCodeRepoSuite) TestUpdate() {

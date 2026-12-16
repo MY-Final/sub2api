@@ -30,6 +30,23 @@ type RedeemCode struct {
 	Group *Group
 }
 
+type RedeemCodeStats struct {
+	Total                int64   `json:"total"`
+	Unused               int64   `json:"unused"`
+	Used                 int64   `json:"used"`
+	Expired              int64   `json:"expired"`
+	Disabled             int64   `json:"disabled"`
+	IssuedAmount         float64 `json:"issued_amount"`
+	AvailableAmount      float64 `json:"available_amount"`
+	AvailablePaidAmount  float64 `json:"available_paid_amount"`
+	AvailableBonusAmount float64 `json:"available_bonus_amount"`
+	RedeemedAmount       float64 `json:"redeemed_amount"`
+	RedeemedPaidAmount   float64 `json:"redeemed_paid_amount"`
+	RedeemedBonusAmount  float64 `json:"redeemed_bonus_amount"`
+	ExpiredAmount        float64 `json:"expired_amount"`
+	DisabledAmount       float64 `json:"disabled_amount"`
+}
+
 func (r *RedeemCode) PaidAmount() float64 {
 	if r.Type != RedeemTypeBalance && r.Type != AdjustmentTypeAdminBalance {
 		return 0

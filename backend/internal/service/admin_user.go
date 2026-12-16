@@ -1364,6 +1364,10 @@ func (s *adminServiceImpl) ListRedeemCodes(ctx context.Context, page, pageSize i
 	return codes, result.Total, nil
 }
 
+func (s *adminServiceImpl) GetRedeemCodeStats(ctx context.Context, codeType, status, search string) (*RedeemCodeStats, error) {
+	return s.redeemCodeRepo.GetStats(ctx, codeType, status, search)
+}
+
 func (s *adminServiceImpl) GetRedeemCode(ctx context.Context, id int64) (*RedeemCode, error) {
 	return s.redeemCodeRepo.GetByID(ctx, id)
 }

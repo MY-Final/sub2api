@@ -65,6 +65,10 @@ func (r *redeemRejectRepo) ListWithFilters(ctx context.Context, params paginatio
 	panic("unexpected ListWithFilters call")
 }
 
+func (r *redeemRejectRepo) GetStats(ctx context.Context, codeType, status, search string) (*RedeemCodeStats, error) {
+	panic("unexpected GetStats call")
+}
+
 func (r *redeemRejectRepo) ListByUser(ctx context.Context, userID int64, limit int) ([]RedeemCode, error) {
 	panic("unexpected ListByUser call")
 }
