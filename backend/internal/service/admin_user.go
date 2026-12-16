@@ -574,6 +574,7 @@ func (s *adminServiceImpl) UpdateUserWallet(ctx context.Context, userID int64, b
 	if err != nil {
 		return nil, err
 	}
+	var adjustmentID int64
 	if change.Delta != 0 || change.BonusDelta != 0 {
 		now := time.Now()
 		record := &RedeemCode{Code: code, Type: AdjustmentTypeAdminBalance, Value: change.Delta,
@@ -581,9 +582,14 @@ func (s *adminServiceImpl) UpdateUserWallet(ctx context.Context, userID int64, b
 		if err = s.redeemCodeRepo.Create(txCtx, record); err != nil {
 			return nil, err
 		}
+		adjustmentID = record.ID
 	}
 	user, err := s.userRepo.GetByID(txCtx, userID)
 	if err != nil {
+		return nil, err
+	}
+	paid := decimal.NewFromFloat(change.Delta).Sub(decimal.NewFromFloat(change.BonusDelta))
+	if err := s.accrueAdminRechargeRebate(txCtx, userID, operation, paid.InexactFloat64(), adjustmentID); err != nil {
 		return nil, err
 	}
 	if err = tx.Commit(); err != nil {
@@ -597,8 +603,6 @@ func (s *adminServiceImpl) UpdateUserWallet(ctx context.Context, userID int64, b
 			logger.LegacyPrintf("service.admin", "invalidate wallet cache: %v", err)
 		}
 	}
-	paid := decimal.NewFromFloat(change.Delta).Sub(decimal.NewFromFloat(change.BonusDelta))
-	s.tryAccrueAffiliateRebateForAdminRecharge(ctx, userID, operation, paid.InexactFloat64())
 	return user, nil
 }
 
@@ -676,21 +680,41 @@ func (s *adminServiceImpl) UpdateUserBalance(ctx context.Context, userID int64, 
 }
 
 func (s *adminServiceImpl) tryAccrueAffiliateRebateForAdminRecharge(ctx context.Context, userID int64, operation string, amount float64) {
+	if err := s.accrueAdminRechargeRebate(ctx, userID, operation, amount, 0); err != nil {
+		logger.LegacyPrintf("service.admin", "affiliate rebate failed for admin recharge: user_id=%d amount=%.8f err=%v", userID, amount, err)
+	}
+}
+
+func (s *adminServiceImpl) accrueAdminRechargeRebate(ctx context.Context, userID int64, operation string, amount float64, adjustmentID int64) error {
 	if operation != "add" || amount <= 0 || s.settingService == nil || s.affiliateService == nil {
-		return
+		return nil
 	}
 	if !s.settingService.IsAffiliateAdminRechargeEnabled(ctx) {
-		return
+		return nil
 	}
-
-	rebate, err := s.affiliateService.AccrueInviteRebate(ctx, userID, amount)
+	var (
+		rebate float64
+		err    error
+	)
+	if adjustmentID > 0 {
+		if credit, ok := s.affiliateService.(interface {
+			AccrueInviteRebateForAdminCredit(context.Context, int64, float64, int64) (float64, error)
+		}); ok {
+			rebate, err = credit.AccrueInviteRebateForAdminCredit(ctx, userID, amount, adjustmentID)
+		} else {
+			rebate, err = s.affiliateService.AccrueInviteRebate(ctx, userID, amount)
+		}
+	} else {
+		rebate, err = s.affiliateService.AccrueInviteRebate(ctx, userID, amount)
+	}
 	if err != nil {
 		logger.LegacyPrintf("service.admin", "affiliate rebate failed for admin recharge: user_id=%d amount=%.8f err=%v", userID, amount, err)
-		return
+		return err
 	}
 	if rebate > 0 {
 		logger.LegacyPrintf("service.admin", "affiliate rebate accrued for admin recharge: user_id=%d amount=%.8f rebate=%.8f", userID, amount, rebate)
 	}
+	return nil
 }
 
 func (s *adminServiceImpl) GetUserAPIKeys(ctx context.Context, userID int64, page, pageSize int, sortBy, sortOrder string) ([]APIKey, int64, error) {

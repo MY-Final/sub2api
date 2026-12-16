@@ -1,6 +1,7 @@
 package admin
 
 import (
+	"context"
 	"strconv"
 	"strings"
 	"time"
@@ -207,6 +208,44 @@ type WithdrawQuotaRequest struct {
 	Amount float64 `json:"amount"`
 }
 
+type ReverseRebateRequest struct {
+	Reason string `json:"reason"`
+}
+
+// ReverseRebate reverses one rebate source (full amount) and returns the
+// deduction breakdown. Repeated requests for an already fully reversed rebate
+// return the current state without deducting again.
+// POST /api/v1/admin/affiliates/rebates/:id/reverse
+func (h *AffiliateHandler) ReverseRebate(c *gin.Context) {
+	rebateID, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil || rebateID <= 0 {
+		response.BadRequest(c, "Invalid rebate id")
+		return
+	}
+	var req ReverseRebateRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.BadRequest(c, "Invalid request: "+err.Error())
+		return
+	}
+	operatorID := getAdminIDFromContext(c)
+	if strings.TrimSpace(c.GetHeader("Idempotency-Key")) == "" {
+		result, err := h.affiliateService.AdminReverseRebate(c.Request.Context(), rebateID, req.Reason, operatorID)
+		if err != nil {
+			response.ErrorFrom(c, err)
+			return
+		}
+		response.Success(c, result)
+		return
+	}
+	payload := struct {
+		RebateID int64                `json:"rebate_id"`
+		Body     ReverseRebateRequest `json:"body"`
+	}{RebateID: rebateID, Body: req}
+	executeAdminIdempotentJSONWithResponse(c, "admin.affiliates.rebates.reverse", payload, service.DefaultWriteIdempotencyTTL(), func(ctx context.Context) (any, error) {
+		return h.affiliateService.AdminReverseRebate(ctx, rebateID, req.Reason, operatorID)
+	}, nil)
+}
+
 // WithdrawQuota records an offline withdrawal paid outside the site and
 // deducts it from the user's available affiliate quota. The required
 // Idempotency-Key header identifies one registration: a repeated request with
@@ -280,11 +319,13 @@ func (h *AffiliateHandler) ListTransferRecords(c *gin.Context) {
 
 func parseAffiliateRecordFilter(c *gin.Context, page, pageSize int) service.AffiliateRecordFilter {
 	filter := service.AffiliateRecordFilter{
-		Search:   c.Query("search"),
-		Page:     page,
-		PageSize: pageSize,
-		SortBy:   c.Query("sort_by"),
-		SortDesc: c.Query("sort_order") != "asc",
+		Search:     c.Query("search"),
+		Page:       page,
+		PageSize:   pageSize,
+		SortBy:     c.Query("sort_by"),
+		SortDesc:   c.Query("sort_order") != "asc",
+		SourceType: c.Query("source_type"),
+		Status:     c.Query("status"),
 	}
 	if filter.PageSize > 100 {
 		filter.PageSize = 100

@@ -8,6 +8,7 @@ import (
 	"github.com/Wei-Shaw/sub2api/internal/handler/dto"
 	"github.com/Wei-Shaw/sub2api/internal/handler/quotaview"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/response"
+	"github.com/Wei-Shaw/sub2api/internal/pkg/timezone"
 	middleware2 "github.com/Wei-Shaw/sub2api/internal/server/middleware"
 	"github.com/Wei-Shaw/sub2api/internal/service"
 
@@ -230,6 +231,48 @@ func (h *UserHandler) TransferAffiliateQuota(c *gin.Context) {
 		"transferred_quota": transferred,
 		"balance":           balance,
 	})
+}
+
+// ListAffiliateRebates returns the current user's rebate source records.
+// GET /api/v1/user/aff/rebates
+func (h *UserHandler) ListAffiliateRebates(c *gin.Context) {
+	subject, ok := middleware2.GetAuthSubjectFromContext(c)
+	if !ok {
+		response.Unauthorized(c, "User not authenticated")
+		return
+	}
+	page, pageSize := response.ParsePagination(c)
+	filter := service.AffiliateRecordFilter{
+		Search:     c.Query("search"),
+		Page:       page,
+		PageSize:   pageSize,
+		SortBy:     c.Query("sort_by"),
+		SortDesc:   c.Query("sort_order") != "asc",
+		SourceType: c.Query("source_type"),
+		Status:     c.Query("status"),
+	}
+	userTZ := c.Query("timezone")
+	if raw := strings.TrimSpace(c.Query("start_at")); raw != "" {
+		if parsed, err := time.Parse(time.RFC3339, raw); err == nil {
+			filter.StartAt = &parsed
+		} else if parsed, err := timezone.ParseInUserLocation("2006-01-02", raw, userTZ); err == nil {
+			filter.StartAt = &parsed
+		}
+	}
+	if raw := strings.TrimSpace(c.Query("end_at")); raw != "" {
+		if parsed, err := time.Parse(time.RFC3339, raw); err == nil {
+			filter.EndAt = &parsed
+		} else if parsed, err := timezone.ParseInUserLocation("2006-01-02", raw, userTZ); err == nil {
+			end := parsed.AddDate(0, 0, 1).Add(-time.Nanosecond)
+			filter.EndAt = &end
+		}
+	}
+	items, total, err := h.affiliateService.UserListRebateRecords(c.Request.Context(), subject.UserID, filter)
+	if err != nil {
+		response.ErrorFrom(c, err)
+		return
+	}
+	response.Paginated(c, items, total, page, pageSize)
 }
 
 type StartIdentityBindingRequest struct {

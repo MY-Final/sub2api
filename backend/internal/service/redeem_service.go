@@ -575,6 +575,12 @@ func (s *RedeemService) redeem(ctx context.Context, userID int64, code string, r
 		return nil, unsupportedRedeemTypeError(redeemCode.Type)
 	}
 
+	if paid := redeemCode.PaidAmount(); redeemCode.Type == RedeemTypeBalance && paid > 0 {
+		if err := s.tryAccrueAffiliateRebateForRedeem(txCtx, userID, paid, redeemCode.ID); err != nil {
+			return nil, err
+		}
+	}
+
 	// 提交事务
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("commit transaction: %w", err)
@@ -582,11 +588,6 @@ func (s *RedeemService) redeem(ctx context.Context, userID int64, code string, r
 
 	// 事务提交成功后失效缓存
 	s.invalidateRedeemCaches(ctx, userID, redeemCode)
-
-	// 余额类正数兑换码触发邀请返利（best-effort，失败不影响兑换结果）
-	if paid := redeemCode.PaidAmount(); redeemCode.Type == RedeemTypeBalance && paid > 0 {
-		s.tryAccrueAffiliateRebateForRedeem(ctx, userID, paid)
-	}
 
 	// 重新获取更新后的兑换码
 	redeemCode, err = s.redeemRepo.GetByID(ctx, redeemCode.ID)
@@ -637,24 +638,25 @@ func (s *RedeemService) invalidateRedeemCaches(ctx context.Context, userID int64
 	}
 }
 
-func (s *RedeemService) tryAccrueAffiliateRebateForRedeem(ctx context.Context, userID int64, amount float64) {
+func (s *RedeemService) tryAccrueAffiliateRebateForRedeem(ctx context.Context, userID int64, amount float64, redeemCodeID int64) error {
 	if ctx.Value(ctxKeySkipRedeemAffiliate{}) != nil {
-		return
+		return nil
 	}
 	if s.affiliateService == nil {
-		return
+		return nil
 	}
 	if !s.affiliateService.IsEnabled(ctx) {
-		return
+		return nil
 	}
-	rebate, err := s.affiliateService.AccrueInviteRebate(ctx, userID, amount)
+	rebate, err := s.affiliateService.AccrueInviteRebateForRedeem(ctx, userID, amount, redeemCodeID)
 	if err != nil {
 		logger.LegacyPrintf("service.redeem", "[Redeem] affiliate rebate failed for user %d amount %.2f: %v", userID, amount, err)
-		return
+		return err
 	}
 	if rebate > 0 {
 		logger.LegacyPrintf("service.redeem", "[Redeem] affiliate rebate accrued %.8f for inviter of user %d", rebate, userID)
 	}
+	return nil
 }
 
 // GetByID 根据ID获取兑换码

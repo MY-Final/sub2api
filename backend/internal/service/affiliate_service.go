@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"math"
 	"strings"
 	"time"
@@ -22,6 +23,8 @@ var (
 
 	ErrAffiliateQuotaInsufficient     = infraerrors.BadRequest("AFFILIATE_QUOTA_INSUFFICIENT", "insufficient available affiliate quota")
 	ErrAffiliateWithdrawAmountInvalid = infraerrors.BadRequest("AFFILIATE_WITHDRAW_AMOUNT_INVALID", "invalid offline withdrawal amount")
+	ErrAffiliateRebateNotFound        = infraerrors.NotFound("AFFILIATE_REBATE_NOT_FOUND", "affiliate rebate not found")
+	ErrAffiliateReverseReasonRequired = infraerrors.BadRequest("AFFILIATE_REVERSE_REASON_REQUIRED", "reverse reason is required")
 )
 
 const (
@@ -71,6 +74,7 @@ type AffiliateSummary struct {
 	AffCount             int       `json:"aff_count"`
 	AffQuota             float64   `json:"aff_quota"`
 	AffFrozenQuota       float64   `json:"aff_frozen_quota"`
+	AffDebtQuota         float64   `json:"aff_debt_quota"`
 	AffHistoryQuota      float64   `json:"aff_history_quota"`
 	CreatedAt            time.Time `json:"created_at"`
 	UpdatedAt            time.Time `json:"updated_at"`
@@ -91,6 +95,7 @@ type AffiliateDetail struct {
 	AffCount        int     `json:"aff_count"`
 	AffQuota        float64 `json:"aff_quota"`
 	AffFrozenQuota  float64 `json:"aff_frozen_quota"`
+	AffDebtQuota    float64 `json:"aff_debt_quota"`
 	AffHistoryQuota float64 `json:"aff_history_quota"`
 	// EffectiveRebateRatePercent 是当前用户作为邀请人时实际生效的返利比例：
 	// 优先用户自己的专属比例（aff_rebate_rate_percent），否则回退到全局比例。
@@ -104,6 +109,10 @@ type AffiliateRepository interface {
 	GetAffiliateByCode(ctx context.Context, code string) (*AffiliateSummary, error)
 	BindInviter(ctx context.Context, userID, inviterID int64) (bool, error)
 	AccrueQuota(ctx context.Context, inviterID, inviteeUserID int64, amount float64, freezeHours int, sourceOrderID *int64) (bool, error)
+	AccrueRebate(ctx context.Context, params AffiliateAccrualParams) (bool, error)
+	ReverseRebate(ctx context.Context, params AffiliateReverseParams) (*AffiliateReverseResult, error)
+	GetAffiliateRebateByID(ctx context.Context, rebateID int64) (*AffiliateRebateSnapshot, error)
+	GetAffiliateRebateBySourceKey(ctx context.Context, sourceKey string) (*AffiliateRebateSnapshot, error)
 	GetAccruedRebateFromInvitee(ctx context.Context, inviterID, inviteeUserID int64) (float64, error)
 	ThawFrozenQuota(ctx context.Context, userID int64) (float64, error)
 	TransferQuotaToBalance(ctx context.Context, userID int64) (float64, float64, error)
@@ -141,13 +150,16 @@ type AffiliateAdminEntry struct {
 }
 
 type AffiliateRecordFilter struct {
-	Search   string
-	Page     int
-	PageSize int
-	StartAt  *time.Time
-	EndAt    *time.Time
-	SortBy   string
-	SortDesc bool
+	Search     string
+	Page       int
+	PageSize   int
+	StartAt    *time.Time
+	EndAt      *time.Time
+	SortBy     string
+	SortDesc   bool
+	SourceType string
+	Status     string
+	InviterID  *int64
 }
 
 type AffiliateInviteRecord struct {
@@ -164,22 +176,83 @@ type AffiliateInviteRecord struct {
 
 // AffiliateRebateRecord 是一笔返利入账流水。非订单来源（兑换码、管理员充值）
 // 的流水没有订单信息，OrderID/OrderAmount/PayAmount 为 nil；被邀请人账号被删除时
-// InviteeID 为 nil。
+// InviteeID 为 nil。source_type 为 legacy 时表示升级前未关联来源的流水。
 type AffiliateRebateRecord struct {
-	OrderID         *int64    `json:"order_id"`
-	OutTradeNo      string    `json:"out_trade_no"`
-	InviterID       int64     `json:"inviter_id"`
-	InviterEmail    string    `json:"inviter_email"`
-	InviterUsername string    `json:"inviter_username"`
-	InviteeID       *int64    `json:"invitee_id"`
-	InviteeEmail    string    `json:"invitee_email"`
-	InviteeUsername string    `json:"invitee_username"`
-	OrderAmount     *float64  `json:"order_amount"`
-	PayAmount       *float64  `json:"pay_amount"`
-	RebateAmount    float64   `json:"rebate_amount"`
-	PaymentType     string    `json:"payment_type"`
-	OrderStatus     string    `json:"order_status"`
-	CreatedAt       time.Time `json:"created_at"`
+	RebateID        *int64     `json:"rebate_id"`
+	SourceType      string     `json:"source_type"`
+	SourceID        *int64     `json:"source_id"`
+	SourceKey       string     `json:"source_key"`
+	BaseAmount      float64    `json:"base_amount"`
+	RatePercent     float64    `json:"rate_percent"`
+	OrderID         *int64     `json:"order_id"`
+	OutTradeNo      string     `json:"out_trade_no"`
+	InviterID       int64      `json:"inviter_id"`
+	InviterEmail    string     `json:"inviter_email"`
+	InviterUsername string     `json:"inviter_username"`
+	InviteeID       *int64     `json:"invitee_id"`
+	InviteeEmail    string     `json:"invitee_email"`
+	InviteeUsername string     `json:"invitee_username"`
+	OrderAmount     *float64   `json:"order_amount"`
+	PayAmount       *float64   `json:"pay_amount"`
+	RebateAmount    float64    `json:"rebate_amount"`
+	ReversedAmount  float64    `json:"reversed_amount"`
+	Status          string     `json:"status"`
+	ReversedAt      *time.Time `json:"reversed_at"`
+	ReverseReason   string     `json:"reverse_reason"`
+	PaymentType     string     `json:"payment_type"`
+	OrderStatus     string     `json:"order_status"`
+	CreatedAt       time.Time  `json:"created_at"`
+}
+
+type AffiliateAccrualParams struct {
+	InviterID    int64
+	InviteeID    int64
+	SourceType   string
+	SourceID     *int64
+	SourceKey    string
+	BaseAmount   float64
+	RatePercent  float64
+	RebateAmount float64
+	FreezeHours  int
+}
+
+type AffiliateReverseParams struct {
+	RebateID    int64
+	TargetTotal float64
+	Reason      string
+	OperatorID  int64
+}
+
+type AffiliateRebateSnapshot struct {
+	ID             int64
+	InviterID      int64
+	InviteeID      *int64
+	SourceType     string
+	SourceKey      string
+	BaseAmount     float64
+	RatePercent    float64
+	RebateAmount   float64
+	ReversedAmount float64
+	Status         string
+}
+
+type AffiliateReverseResult struct {
+	RebateID          int64      `json:"rebate_id"`
+	Status            string     `json:"status"`
+	RebateAmount      float64    `json:"rebate_amount"`
+	ReversedDelta     float64    `json:"reversed_delta"`
+	ReversedTotal     float64    `json:"reversed_total"`
+	RemainingAmount   float64    `json:"remaining_amount"`
+	DeductedFrozen    float64    `json:"deducted_frozen"`
+	DeductedAvailable float64    `json:"deducted_available"`
+	DeductedBalance   float64    `json:"deducted_balance"`
+	AddedDebt         float64    `json:"added_debt"`
+	Replayed          bool       `json:"replayed"`
+	AvailableAfter    float64    `json:"available_after"`
+	FrozenAfter       float64    `json:"frozen_after"`
+	DebtAfter         float64    `json:"debt_after"`
+	BalanceAfter      float64    `json:"balance_after"`
+	ReversedAt        *time.Time `json:"reversed_at,omitempty"`
 }
 
 // AffiliateTransferRecord 是一笔返利额度流出：Action 为 transfer（用户转入余额）
@@ -225,6 +298,9 @@ type AffiliateUserOverview struct {
 	InvitedCount        int     `json:"invited_count"`
 	RebatedInviteeCount int     `json:"rebated_invitee_count"`
 	AvailableQuota      float64 `json:"available_quota"`
+	FrozenQuota         float64 `json:"frozen_quota"`
+	Balance             float64 `json:"balance"`
+	DebtQuota           float64 `json:"debt_quota"`
 	HistoryQuota        float64 `json:"history_quota"`
 }
 
@@ -284,6 +360,7 @@ func (s *AffiliateService) GetAffiliateDetail(ctx context.Context, userID int64)
 		AffCount:                   summary.AffCount,
 		AffQuota:                   summary.AffQuota,
 		AffFrozenQuota:             summary.AffFrozenQuota,
+		AffDebtQuota:               summary.AffDebtQuota,
 		AffHistoryQuota:            summary.AffHistoryQuota,
 		EffectiveRebateRatePercent: s.resolveRebateRatePercent(ctx, summary),
 		Invitees:                   invitees,
@@ -336,10 +413,55 @@ func (s *AffiliateService) BindInviterByCode(ctx context.Context, userID int64, 
 }
 
 func (s *AffiliateService) AccrueInviteRebate(ctx context.Context, inviteeUserID int64, baseRechargeAmount float64) (float64, error) {
-	return s.AccrueInviteRebateForOrder(ctx, inviteeUserID, baseRechargeAmount, nil)
+	return s.accrueInviteRebate(ctx, inviteeUserID, baseRechargeAmount, "", 0, "")
 }
 
 func (s *AffiliateService) AccrueInviteRebateForOrder(ctx context.Context, inviteeUserID int64, baseRechargeAmount float64, sourceOrderID *int64) (float64, error) {
+	if sourceOrderID == nil || *sourceOrderID <= 0 {
+		return s.accrueInviteRebate(ctx, inviteeUserID, baseRechargeAmount, "", 0, "")
+	}
+	return s.accrueInviteRebate(
+		ctx,
+		inviteeUserID,
+		baseRechargeAmount,
+		"topup",
+		*sourceOrderID,
+		fmt.Sprintf("topup:%d", *sourceOrderID),
+	)
+}
+
+func (s *AffiliateService) AccrueInviteRebateForRedeem(ctx context.Context, inviteeUserID int64, baseRechargeAmount float64, redeemCodeID int64) (float64, error) {
+	if redeemCodeID <= 0 {
+		return 0, nil
+	}
+	return s.accrueInviteRebate(
+		ctx,
+		inviteeUserID,
+		baseRechargeAmount,
+		"redeem",
+		redeemCodeID,
+		fmt.Sprintf("redeem:%d", redeemCodeID),
+	)
+}
+
+func (s *AffiliateService) AccrueInviteRebateForAdminCredit(ctx context.Context, inviteeUserID int64, baseRechargeAmount float64, adjustmentID int64) (float64, error) {
+	if adjustmentID <= 0 {
+		return 0, nil
+	}
+	if s.settingService != nil && !s.settingService.IsAffiliateAdminRechargeEnabled(ctx) {
+		return 0, nil
+	}
+	return s.accrueInviteRebate(
+		ctx,
+		inviteeUserID,
+		baseRechargeAmount,
+		"admin_credit",
+		adjustmentID,
+		fmt.Sprintf("admin_credit:%d", adjustmentID),
+	)
+}
+
+func (s *AffiliateService) accrueInviteRebate(ctx context.Context, inviteeUserID int64, baseRechargeAmount float64, sourceType string, sourceID int64, sourceKey string) (float64, error) {
 	if s == nil || s.repo == nil {
 		return 0, nil
 	}
@@ -400,7 +522,32 @@ func (s *AffiliateService) AccrueInviteRebateForOrder(ctx context.Context, invit
 		freezeHours = s.settingService.GetAffiliateRebateFreezeHours(ctx)
 	}
 
-	applied, err := s.repo.AccrueQuota(ctx, *inviteeSummary.InviterID, inviteeUserID, rebate, freezeHours, sourceOrderID)
+	if sourceType == "" || sourceKey == "" {
+		applied, err := s.repo.AccrueQuota(ctx, *inviteeSummary.InviterID, inviteeUserID, rebate, freezeHours, nil)
+		if err != nil {
+			return 0, err
+		}
+		if !applied {
+			return 0, nil
+		}
+		return rebate, nil
+	}
+
+	var sourceIDPtr *int64
+	if sourceID > 0 {
+		sourceIDPtr = &sourceID
+	}
+	applied, err := s.repo.AccrueRebate(ctx, AffiliateAccrualParams{
+		InviterID:    *inviteeSummary.InviterID,
+		InviteeID:    inviteeUserID,
+		SourceType:   sourceType,
+		SourceID:     sourceIDPtr,
+		SourceKey:    sourceKey,
+		BaseAmount:   baseRechargeAmount,
+		RatePercent:  rebateRatePercent,
+		RebateAmount: rebate,
+		FreezeHours:  freezeHours,
+	})
 	if err != nil {
 		return 0, err
 	}
@@ -642,6 +789,93 @@ func (s *AffiliateService) AdminListRebateRecords(ctx context.Context, filter Af
 	return s.repo.ListAffiliateRebateRecords(ctx, normalizeAffiliateRecordFilter(filter))
 }
 
+func (s *AffiliateService) UserListRebateRecords(ctx context.Context, userID int64, filter AffiliateRecordFilter) ([]AffiliateRebateRecord, int64, error) {
+	if userID <= 0 {
+		return nil, 0, infraerrors.BadRequest("INVALID_USER", "invalid user")
+	}
+	if s == nil || s.repo == nil {
+		return nil, 0, infraerrors.ServiceUnavailable("SERVICE_UNAVAILABLE", "affiliate service unavailable")
+	}
+	filter.InviterID = &userID
+	return s.repo.ListAffiliateRebateRecords(ctx, normalizeAffiliateRecordFilter(filter))
+}
+
+func (s *AffiliateService) AdminReverseRebate(ctx context.Context, rebateID int64, reason string, operatorID int64) (*AffiliateReverseResult, error) {
+	if rebateID <= 0 {
+		return nil, ErrAffiliateRebateNotFound
+	}
+	if s == nil || s.repo == nil {
+		return nil, infraerrors.ServiceUnavailable("SERVICE_UNAVAILABLE", "affiliate service unavailable")
+	}
+	reason = strings.TrimSpace(reason)
+	if reason == "" {
+		return nil, ErrAffiliateReverseReasonRequired
+	}
+	rebate, err := s.repo.GetAffiliateRebateByID(ctx, rebateID)
+	if err != nil {
+		return nil, err
+	}
+	result, err := s.repo.ReverseRebate(ctx, AffiliateReverseParams{
+		RebateID:    rebateID,
+		TargetTotal: rebate.RebateAmount,
+		Reason:      reason,
+		OperatorID:  operatorID,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if result.ReversedDelta > 0 && !result.Replayed {
+		s.invalidateAffiliateCaches(ctx, rebate.InviterID)
+	}
+	return result, nil
+}
+
+func (s *AffiliateService) ReverseRebateForOrderRefund(ctx context.Context, orderID int64, cumulativeRefund, orderBaseAmount float64, operatorID int64) (float64, error) {
+	if s == nil || s.repo == nil || orderID <= 0 || cumulativeRefund <= 0 {
+		return 0, nil
+	}
+	rebate, err := s.repo.GetAffiliateRebateBySourceKey(ctx, fmt.Sprintf("topup:%d", orderID))
+	if errors.Is(err, ErrAffiliateRebateNotFound) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	if orderBaseAmount <= 0 {
+		orderBaseAmount = rebate.BaseAmount
+	}
+	if orderBaseAmount <= 0 {
+		return 0, nil
+	}
+	ratio := cumulativeRefund / orderBaseAmount
+	if ratio <= 0 {
+		return 0, nil
+	}
+	if ratio > 1 {
+		ratio = 1
+	}
+	target := roundTo(rebate.RebateAmount*ratio, 8)
+	if target > rebate.RebateAmount {
+		target = rebate.RebateAmount
+	}
+	if target <= rebate.ReversedAmount {
+		return 0, nil
+	}
+	result, err := s.repo.ReverseRebate(ctx, AffiliateReverseParams{
+		RebateID:    rebate.ID,
+		TargetTotal: target,
+		Reason:      "payment refund",
+		OperatorID:  operatorID,
+	})
+	if err != nil {
+		return 0, err
+	}
+	if result.ReversedDelta > 0 && !result.Replayed {
+		s.invalidateAffiliateCaches(ctx, rebate.InviterID)
+	}
+	return result.ReversedDelta, nil
+}
+
 func (s *AffiliateService) AdminListTransferRecords(ctx context.Context, filter AffiliateRecordFilter) ([]AffiliateTransferRecord, int64, error) {
 	if s == nil || s.repo == nil {
 		return nil, 0, infraerrors.ServiceUnavailable("SERVICE_UNAVAILABLE", "affiliate service unavailable")
@@ -681,5 +915,7 @@ func normalizeAffiliateRecordFilter(filter AffiliateRecordFilter) AffiliateRecor
 	}
 	filter.Search = strings.TrimSpace(filter.Search)
 	filter.SortBy = strings.TrimSpace(filter.SortBy)
+	filter.SourceType = strings.TrimSpace(filter.SourceType)
+	filter.Status = strings.TrimSpace(filter.Status)
 	return filter
 }

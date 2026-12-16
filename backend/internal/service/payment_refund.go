@@ -897,7 +897,8 @@ func (s *PaymentService) markRefundOk(ctx context.Context, p *RefundPlan) (*Refu
 		return nil, fmt.Errorf("begin mark refund: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	result, err := s.markRefundOkTx(ctx, tx.Client(), p)
+	txCtx := dbent.NewTxContext(ctx, tx)
+	result, err := s.markRefundOkTx(txCtx, tx.Client(), p)
 	if err != nil {
 		return nil, err
 	}
@@ -922,6 +923,17 @@ func (s *PaymentService) markRefundOkTx(ctx context.Context, client *dbent.Clien
 		"balanceDeducted": p.BalanceToDeduct, "bonusDeducted": p.BonusToDeduct,
 	}); err != nil {
 		return nil, err
+	}
+	if s.affiliateService != nil && p.Order != nil && p.RefundAmount > 0 {
+		if _, err := s.affiliateService.ReverseRebateForOrderRefund(
+			ctx,
+			p.OrderID,
+			p.RefundAmount,
+			affiliateRebateBaseAmount(p.Order),
+			0,
+		); err != nil {
+			return nil, fmt.Errorf("reverse affiliate rebate for refund: %w", err)
+		}
 	}
 	return &RefundResult{Success: true, BalanceDeducted: p.BalanceToDeduct, BonusDeducted: p.BonusToDeduct, SubDaysDeducted: p.SubDaysToDeduct}, nil
 }
