@@ -98,6 +98,14 @@ export default {
       partialFailure: 'Updated {success} keys; {failed} failed',
       failureHint: 'These keys could not be updated. Adjust the settings and retry. Only failed keys will be retried.'
     },
+    bulkDelete: {
+      title: 'Delete API Keys',
+      action: 'Batch Delete',
+      confirm: 'Are you sure you want to delete the {count} selected keys? This action cannot be undone.',
+      success: 'Deleted {count} keys',
+      partialFailure: 'Deleted {success} keys; {failed} failed',
+      failed: 'Failed to delete keys'
+    },
     deleteKey: 'Delete API Key',
     deleteConfirmMessage: "Are you sure you want to delete '{name}'? This action cannot be undone.",
     id: 'ID',

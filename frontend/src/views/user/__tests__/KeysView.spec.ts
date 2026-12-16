@@ -9,6 +9,7 @@ import KeysView from '../KeysView.vue'
 const {
   listKeys,
   updateKey,
+  bulkDeleteKey,
   getPublicSettings,
   getDashboardApiKeysUsage,
   getAvailableGroups,
@@ -21,6 +22,7 @@ const {
 } = vi.hoisted(() => ({
   listKeys: vi.fn(),
   updateKey: vi.fn(),
+  bulkDeleteKey: vi.fn(),
   getPublicSettings: vi.fn(),
   getDashboardApiKeysUsage: vi.fn(),
   getAvailableGroups: vi.fn(),
@@ -63,6 +65,7 @@ vi.mock('@/api', () => ({
     list: listKeys,
     create: vi.fn(),
     update: updateKey,
+    bulkDelete: bulkDeleteKey,
     delete: vi.fn(),
     toggleStatus: vi.fn(),
   },
@@ -275,6 +278,7 @@ describe('user KeysView column settings', () => {
 
     listKeys.mockReset()
     updateKey.mockReset()
+    bulkDeleteKey.mockReset()
     vi.mocked(keysAPI.create).mockReset()
     getPublicSettings.mockReset()
     getDashboardApiKeysUsage.mockReset()
@@ -449,6 +453,50 @@ describe('user KeysView column settings', () => {
     await flushPromises()
     expect(listKeys).toHaveBeenCalledTimes(2)
     expect(table.props('selectedKeys')).toEqual([2])
+    wrapper.unmount()
+  })
+
+  it('batch deletes selected keys and keeps failed keys selected', async () => {
+    listKeys.mockResolvedValueOnce({
+      items: [createApiKey(), { ...createApiKey(), id: 2, name: 'Second' }],
+      total: 2, pages: 1
+    })
+    listKeys.mockResolvedValue({
+      items: [{ ...createApiKey(), id: 2, name: 'Second' }],
+      total: 1, pages: 1
+    })
+    bulkDeleteKey.mockResolvedValue({
+      succeededIds: [1],
+      failures: [{ id: 2, error: new Error('Forbidden') }],
+    })
+    const wrapper = await mountView()
+    const table = wrapper.findComponent({ name: 'DataTable' })
+    table.vm.$emit('update:selectedKeys', [1, 2])
+    await nextTick()
+    await wrapper.get('[data-test="bulk-delete-keys"]').trigger('click')
+    const confirmation = wrapper.findAllComponents({ name: 'ConfirmDialog' })
+      .find((dialog) => dialog.props('title') === 'keys.bulkDelete.title')!
+    expect(confirmation.props('message')).toContain('keys.bulkDelete.confirm')
+    confirmation.vm.$emit('confirm')
+    await flushPromises()
+    expect(bulkDeleteKey).toHaveBeenCalledWith([1, 2])
+    expect(showError).toHaveBeenCalledWith('keys.bulkDelete.partialFailure')
+    expect(table.props('selectedKeys')).toEqual([2])
+    wrapper.unmount()
+  })
+
+  it('does not batch delete when the confirmation is cancelled', async () => {
+    const wrapper = await mountView()
+    const table = wrapper.findComponent({ name: 'DataTable' })
+    table.vm.$emit('update:selectedKeys', [1])
+    await nextTick()
+    await wrapper.get('[data-test="bulk-delete-keys"]').trigger('click')
+    const confirmation = wrapper.findAllComponents({ name: 'ConfirmDialog' })
+      .find((dialog) => dialog.props('title') === 'keys.bulkDelete.title')!
+    confirmation.vm.$emit('cancel')
+    await flushPromises()
+    expect(bulkDeleteKey).not.toHaveBeenCalled()
+    expect(table.props('selectedKeys')).toEqual([1])
     wrapper.unmount()
   })
 

@@ -40,6 +40,15 @@
             >
               {{ t('keys.bulkEdit.title') }}
             </button>
+            <button
+              class="btn btn-secondary btn-sm !px-2 !py-1 text-xs text-red-600 shadow-none hover:text-red-700 dark:text-red-400"
+              :disabled="loading || bulkDeleting"
+              data-test="bulk-delete-keys"
+              @click="bulkDeleteIds = [...selectedIds]"
+            >
+              <Icon name="trash" size="sm" />
+              {{ t('keys.bulkDelete.action') }}
+            </button>
             <button class="btn btn-secondary btn-sm" @click="selectedIds = []">
               {{ t('keys.bulkEdit.clearSelection') }}
             </button>
@@ -1044,6 +1053,17 @@
       @updated="handleBulkUpdated"
     />
 
+    <ConfirmDialog
+      :show="bulkDeleteIds.length > 0"
+      :title="t('keys.bulkDelete.title')"
+      :message="t('keys.bulkDelete.confirm', { count: bulkDeleteIds.length })"
+      :confirm-text="t('common.delete')"
+      :cancel-text="t('common.cancel')"
+      danger
+      @confirm="handleBulkDelete"
+      @cancel="bulkDeleteIds = []"
+    />
+
     <!-- Delete Confirmation Dialog -->
     <ConfirmDialog
       :show="showDeleteDialog"
@@ -1361,6 +1381,8 @@ const columns = computed<Column[]>(() =>
 const apiKeys = ref<ApiKey[]>([])
 const selectedIds = ref<number[]>([])
 const showBulkEditModal = ref(false)
+const bulkDeleteIds = ref<number[]>([])
+const bulkDeleting = ref(false)
 const selectedApiKeys = computed(() => apiKeys.value.filter((key) => selectedIds.value.includes(key.id)))
 
 const handleSelectionChange = (ids: Array<string | number>) => {
@@ -1372,6 +1394,39 @@ const handleBulkUpdated = (succeededIds: number[]) => {
   const succeeded = new Set(succeededIds)
   selectedIds.value = selectedIds.value.filter((id) => !succeeded.has(id))
   loadApiKeys()
+}
+
+const handleBulkDelete = async () => {
+  const ids = [...bulkDeleteIds.value]
+  if (!ids.length || bulkDeleting.value) return
+  bulkDeleteIds.value = []
+  bulkDeleting.value = true
+  try {
+    const result = await keysAPI.bulkDelete(ids)
+    const succeeded = new Set(result.succeededIds)
+    selectedIds.value = selectedIds.value.filter((id) => !succeeded.has(id))
+    if (
+      result.succeededIds.length > 0 &&
+      pagination.value.page > 1 &&
+      apiKeys.value.length > 0 &&
+      apiKeys.value.every((key) => succeeded.has(key.id))
+    ) {
+      pagination.value.page -= 1
+    }
+    if (result.failures.length > 0) {
+      appStore.showError(t('keys.bulkDelete.partialFailure', {
+        success: result.succeededIds.length,
+        failed: result.failures.length,
+      }))
+    } else if (result.succeededIds.length > 0) {
+      appStore.showSuccess(t('keys.bulkDelete.success', { count: result.succeededIds.length }))
+    }
+    await loadApiKeys()
+  } catch (error: any) {
+    appStore.showError(error?.message || t('keys.bulkDelete.failed'))
+  } finally {
+    bulkDeleting.value = false
+  }
 }
 
 const groups = ref<Group[]>([])
