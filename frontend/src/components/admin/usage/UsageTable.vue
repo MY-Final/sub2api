@@ -261,12 +261,25 @@
               <span class="text-gray-400 dark:text-gray-500">{{ t('usage.latencyFirstToken') }}</span>
               <span v-if="row.first_token_ms != null" class="font-medium tabular-nums" :class="LATENCY_TEXT_CLASSES[firstTokenSeverity(row.first_token_ms)]">{{ formatDuration(row.first_token_ms) }}</span>
               <span v-else class="text-gray-400 dark:text-gray-500">-</span>
+              <span data-testid="latency-breakdown" class="col-span-2 text-gray-400 dark:text-gray-500">
+                {{ t('usage.latencyUpload') }} {{ formatDuration(row.upload_ms) }} · {{ t('usage.latencySite') }} {{ formatDuration(row.site_ms) }} · {{ t('usage.latencyUpstream') }} {{ formatDuration(row.upstream_ms) }}
+              </span>
               <span class="text-gray-400 dark:text-gray-500">{{ t('usage.latencyDuration') }}</span>
               <span class="font-medium tabular-nums" :class="LATENCY_TEXT_CLASSES[durationSeverity(row.duration_ms ?? 0)]">{{ formatDuration(row.duration_ms) }}</span>
               <span class="text-gray-400 dark:text-gray-500" :title="t('usage.outputTpsHint')">{{ t('usage.outputTps') }}</span>
               <span data-testid="output-tps" class="font-medium tabular-nums text-gray-700 dark:text-gray-300">{{ formatUsageOutputRate(row) }}</span>
             </div>
           </div>
+        </template>
+
+        <template #cell-cache_rate="{ row }">
+          <span
+            v-if="formatUsageCacheRate(row)"
+            data-testid="cache-rate"
+            class="font-medium tabular-nums text-emerald-600 dark:text-emerald-400"
+            :title="cacheRateTitle(row)"
+          >{{ formatUsageCacheRate(row) }}</span>
+          <span v-else data-testid="cache-rate" class="text-gray-400 dark:text-gray-500">-</span>
         </template>
 
         <template #cell-created_at="{ value }">
@@ -570,6 +583,7 @@ import { formatCacheTokens, formatMultiplier } from '@/utils/formatters'
 import { formatTokenPricePerMillion } from '@/utils/usagePricing'
 import { getUsageServiceTierLabel } from '@/utils/usageServiceTier'
 import { resolveUsageRequestType } from '@/utils/usageRequestType'
+import { formatUsageCacheRate, usageCacheRateParts } from '@/utils/usageCacheRate'
 import {
   LATENCY_BAR_CLASSES,
   LATENCY_BAR_FROM_CLASSES,
@@ -653,6 +667,16 @@ const showUpstreamEndpoint = props.showUpstreamEndpoint
 const ipGeoBatchLoading = ref(false)
 
 const showIpGeoToolbar = computed(() => props.columns.some((col) => col.key === 'ip_address'))
+
+const cacheRateTitle = (row: AdminUsageLog): string | undefined => {
+  const parts = usageCacheRateParts(row)
+  if (!parts) return undefined
+  return t('usage.latencyCacheRateHint', {
+    input: parts.input.toLocaleString(),
+    read: parts.read.toLocaleString(),
+    write: parts.write.toLocaleString(),
+  })
+}
 
 const hasReasoningEffortMapping = (row: AdminUsageLog): boolean => {
   const requested = row.reasoning_effort?.trim() || ''

@@ -245,6 +245,7 @@ import { getPersistedPageSize } from '@/composables/usePersistedPageSize'
 import { formatReasoningEffort } from '@/utils/format'
 import { getBillingModeLabel, getDisplayBillingMode as resolveDisplayBillingMode } from '@/utils/billingMode'
 import { resolveUsageRequestType, requestTypeToLegacyStream } from '@/utils/usageRequestType'
+import { formatUsageCacheRate } from '@/utils/usageCacheRate'
 import type {
   ApiKey,
   EndpointStat,
@@ -698,6 +699,10 @@ const exportToCSV = async () => {
       'Original Cost',
       'First Token (ms)',
       'Duration (ms)',
+      'Upload (ms)',
+      'Site (ms)',
+      'Upstream (ms)',
+      'Cache Rate',
       ...(hasBalanceCosts ? ['Paid Credit Used', 'Bonus Credit Used'] : []),
     ]
     const rows = allLogs.map((log) => [
@@ -718,6 +723,10 @@ const exportToCSV = async () => {
       log.total_cost.toFixed(8),
       log.first_token_ms ?? '',
       log.duration_ms ?? '',
+      log.upload_ms ?? '',
+      log.site_ms ?? '',
+      log.upstream_ms ?? '',
+      formatUsageCacheRate(log) ?? '',
       ...(hasBalanceCosts ? [log.paid_cost?.toFixed(8) ?? '', log.bonus_cost?.toFixed(8) ?? ''] : []),
     ].map(escapeCSVValue))
     const csvContent = [
@@ -754,6 +763,7 @@ const allColumns = computed<Column[]>(() => [
   { key: 'stream', label: t('usage.type'), sortable: false },
   { key: 'billing_mode', label: t('admin.usage.billingMode'), sortable: false },
   { key: 'tokens', label: t('usage.tokens'), sortable: false },
+  { key: 'cache_rate', label: t('usage.latencyCacheRate'), sortable: false },
   { key: 'cost', label: t('usage.cost'), sortable: false },
   { key: 'latency', label: t('usage.latency'), sortable: false },
   { key: 'created_at', label: t('usage.time'), sortable: true },

@@ -34,6 +34,13 @@ const localizedMessages: Record<'en' | 'zh', Record<string, string>> = {
 
 const messages: Record<string, string> = {
   'usage.outputTps': 'Output TPS',
+  'usage.latencyUpload': 'Upload',
+  'usage.latencySite': 'Site',
+  'usage.latencyUpstream': 'Upstream',
+  'usage.latencyCacheRate': 'Cache Rate',
+  'usage.latencyCacheRateHint': 'Cache rate = cache read {read} ÷ (input {input} + cache read {read} + cache write {write}).',
+  'usage.latencyFirstToken': 'First',
+  'usage.latencyDuration': 'Total',
   'admin.usage.userDeletedBadge': 'Deleted',
   'usage.costDetails': 'Cost Breakdown',
   'admin.usage.inputCost': 'Input Cost',
@@ -108,6 +115,7 @@ const DataTableStub = {
         <slot name="cell-billing_mode" :row="row" />
         <slot name="cell-tokens" :row="row" />
         <slot name="cell-latency" :row="row" />
+        <slot name="cell-cache_rate" :row="row" />
         <slot name="cell-cost" :row="row" />
         <slot name="cell-request_id" :row="row" />
         <slot name="cell-upstream_request_id" :row="row" />
@@ -171,12 +179,39 @@ describe('admin UsageTable tooltip', () => {
       props: {
         data: [row, { ...row, request_id: 'no-duration', duration_ms: null }, { ...row, request_id: 'image', image_count: 1 }],
         loading: false,
-        columns: [{ key: 'latency', label: 'Latency' }],
+        columns: [{ key: 'latency', label: 'Latency' }, { key: 'cache_rate', label: 'Cache Rate' }],
       },
       global: { stubs: { DataTable: DataTableStub, EmptyState: true, Icon: true, Teleport: true } },
     })
     expect(wrapper.findAll('[data-testid="output-tps"]').map(cell => cell.text())).toEqual(['50.0 tok/s', '—', '—'])
     expect(wrapper.text()).toContain('Output TPS')
+  })
+
+  it('shows upload/site/upstream breakdown and cache rate', () => {
+    const row = {
+      ...baseImageRow,
+      image_count: 0,
+      billing_mode: 'token',
+      input_tokens: 100,
+      cache_read_tokens: 300,
+      cache_creation_tokens: 0,
+      upload_ms: 12,
+      site_ms: 43,
+      upstream_ms: 2310,
+      duration_ms: 2400,
+    }
+    const wrapper = mount(UsageTable, {
+      props: {
+        data: [row, { ...row, request_id: 'no-breakdown', upload_ms: null, site_ms: null, upstream_ms: null }],
+        loading: false,
+        columns: [{ key: 'latency', label: 'Latency' }],
+      },
+      global: { stubs: { DataTable: DataTableStub, EmptyState: true, Icon: true, Teleport: true } },
+    })
+    const breakdown = wrapper.findAll('[data-testid="latency-breakdown"]').map(cell => cell.text())
+    expect(breakdown[0]).toBe('Upload 12ms · Site 43ms · Upstream 2.31s')
+    expect(breakdown[1]).toBe('Upload - · Site - · Upstream -')
+    expect(wrapper.findAll('[data-testid="cache-rate"]').map(cell => cell.text())).toEqual(['75.0%', '75.0%'])
   })
 
   beforeEach(() => {
