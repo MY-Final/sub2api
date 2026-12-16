@@ -157,8 +157,9 @@ export default {
           },
         },
       },
-      emailTabDisabledTitle: '邮箱验证未启用',
-      emailTabDisabledHint: '请在「安全与认证」选项卡中启用邮箱验证后，再配置 SMTP 设置。',
+      emailCenterHintTitle: '邮件传输与模板已迁移',
+      emailCenterHint: 'SMTP、Resend、用途分流与邮件模板统一在邮件中心管理；此选项卡仅保留通知触发开关。',
+      goToEmailCenter: '前往邮件中心',
       registration: {
         title: '注册设置',
         description: '控制用户注册和验证',
@@ -1002,7 +1003,7 @@ export default {
       },
       smtp: {
         title: 'SMTP 设置',
-        description: '配置用于发送验证码的邮件服务',
+        description: '配置用于发送验证码、通知与用途分流邮件的 SMTP 传输',
         testConnection: '测试连接',
         testing: '测试中...',
         host: 'SMTP 主机',

@@ -157,8 +157,9 @@ export default {
           },
         },
       },
-      emailTabDisabledTitle: 'Email Verification Not Enabled',
-      emailTabDisabledHint: 'Enable email verification in the Security tab to configure SMTP settings.',
+      emailCenterHintTitle: 'Email Delivery and Templates Moved',
+      emailCenterHint: 'SMTP, Resend, purpose routing and email templates are managed in the Email Center. This tab keeps notification trigger switches only.',
+      goToEmailCenter: 'Open Email Center',
       registration: {
         title: 'Registration Settings',
         description: 'Control user registration and verification',
@@ -1007,7 +1008,7 @@ export default {
       },
       smtp: {
         title: 'SMTP Settings',
-        description: 'Configure email sending for verification codes',
+        description: 'Configure the SMTP transport for verification codes, notifications and routed emails',
         testConnection: 'Test Connection',
         testing: 'Testing...',
         host: 'SMTP Host',

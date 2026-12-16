@@ -2,6 +2,8 @@
 import { ref } from 'vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import EmailTemplateEditor from './components/EmailTemplateEditor.vue'
+import NotificationTemplateEditor from './components/NotificationTemplateEditor.vue'
+import EmailSmtpPanel from './components/EmailSmtpPanel.vue'
 import EmailRoutingPanel from './components/EmailRoutingPanel.vue'
 import EmailResendPanel from './components/EmailResendPanel.vue'
 import EmailStatisticsPanel from './components/EmailStatisticsPanel.vue'
@@ -22,7 +24,7 @@ const activeTab = ref<EmailCenterTab>('templates')
             邮件中心
           </h1>
           <p class="mt-2 max-w-3xl text-sm text-gray-500 dark:text-dark-300">
-            管理可配置邮件模板与全局布局，配置用途分流、Resend 传输与配额，并查看发送统计。
+            管理邮件模板与全局布局，配置 SMTP 与 Resend 传输、用途分流与配额，并查看发送统计。
           </p>
         </div>
       </header>
@@ -43,6 +45,8 @@ const activeTab = ref<EmailCenterTab>('templates')
       </div>
 
       <EmailTemplateEditor v-if="activeTab === 'templates'" />
+      <NotificationTemplateEditor v-else-if="activeTab === 'notificationTemplates'" />
+      <EmailSmtpPanel v-else-if="activeTab === 'smtp'" />
       <EmailRoutingPanel v-else-if="activeTab === 'routing'" />
       <EmailResendPanel v-else-if="activeTab === 'resend'" />
       <EmailStatisticsPanel v-else />

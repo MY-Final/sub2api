@@ -11,7 +11,13 @@ export const EMAIL_TEMPLATE_KEYS = [
 ] as const
 
 export type EmailTemplateKey = (typeof EMAIL_TEMPLATE_KEYS)[number]
-export type EmailCenterTab = 'templates' | 'routing' | 'resend' | 'statistics'
+export type EmailCenterTab =
+  | 'templates'
+  | 'notificationTemplates'
+  | 'smtp'
+  | 'routing'
+  | 'resend'
+  | 'statistics'
 export type EmailPreviewLocale = 'zh' | 'en'
 
 export const EMAIL_LOCALES: Array<{ value: EmailPreviewLocale; label: string }> = [
@@ -42,6 +48,8 @@ export const EMAIL_PURPOSES: Array<{ key: string; label: string; description: st
 
 export const EMAIL_CENTER_TABS: Array<{ id: EmailCenterTab; label: string }> = [
   { id: 'templates', label: '模板与布局' },
+  { id: 'notificationTemplates', label: '通知模板' },
+  { id: 'smtp', label: 'SMTP 配置' },
   { id: 'routing', label: '用途分流' },
   { id: 'resend', label: 'Resend 配置' },
   { id: 'statistics', label: '发送统计' },
