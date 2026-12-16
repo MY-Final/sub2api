@@ -500,6 +500,22 @@ describe('user KeysView column settings', () => {
     wrapper.unmount()
   })
 
+  it('copies selected keys as name and key lines', async () => {
+    listKeys.mockResolvedValueOnce({
+      items: [createApiKey(), { ...createApiKey(), id: 2, name: 'Second', key: 'sk-second' }],
+      total: 2, pages: 1
+    })
+    copyToClipboard.mockResolvedValue(true)
+    const wrapper = await mountView()
+    const table = wrapper.findComponent({ name: 'DataTable' })
+    table.vm.$emit('update:selectedKeys', [1, 2])
+    await nextTick()
+    await wrapper.get('[data-test="bulk-copy-keys"]').trigger('click')
+    await flushPromises()
+    expect(copyToClipboard).toHaveBeenCalledWith('test-key\tsk-test-key\nSecond\tsk-second', 'keys.bulkCopy.success')
+    wrapper.unmount()
+  })
+
   it('drops keys that are no longer visible after a refresh', async () => {
     const wrapper = await mountView()
     const table = wrapper.findComponent({ name: 'DataTable' })

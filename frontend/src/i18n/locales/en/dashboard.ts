@@ -86,6 +86,7 @@ export default {
     bulkEdit: {
       title: 'Bulk Edit',
       selectedCount: '{count} keys selected',
+      selectedUnit: 'API keys selected',
       selectKey: 'Select key {name}',
       clearSelection: 'Clear selection',
       hint: 'Check the fields to update. Unchecked fields keep their current values.',
@@ -105,6 +106,11 @@ export default {
       success: 'Deleted {count} keys',
       partialFailure: 'Deleted {success} keys; {failed} failed',
       failed: 'Failed to delete keys'
+    },
+    bulkCopy: {
+      action: 'Copy selected keys',
+      success: 'Copied {count} key(s)',
+      failed: 'Failed to copy keys'
     },
     deleteKey: 'Delete API Key',
     deleteConfirmMessage: "Are you sure you want to delete '{name}'? This action cannot be undone.",

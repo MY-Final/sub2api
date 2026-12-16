@@ -86,6 +86,7 @@ export default {
     bulkEdit: {
       title: '批量编辑',
       selectedCount: '已选择 {count} 个密钥',
+      selectedUnit: 'API 密钥已选择',
       selectKey: '选择密钥 {name}',
       clearSelection: '取消选择',
       hint: '勾选需要修改的字段，未勾选的字段保持原值。',
@@ -105,6 +106,11 @@ export default {
       success: '已删除 {count} 个密钥',
       partialFailure: '已删除 {success} 个密钥，{failed} 个失败',
       failed: '批量删除失败'
+    },
+    bulkCopy: {
+      action: '复制所选密钥',
+      success: '已复制 {count} 个密钥',
+      failed: '复制密钥失败'
     },
     deleteKey: '删除密钥',
     deleteConfirmMessage: "确定要删除 '{name}' 吗？此操作无法撤销。",
