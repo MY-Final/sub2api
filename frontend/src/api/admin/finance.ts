@@ -6,6 +6,10 @@ import {
 import type {
   CreateManualCreditRequest,
   FinanceMutationResult,
+  LedgerDailyUsagePage,
+  LedgerListParams,
+  LedgerSummary,
+  LedgerTransactionPage,
   ManualCredit,
   ManualCreditDetail,
   ManualCreditExportResult,
@@ -13,6 +17,7 @@ import type {
   ManualCreditListResponse,
   ReverseManualCreditRequest,
 } from '@/types/finance'
+import { cleanLedgerListParams } from '@/utils/ledger'
 
 function cleanListParams(
   params: ManualCreditListParams,
@@ -117,12 +122,45 @@ export async function exportManualCredits(
   }
 }
 
+export async function getLedgerSummary(
+  params: LedgerListParams = {},
+): Promise<LedgerSummary> {
+  const { data } = await apiClient.get<LedgerSummary>(
+    '/admin/finance/ledger/summary',
+    { params: cleanLedgerListParams(params, false) },
+  )
+  return data
+}
+
+export async function listLedgerDailyUsage(
+  params: LedgerListParams = {},
+): Promise<LedgerDailyUsagePage> {
+  const { data } = await apiClient.get<LedgerDailyUsagePage>(
+    '/admin/finance/ledger/daily',
+    { params: cleanLedgerListParams(params, true) },
+  )
+  return data
+}
+
+export async function listLedgerTransactions(
+  params: LedgerListParams = {},
+): Promise<LedgerTransactionPage> {
+  const { data } = await apiClient.get<LedgerTransactionPage>(
+    '/admin/finance/ledger/transactions',
+    { params: cleanLedgerListParams(params, true) },
+  )
+  return data
+}
+
 export const financeAPI = {
   listManualCredits,
   getManualCredit,
   createManualCredit,
   reverseManualCredit,
   exportManualCredits,
+  getLedgerSummary,
+  listLedgerDailyUsage,
+  listLedgerTransactions,
 }
 
 export default financeAPI

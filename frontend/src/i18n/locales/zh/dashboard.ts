@@ -1216,5 +1216,62 @@ export default {
     selectDateRange: '选择日期范围'
   },
 
+  ledger: {
+    title: '资金明细',
+    description: '查看账户余额与每笔资金变动',
+    cards: {
+      balance: '总余额',
+      paidBalance: '付费余额',
+      bonusBalance: '赠送余额',
+      frozenBalance: '冻结余额',
+      frozenSplit: '冻结付费 {paid} / 冻结赠送 {bonus}',
+    },
+    filters: {
+      startAt: '开始日期',
+      endAt: '结束日期',
+      operation: '操作类型',
+      allOperations: '全部操作',
+      today: '今日',
+      last7Days: '近 7 天',
+      last30Days: '近 30 天',
+      reset: '重置',
+      dateRangeInvalid: '开始日期不能晚于结束日期',
+    },
+    table: {
+      summary: '共 {total} 条记录',
+      columns: {
+        createdAt: '时间',
+        operation: '操作类型',
+        paidDelta: '付费变动',
+        bonusDelta: '赠送变动',
+        balanceAfter: '变动后余额',
+        balanceAfterHint: '付费 / 赠送',
+        reference: '关联单号',
+        reason: '原因',
+      },
+    },
+    operations: {
+      manualCredit: '人工充值',
+      manualCreditReversal: '人工充值冲正',
+      checkin: '每日签到',
+      redeem: '兑换码 / 充值入账',
+      refund: '退款扣减',
+      refundRestore: '退款返还',
+      promo: '优惠码',
+      inviteReward: '邀请奖励',
+      adminAdd: '管理员增加',
+      adminSet: '管理员设置',
+      adminSubtract: '管理员扣减',
+      debit: '使用扣费',
+      credit: '余额入账',
+      bonus: '赠送入账',
+      reserve: '冻结预扣',
+      settle: '结算扣费',
+      import: '数据导入',
+      initial: '期初余额',
+      other: '其他',
+    },
+  },
+
   // Admin
 }

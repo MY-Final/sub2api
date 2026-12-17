@@ -44,6 +44,10 @@ type FinanceRepository interface {
 	ListManualCredits(ctx context.Context, filter domain.FinanceListFilter, page, pageSize int) ([]domain.ManualCredit, int64, domain.ManualCreditSummary, error)
 	ListManualCreditsForExport(ctx context.Context, filter domain.FinanceListFilter) ([]domain.ManualCredit, error)
 	ListFinancialOperationsByCreditID(ctx context.Context, creditID int64) ([]domain.FinancialOperation, error)
+	GetLedgerSummary(ctx context.Context, filter domain.LedgerFilter, today string) (*domain.LedgerSummary, error)
+	ListLedgerDailyUsage(ctx context.Context, filter domain.LedgerFilter, page, pageSize int) ([]domain.LedgerDailyUsage, int64, domain.LedgerCostSummary, error)
+	ListLedgerTransactions(ctx context.Context, filter domain.LedgerFilter, page, pageSize int) ([]domain.LedgerTransaction, int64, error)
+	GetUserLedgerSnapshot(ctx context.Context, userID int64) (*domain.UserLedgerSnapshot, error)
 }
 
 type FinanceService struct {

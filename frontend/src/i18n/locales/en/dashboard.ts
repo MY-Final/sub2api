@@ -1212,5 +1212,62 @@ export default {
     selectDateRange: 'Select date range'
   },
 
+  ledger: {
+    title: 'Fund Details',
+    description: 'Review account balances and every wallet change',
+    cards: {
+      balance: 'Total Balance',
+      paidBalance: 'Paid Balance',
+      bonusBalance: 'Bonus Balance',
+      frozenBalance: 'Frozen Balance',
+      frozenSplit: 'Frozen paid {paid} / Frozen bonus {bonus}',
+    },
+    filters: {
+      startAt: 'Start date',
+      endAt: 'End date',
+      operation: 'Operation',
+      allOperations: 'All operations',
+      today: 'Today',
+      last7Days: 'Last 7 days',
+      last30Days: 'Last 30 days',
+      reset: 'Reset',
+      dateRangeInvalid: 'Start date must not be after end date',
+    },
+    table: {
+      summary: '{total} records',
+      columns: {
+        createdAt: 'Time',
+        operation: 'Operation',
+        paidDelta: 'Paid Delta',
+        bonusDelta: 'Bonus Delta',
+        balanceAfter: 'Balance After',
+        balanceAfterHint: 'Paid / Bonus',
+        reference: 'Reference',
+        reason: 'Reason',
+      },
+    },
+    operations: {
+      manualCredit: 'Manual Credit',
+      manualCreditReversal: 'Manual Credit Reversal',
+      checkin: 'Daily Check-in',
+      redeem: 'Redeem Code / Recharge',
+      refund: 'Refund Deduction',
+      refundRestore: 'Refund Restore',
+      promo: 'Promo Code',
+      inviteReward: 'Invite Reward',
+      adminAdd: 'Admin Add',
+      adminSet: 'Admin Set',
+      adminSubtract: 'Admin Subtract',
+      debit: 'Usage Debit',
+      credit: 'Balance Credit',
+      bonus: 'Bonus Credit',
+      reserve: 'Reserve Hold',
+      settle: 'Settlement Debit',
+      import: 'Data Import',
+      initial: 'Opening Balance',
+      other: 'Other',
+    },
+  },
+
   // Admin
 }

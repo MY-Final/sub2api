@@ -16,4 +16,10 @@ func registerFinanceAdminRoutes(admin *gin.RouterGroup, h *handler.Handlers, ste
 		manualCredits.GET("/:id", h.Admin.Finance.GetManualCredit)
 		manualCredits.POST("/:id/reverse", gin.HandlerFunc(stepUpAuth), h.Admin.Finance.ReverseManualCredit)
 	}
+	ledger := admin.Group("/finance/ledger")
+	{
+		ledger.GET("/summary", h.Admin.Finance.GetLedgerSummary)
+		ledger.GET("/daily", h.Admin.Finance.ListLedgerDailyUsage)
+		ledger.GET("/transactions", h.Admin.Finance.ListLedgerTransactions)
+	}
 }

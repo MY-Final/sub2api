@@ -253,6 +253,18 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/ledger',
+    name: 'FinanceLedger',
+    component: () => import('@/views/user/FinanceLedgerView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: false,
+      title: 'Fund Details',
+      titleKey: 'ledger.title',
+      descriptionKey: 'ledger.description'
+    }
+  },
+  {
     path: '/tickets',
     name: 'Tickets',
     component: () => import('@/features/tickets/TicketsView.vue'),
@@ -677,6 +689,18 @@ const routes: RouteRecordRaw[] = [
       requiresAdmin: true,
       title: 'Manual Credits',
       titleKey: 'admin.finance.title'
+    }
+  },
+  {
+    path: '/admin/ledger',
+    name: 'AdminFinanceLedger',
+    component: () => import('@/views/admin/FinanceLedgerView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: true,
+      title: 'Finance Ledger',
+      titleKey: 'admin.finance.ledger.title',
+      descriptionKey: 'admin.finance.ledger.description'
     }
   },
   {
