@@ -1,8 +1,6 @@
 export default {
   finance: {
-    tabs: {
-      manualCredits: 'Manual Credits',
-    },
+    title: 'Manual Credits',
     actions: {
       export: 'Export CSV',
       create: 'New Manual Credit',

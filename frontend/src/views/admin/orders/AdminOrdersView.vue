@@ -1,32 +1,6 @@
 <template>
   <AppLayout>
     <div class="space-y-4">
-      <div class="flex items-center gap-1 border-b border-gray-200 dark:border-dark-700">
-        <button
-          type="button"
-          class="border-b-2 px-4 py-2 text-sm font-medium transition-colors"
-          :class="activeTab === 'orders'
-            ? 'border-primary-600 text-primary-600 dark:border-primary-400 dark:text-primary-400'
-            : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-dark-400 dark:hover:text-gray-200'"
-          data-test="admin-orders-tab"
-          @click="switchTab('orders')"
-        >
-          {{ t('payment.admin.orders') }}
-        </button>
-        <button
-          type="button"
-          class="border-b-2 px-4 py-2 text-sm font-medium transition-colors"
-          :class="activeTab === 'manualCredits'
-            ? 'border-primary-600 text-primary-600 dark:border-primary-400 dark:text-primary-400'
-            : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-dark-400 dark:hover:text-gray-200'"
-          data-test="manual-credits-tab"
-          @click="switchTab('manualCredits')"
-        >
-          {{ t('admin.finance.tabs.manualCredits') }}
-        </button>
-      </div>
-
-      <template v-if="activeTab === 'orders'">
       <!-- Filters -->
       <div class="card p-4">
         <div class="flex flex-wrap items-center gap-3">
@@ -103,9 +77,6 @@
         </template>
       </OrderTable>
       <Pagination v-if="orderPagination.total > 0" :page="orderPagination.page" :total="orderPagination.total" :page-size="orderPagination.page_size" @update:page="handleOrderPageChange" @update:pageSize="handleOrderPageSizeChange" />
-      </template>
-
-      <ManualCreditWorkspace v-else />
     </div>
 
     <!-- Order Detail Dialog -->
@@ -183,7 +154,6 @@ import AdminRefundDialog from '@/components/admin/payment/AdminRefundDialog.vue'
 import OrderStatusBadge from '@/components/payment/OrderStatusBadge.vue'
 import OrderTable from '@/components/payment/OrderTable.vue'
 import { currencySymbol } from '@/components/payment/currency'
-import ManualCreditWorkspace from '@/features/finance/components/ManualCreditWorkspace.vue'
 import {
   buildOrdersCsv,
   buildRefundsCsv,
@@ -216,7 +186,6 @@ const refundRequireForce = ref(false)
 const refundWarning = ref('')
 const refundQueryingIds = ref(new Set<number>())
 const orderAuditLogs = ref<AuditLog[]>([])
-const activeTab = ref<'orders' | 'manualCredits'>('orders')
 const ordersExporting = ref(false)
 const creditedAmountSymbol = currencySymbol('USD')
 
@@ -247,14 +216,6 @@ async function loadOrders() {
 
 function handleOrderPageChange(page: number) { orderPagination.page = page; loadOrders() }
 function handleOrderPageSizeChange(size: number) { orderPagination.page_size = size; orderPagination.page = 1; loadOrders() }
-
-function switchTab(tab: 'orders' | 'manualCredits') {
-  activeTab.value = tab
-  if (tab !== 'orders') {
-    showDetailDialog.value = false
-    closeRefundDialog()
-  }
-}
 
 function buildOrderExportParams() {
   return {

@@ -192,10 +192,6 @@ const BaseDialogStub = defineComponent({
   template: '<div v-if="show"><slot /><slot name="footer" /></div>',
 })
 
-const ManualCreditWorkspaceStub = defineComponent({
-  template: '<div data-test="manual-credit-workspace" />',
-})
-
 async function mountView() {
   const pinia = createFinanceTestPinia()
   const i18n = createFinanceTestI18n()
@@ -209,7 +205,6 @@ async function mountView() {
         AdminRefundDialog: true,
         OrderStatusBadge: true,
         Select: true,
-        ManualCreditWorkspace: ManualCreditWorkspaceStub,
       },
     },
   })
@@ -246,18 +241,12 @@ afterEach(() => {
 })
 
 describe('AdminOrdersView', () => {
-  it('switches between order and manual-credit tabs', async () => {
+  it('shows order management without an embedded manual-credit tab', async () => {
     const { wrapper } = await mountView()
 
     expect(wrapper.find('[data-test="order-table"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="manual-credits-tab"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="manual-credit-workspace"]').exists()).toBe(false)
-
-    await wrapper.get('[data-test="manual-credits-tab"]').trigger('click')
-    expect(wrapper.find('[data-test="order-table"]').exists()).toBe(false)
-    expect(wrapper.find('[data-test="manual-credit-workspace"]').exists()).toBe(true)
-
-    await wrapper.get('[data-test="admin-orders-tab"]').trigger('click')
-    expect(wrapper.find('[data-test="order-table"]').exists()).toBe(true)
   })
 
   it('exports every order page using the active order filters', async () => {

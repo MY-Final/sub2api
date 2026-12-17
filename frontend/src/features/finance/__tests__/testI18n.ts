@@ -3,9 +3,7 @@ import { createI18n } from 'vue-i18n'
 import enMessages from '@/i18n/locales/en'
 
 const financeMessages = {
-  tabs: {
-    manualCredits: 'Manual Credits',
-  },
+  title: 'Manual Credits',
   actions: {
     export: 'Export CSV',
     create: 'New Manual Credit',

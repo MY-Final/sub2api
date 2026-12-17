@@ -669,6 +669,17 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/admin/manual-credits',
+    name: 'AdminManualCredits',
+    component: () => import('@/views/admin/ManualCreditsView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: true,
+      title: 'Manual Credits',
+      titleKey: 'admin.finance.title'
+    }
+  },
+  {
     path: '/admin/settings',
     name: 'AdminSettings',
     component: () => import('@/views/admin/SettingsView.vue'),

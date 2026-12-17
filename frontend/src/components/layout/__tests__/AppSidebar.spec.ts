@@ -90,3 +90,14 @@ describe('AppSidebar MCP entry', () => {
     expect(componentSource).not.toMatch(/path: '\/settings\/mcp'[^\n]*PluginIcon/)
   })
 })
+
+describe('AppSidebar manual credit entry', () => {
+  it('shows manual credits as an independent admin navigation item', () => {
+    expect(componentSource).toMatch(
+      /\{ path: '\/admin\/manual-credits', label: t\('admin\.finance\.title'\), icon: CreditCardIcon, hideInSimpleMode: true \}/,
+    )
+    expect(componentSource).not.toMatch(
+      /path: '\/admin\/manual-credits'[^\n]*featureFlag: flagAdminPayment/,
+    )
+  })
+})

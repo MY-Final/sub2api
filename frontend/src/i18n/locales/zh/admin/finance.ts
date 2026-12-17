@@ -1,8 +1,6 @@
 export default {
   finance: {
-    tabs: {
-      manualCredits: '人工充值',
-    },
+    title: '人工充值',
     actions: {
       export: '导出 CSV',
       create: '新建人工充值',
