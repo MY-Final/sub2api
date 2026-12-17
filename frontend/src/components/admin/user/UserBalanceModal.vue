@@ -44,7 +44,8 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'
 import { adminAPI } from '@/api/admin'
-import { extractApiErrorMessage } from '@/utils/apiError'
+import { PayloadBoundIdempotencyKey } from '@/api/idempotency'
+import { extractApiErrorCode, extractApiErrorMessage } from '@/utils/apiError'
 import type { AdminUser } from '@/types'
 import BaseDialog from '@/components/common/BaseDialog.vue'
 import BalanceBreakdown from '@/components/common/BalanceBreakdown.vue'
@@ -57,6 +58,7 @@ const { t } = useI18n()
 const appStore = useAppStore()
 const submitting = ref(false)
 const form = reactive({ paid: 0, bonus: 0, notes: '' })
+const pendingKey = new PayloadBoundIdempotencyKey()
 const amount = computed(() => balanceTotal(form.paid, form.bonus))
 const direction = computed(() => props.operation === 'add' ? 1 : -1)
 const insufficientBalance = computed(() => {
@@ -68,7 +70,10 @@ const insufficientBalance = computed(() => {
 })
 
 watch(() => props.show, (show) => {
-  if (show) Object.assign(form, { paid: 0, bonus: 0, notes: '' })
+  if (show) {
+    Object.assign(form, { paid: 0, bonus: 0, notes: '' })
+    pendingKey.reset()
+  }
 })
 
 // 填入全部余额
@@ -90,13 +95,32 @@ const handleBalanceSubmit = async () => {
     return
   }
   const userId = props.user.id
+  const payload = {
+    user_id: userId,
+    balance: amount.value,
+    bonus_amount: form.bonus,
+    operation: props.operation,
+    notes: form.notes
+  }
+  const idempotencyKey = pendingKey.resolve(payload)
   submitting.value = true
   try {
-    await adminAPI.users.updateBalance(userId, amount.value, props.operation, form.notes, form.bonus)
+    await adminAPI.users.updateBalance(
+      userId,
+      amount.value,
+      props.operation,
+      form.notes,
+      form.bonus,
+      idempotencyKey
+    )
+    pendingKey.reset()
     appStore.showSuccess(t('common.success'))
     emit('success', userId)
     if (props.user?.id === userId) emit('close')
   } catch (error) {
+    if (extractApiErrorCode(error) === 'IDEMPOTENCY_KEY_CONFLICT') {
+      pendingKey.reset()
+    }
     appStore.showError(extractApiErrorMessage(error, t('common.error')))
   } finally {
     submitting.value = false

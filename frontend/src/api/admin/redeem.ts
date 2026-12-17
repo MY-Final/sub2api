@@ -4,6 +4,7 @@
  */
 
 import { apiClient } from '../client'
+import { createIdempotencyKey } from '../idempotency'
 import type {
   RedeemCode,
   GenerateRedeemCodesRequest,
@@ -72,7 +73,8 @@ export async function generate(
   groupId?: number | null,
   validityDays?: number,
   expiresInDays?: number | null,
-  bonusAmount?: number
+  bonusAmount?: number,
+  idempotencyKey: string = createIdempotencyKey()
 ): Promise<RedeemCode[]> {
   const payload: GenerateRedeemCodesRequest = {
     count,
@@ -94,7 +96,11 @@ export async function generate(
     payload.expires_in_days = expiresInDays
   }
 
-  const { data } = await apiClient.post<RedeemCode[]>('/admin/redeem-codes/generate', payload)
+  const { data } = await apiClient.post<RedeemCode[]>(
+    '/admin/redeem-codes/generate',
+    payload,
+    { headers: { 'Idempotency-Key': idempotencyKey } }
+  )
   return data
 }
 

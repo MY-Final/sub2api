@@ -4,6 +4,7 @@
  */
 
 import { apiClient } from '../client'
+import { createIdempotencyKey } from '../idempotency'
 import { listPlatformIds } from '@/constants/platformCatalog'
 import type { AccountPlatform, AdminUser, BalanceAmounts, UpdateUserRequest, PaginatedResponse, ApiKey } from '@/types'
 
@@ -177,14 +178,19 @@ export async function updateBalance(
   balance: number,
   operation: 'set' | 'add' | 'subtract' = 'set',
   notes?: string,
-  bonusAmount?: number
+  bonusAmount?: number,
+  idempotencyKey: string = createIdempotencyKey()
 ): Promise<AdminUser> {
-  const { data } = await apiClient.post<AdminUser>(`/admin/users/${id}/balance`, {
-    balance,
-    bonus_amount: bonusAmount,
-    operation,
-    notes: notes || ''
-  })
+  const { data } = await apiClient.post<AdminUser>(
+    `/admin/users/${id}/balance`,
+    {
+      balance,
+      bonus_amount: bonusAmount,
+      operation,
+      notes: notes || ''
+    },
+    { headers: { 'Idempotency-Key': idempotencyKey } }
+  )
   return data
 }
 

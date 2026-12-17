@@ -700,6 +700,8 @@ import { useClipboard } from '@/composables/useClipboard'
 import { useTableSelection } from '@/composables/useTableSelection'
 import { getPersistedPageSize } from '@/composables/usePersistedPageSize'
 import { adminAPI } from '@/api/admin'
+import { PayloadBoundIdempotencyKey } from '@/api/idempotency'
+import { extractApiErrorCode } from '@/utils/apiError'
 import {
   formatDateTime,
   getBrowserTimeZone,
@@ -749,6 +751,7 @@ const showGenerateDialog = ref(false)
 const showResultDialog = ref(false)
 const generatedCodes = ref<RedeemCode[]>([])
 const subscriptionGroups = ref<Group[]>([])
+const generateIdempotencyKey = new PayloadBoundIdempotencyKey()
 
 const subscriptionGroupOptions = computed(() => {
   return subscriptionGroups.value
@@ -1284,17 +1287,29 @@ const handleGenerateCodes = async () => {
     return
   }
 
+  const value = isBalance ? codeAmount.value : generateForm.value
+  const idempotencyKey = generateIdempotencyKey.resolve({
+    count: generateForm.count,
+    type: generateForm.type,
+    value,
+    group_id: generateForm.type === 'subscription' ? generateForm.group_id : null,
+    validity_days: generateForm.type === 'subscription' ? generateForm.validity_days : null,
+    expires_in_days: expiresInDays,
+    bonus_amount: isBalance ? generateForm.bonus : null
+  })
   generating.value = true
   try {
     const result = await adminAPI.redeem.generate(
       generateForm.count,
       generateForm.type,
-      isBalance ? codeAmount.value : generateForm.value,
+      value,
       generateForm.type === 'subscription' ? generateForm.group_id : undefined,
       generateForm.type === 'subscription' ? generateForm.validity_days : undefined,
       expiresInDays,
-      isBalance ? generateForm.bonus : undefined
+      isBalance ? generateForm.bonus : undefined,
+      idempotencyKey
     )
+    generateIdempotencyKey.reset()
     showGenerateDialog.value = false
     generatedCodes.value = result
     resultIncludeValue.value = true
@@ -1306,6 +1321,9 @@ const handleGenerateCodes = async () => {
     generateForm.custom_expiry_days = 7
     reloadData()
   } catch (error: any) {
+    if (extractApiErrorCode(error) === 'IDEMPOTENCY_KEY_CONFLICT') {
+      generateIdempotencyKey.reset()
+    }
     appStore.showError(error.response?.data?.detail || t('admin.redeem.failedToGenerate'))
     console.error('Error generating codes:', error)
   } finally {
