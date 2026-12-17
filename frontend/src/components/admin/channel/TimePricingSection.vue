@@ -1,5 +1,5 @@
 <template>
-  <section class="mt-3 border-t border-gray-200 pt-3 dark:border-dark-600">
+  <section :class="embedded ? '' : 'mt-3 border-t border-gray-200 pt-3 dark:border-dark-600'">
     <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
       <div class="min-w-0 flex-1 sm:max-w-2xl">
         <label class="block text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -131,7 +131,12 @@ import {
 
 const { t } = useI18n()
 
-const props = defineProps<{ modelValue: TimePricingFormEntry }>()
+const props = withDefaults(defineProps<{
+  modelValue: TimePricingFormEntry
+  embedded?: boolean
+}>(), {
+  embedded: false,
+})
 const emit = defineEmits<{ 'update:modelValue': [value: TimePricingFormEntry] }>()
 const inputIdPrefix = `time-pricing-${getCurrentInstance()?.uid}`
 

@@ -57,9 +57,20 @@ async function clickButton(wrapper: View, text: string) {
 }
 
 function multiplierInput(wrapper: View) {
-  return wrapper.findAll('label')
-    .find(label => label.text() === 'admin.channels.form.ultrafastMultiplier')!
-    .element.parentElement!.querySelector('input')!
+  return wrapper.get('[data-price-field="ultrafast_multiplier"]')
+}
+
+async function openMultiplierSection(wrapper: View) {
+  const cardToggle = wrapper.get('[data-testid="pricing-entry-toggle"]')
+  if (cardToggle.attributes('aria-expanded') === 'false') {
+    await cardToggle.trigger('click')
+    await flushPromises()
+  }
+  const sectionToggle = wrapper.get('[data-testid="pricing-multipliers-toggle"]')
+  if (sectionToggle.attributes('aria-expanded') === 'false') {
+    await sectionToggle.trigger('click')
+    await flushPromises()
+  }
 }
 
 function makeChannel(): Channel {
@@ -111,8 +122,8 @@ describe('ChannelsView Ultra Fast pricing', () => {
   }
 
   async function setMultiplier(wrapper: View, value: string) {
-    multiplierInput(wrapper).value = value
-    multiplierInput(wrapper).dispatchEvent(new Event('input', { bubbles: true }))
+    await openMultiplierSection(wrapper)
+    await multiplierInput(wrapper).setValue(value)
     await flushPromises()
   }
 
@@ -128,7 +139,8 @@ describe('ChannelsView Ultra Fast pricing', () => {
     for (const [previous, next] of [['3', '1.25'], ['1.25', '']]) {
       await clickButton(wrapper, 'common.edit')
       await clickButton(wrapper, 'admin.groups.platforms.openai')
-      expect(multiplierInput(wrapper).value).toBe(previous)
+      await openMultiplierSection(wrapper)
+      expect((multiplierInput(wrapper).element as HTMLInputElement).value).toBe(previous)
       await setMultiplier(wrapper, next)
       await wrapper.get('#channel-form').trigger('submit')
       await flushPromises()
@@ -137,7 +149,8 @@ describe('ChannelsView Ultra Fast pricing', () => {
     }
     await clickButton(wrapper, 'common.edit')
     await clickButton(wrapper, 'admin.groups.platforms.openai')
-    expect(multiplierInput(wrapper).value).toBe('')
+    await openMultiplierSection(wrapper)
+    expect((multiplierInput(wrapper).element as HTMLInputElement).value).toBe('')
     wrapper.unmount()
   })
 
@@ -158,6 +171,13 @@ describe('ChannelsView Ultra Fast pricing', () => {
       ['openai', true, true], ['anthropic', true, false], ['openai', false, false]
     ] as const) {
       const card = mount(PricingEntryCard, { props: { entry, platform, enableTierMultipliers: enabled } })
+      const cardToggle = card.get('[data-testid="pricing-entry-toggle"]')
+      if (cardToggle.attributes('aria-expanded') === 'false') {
+        await cardToggle.trigger('click')
+      }
+      if (enabled) {
+        await card.get('[data-testid="pricing-multipliers-toggle"]').trigger('click')
+      }
       expect(card.text().includes('admin.channels.form.ultrafastMultiplier')).toBe(visible)
       card.unmount()
     }
