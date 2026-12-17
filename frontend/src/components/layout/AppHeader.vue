@@ -50,6 +50,19 @@
           <span class="hidden sm:inline">{{ t('nav.modelPlaza') }}</span>
         </router-link>
 
+        <!-- Daily Check-in Entry (icon only below sm) -->
+        <router-link
+          v-if="user && checkinEnabled"
+          to="/checkin"
+          :title="t('checkin.title')"
+          :aria-label="t('checkin.title')"
+          class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white"
+          data-testid="header-checkin-link"
+        >
+          <Icon name="calendar" size="sm" />
+          <span class="hidden sm:inline">{{ t('checkin.title') }}</span>
+        </router-link>
+
         <SiteHeaderNavLinkItem
           v-for="link in publicHeaderLinks"
           :key="link.id"
@@ -351,6 +364,7 @@ const {
 } = useSiteCustomization()
 const docUrl = computed(() => sanitizeUrl(appStore.docUrl))
 const modelPlazaEnabled = computed(() => isFeatureFlagEnabled(FeatureFlags.modelPlaza))
+const checkinEnabled = computed(() => isFeatureFlagEnabled(FeatureFlags.checkin))
 const avatarUrl = computed(() => user.value?.avatar_url?.trim() || '')
 const availableBalance = computed(() => Number(user.value?.balance || 0))
 const frozenBalance = computed(() => Number(user.value?.frozen_balance || 0))
