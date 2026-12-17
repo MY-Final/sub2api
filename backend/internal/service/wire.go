@@ -1059,6 +1059,7 @@ var ProviderSet = wire.NewSet(
 	ProvidePaymentConfigService,
 	ProvidePaymentService,
 	ProvideRefundCenterService,
+	ProvideRefundBatchService,
 	ProvidePaymentOrderExpiryService,
 	ProvideBalanceNotifyService,
 	ProvideChannelMonitorService,
@@ -1108,6 +1109,12 @@ func ProvidePaymentService(entClient *dbent.Client, registry *payment.Registry, 
 func ProvidePaymentOrderExpiryService(paymentSvc *PaymentService, lockCache LeaderLockCache, db *sql.DB) *PaymentOrderExpiryService {
 	svc := NewPaymentOrderExpiryService(paymentSvc, 60*time.Second)
 	svc.SetLeaderLock(lockCache, db)
+	svc.Start()
+	return svc
+}
+
+func ProvideRefundBatchService(repo RefundBatchRepository, refund *RefundCenterService) *RefundBatchService {
+	svc := NewRefundBatchService(repo, refund)
 	svc.Start()
 	return svc
 }

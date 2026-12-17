@@ -104,15 +104,17 @@ import { formatFinanceAmount } from '../decimal'
 import type { Column } from '@/components/common/types'
 import type { RefundQueueItem, RefundState } from '@/types/finance'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   items: RefundQueueItem[]
   loading?: boolean
   selectable?: boolean
   selectedKeys?: Array<string | number>
+  selectionLimitReached?: boolean
 }>(), {
   loading: false,
   selectable: false,
   selectedKeys: () => [],
+  selectionLimitReached: false,
 })
 
 const emit = defineEmits<{
@@ -179,7 +181,9 @@ function displayDateTime(value: string | null | undefined): string {
 }
 
 function isRowSelectable(row: RefundQueueItem): boolean {
-  return row.cash_eligible === true
+  if (row.cash_eligible !== true) return false
+  if (!props.selectionLimitReached) return true
+  return props.selectedKeys.includes(resolveRowKey(row))
 }
 
 function handleSelectionChange(keys: Array<string | number>) {

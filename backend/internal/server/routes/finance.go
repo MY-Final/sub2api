@@ -28,5 +28,9 @@ func registerFinanceAdminRoutes(admin *gin.RouterGroup, h *handler.Handlers, ste
 		refunds.GET("/sources/:source_type/:source_id", h.Admin.RefundCenter.GetRefundSource)
 		refunds.POST("/cash/payment-orders/:id", gin.HandlerFunc(stepUpAuth), h.Admin.RefundCenter.CashRefundPaymentOrder)
 		refunds.POST("/cash/manual-credits/:id", gin.HandlerFunc(stepUpAuth), h.Admin.RefundCenter.CashRefundManualCredit)
+		refunds.POST("/batches", gin.HandlerFunc(stepUpAuth), h.Admin.RefundCenter.CreateRefundBatch)
+		refunds.GET("/batches", h.Admin.RefundCenter.ListRefundBatches)
+		refunds.GET("/batches/:id", h.Admin.RefundCenter.GetRefundBatch)
+		refunds.POST("/batches/:id/retry", gin.HandlerFunc(stepUpAuth), h.Admin.RefundCenter.RetryRefundBatch)
 	}
 }
