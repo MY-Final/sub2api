@@ -72,23 +72,9 @@ func (h *AffiliateHandler) UpdateUserSettings(c *gin.Context) {
 		return
 	}
 
-	if req.AffCode != nil {
-		if err := h.affiliateService.AdminUpdateUserAffCode(c.Request.Context(), userID, *req.AffCode); err != nil {
-			response.ErrorFrom(c, err)
-			return
-		}
-	}
-
-	if req.ClearRebateRate {
-		if err := h.affiliateService.AdminSetUserRebateRate(c.Request.Context(), userID, nil); err != nil {
-			response.ErrorFrom(c, err)
-			return
-		}
-	} else if req.AffRebateRatePercent != nil {
-		if err := h.affiliateService.AdminSetUserRebateRate(c.Request.Context(), userID, req.AffRebateRatePercent); err != nil {
-			response.ErrorFrom(c, err)
-			return
-		}
+	if err := h.affiliateService.AdminUpdateUserSettings(c.Request.Context(), userID, req.AffCode, req.AffRebateRatePercent, req.ClearRebateRate); err != nil {
+		response.ErrorFrom(c, err)
+		return
 	}
 
 	response.Success(c, gin.H{"user_id": userID})
@@ -151,11 +137,12 @@ func (h *AffiliateHandler) BatchSetRate(c *gin.Context) {
 	if req.Clear {
 		rate = nil
 	}
-	if err := h.affiliateService.AdminBatchSetUserRebateRate(c.Request.Context(), req.UserIDs, rate); err != nil {
+	cleaned := service.NormalizeAffiliateUserIDs(req.UserIDs)
+	if err := h.affiliateService.AdminBatchSetUserRebateRate(c.Request.Context(), cleaned, rate); err != nil {
 		response.ErrorFrom(c, err)
 		return
 	}
-	response.Success(c, gin.H{"affected": len(req.UserIDs)})
+	response.Success(c, gin.H{"affected": len(cleaned)})
 }
 
 // AffiliateUserSummary is the minimal user shape returned by LookupUsers,

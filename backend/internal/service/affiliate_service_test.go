@@ -11,6 +11,11 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestNormalizeAffiliateUserIDs(t *testing.T) {
+	require.Equal(t, []int64{7, 3, 9}, NormalizeAffiliateUserIDs([]int64{0, -1, 7, 7, 3, 0, 9, 3}))
+	require.Equal(t, []int64{}, NormalizeAffiliateUserIDs([]int64{0, -1}))
+}
+
 // TestResolveRebateRatePercent_PerUserOverride verifies that per-inviter
 // AffRebateRatePercent overrides the global rate, that NULL falls back to the
 // global rate, and that out-of-range exclusive rates are clamped silently.

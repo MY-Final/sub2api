@@ -1471,6 +1471,18 @@ func (r *affiliateRepository) withTx(ctx context.Context, fn func(txCtx context.
 }
 
 func ensureUserAffiliateWithClient(ctx context.Context, client affiliateQueryExecer, userID int64) (*service.AffiliateSummary, error) {
+	if userID <= 0 {
+		return nil, service.ErrUserNotFound
+	}
+	var exists bool
+	if err := scanSingleRow(ctx, client,
+		`SELECT EXISTS(SELECT 1 FROM users WHERE id = $1 AND deleted_at IS NULL)`,
+		[]any{userID}, &exists); err != nil {
+		return nil, err
+	}
+	if !exists {
+		return nil, service.ErrUserNotFound
+	}
 	summary, err := queryAffiliateByUserID(ctx, client, userID)
 	if err == nil {
 		return summary, nil
@@ -1814,16 +1826,58 @@ WHERE user_id = $2`, nullableArg(ratePercent), userID)
 	})
 }
 
+func (r *affiliateRepository) UpdateUserSettings(ctx context.Context, userID int64, update service.AffiliateUserSettingsUpdate) error {
+	if userID <= 0 {
+		return service.ErrUserNotFound
+	}
+	return r.withTx(ctx, func(txCtx context.Context, txClient *dbent.Client) error {
+		if _, err := ensureUserAffiliateWithClient(txCtx, txClient, userID); err != nil {
+			return err
+		}
+		if update.AffCode != nil {
+			res, err := txClient.ExecContext(txCtx, `
+UPDATE user_affiliates
+SET aff_code = $1,
+    aff_code_custom = true,
+    updated_at = NOW()
+WHERE user_id = $2`, *update.AffCode, userID)
+			if err != nil {
+				if isAffiliateUniqueViolation(err) {
+					return service.ErrAffiliateCodeTaken
+				}
+				return fmt.Errorf("update aff_code: %w", err)
+			}
+			affected, _ := res.RowsAffected()
+			if affected == 0 {
+				return service.ErrUserNotFound
+			}
+		}
+		if update.UpdateRebateRate {
+			res, err := txClient.ExecContext(txCtx, `
+UPDATE user_affiliates
+SET aff_rebate_rate_percent = $1,
+    updated_at = NOW()
+WHERE user_id = $2`, nullableArg(update.RebateRatePercent), userID)
+			if err != nil {
+				return fmt.Errorf("set aff_rebate_rate_percent: %w", err)
+			}
+			affected, _ := res.RowsAffected()
+			if affected == 0 {
+				return service.ErrUserNotFound
+			}
+		}
+		return nil
+	})
+}
+
 // BatchSetUserRebateRate 批量为多个用户设置专属比例（nil 清除）。
 func (r *affiliateRepository) BatchSetUserRebateRate(ctx context.Context, userIDs []int64, ratePercent *float64) error {
-	if len(userIDs) == 0 {
+	cleaned := service.NormalizeAffiliateUserIDs(userIDs)
+	if len(cleaned) == 0 {
 		return nil
 	}
 	return r.withTx(ctx, func(txCtx context.Context, txClient *dbent.Client) error {
-		for _, uid := range userIDs {
-			if uid <= 0 {
-				continue
-			}
+		for _, uid := range cleaned {
 			if _, err := ensureUserAffiliateWithClient(txCtx, txClient, uid); err != nil {
 				return err
 			}
@@ -1832,7 +1886,7 @@ func (r *affiliateRepository) BatchSetUserRebateRate(ctx context.Context, userID
 UPDATE user_affiliates
 SET aff_rebate_rate_percent = $1,
     updated_at = NOW()
-WHERE user_id = ANY($2)`, nullableArg(ratePercent), pq.Array(userIDs))
+WHERE user_id = ANY($2)`, nullableArg(ratePercent), pq.Array(cleaned))
 		if err != nil {
 			return fmt.Errorf("batch set aff_rebate_rate_percent: %w", err)
 		}
@@ -1877,6 +1931,7 @@ func (r *affiliateRepository) ListUsersWithCustomSettings(ctx context.Context, f
 FROM user_affiliates ua
 JOIN users u ON u.id = ua.user_id
 WHERE (ua.aff_code_custom = true OR ua.aff_rebate_rate_percent IS NOT NULL)
+  AND u.deleted_at IS NULL
   AND (u.email ILIKE $1 OR u.username ILIKE $1)`
 
 	client := clientFromContext(ctx, r.client)

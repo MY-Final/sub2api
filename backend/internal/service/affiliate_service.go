@@ -131,6 +131,32 @@ type AffiliateRepository interface {
 	GetAffiliateUserOverview(ctx context.Context, userID int64) (*AffiliateUserOverview, error)
 }
 
+type AffiliateUserSettingsUpdate struct {
+	AffCode           *string
+	RebateRatePercent *float64
+	UpdateRebateRate  bool
+}
+
+type AffiliateUserSettingsUpdater interface {
+	UpdateUserSettings(ctx context.Context, userID int64, update AffiliateUserSettingsUpdate) error
+}
+
+func NormalizeAffiliateUserIDs(userIDs []int64) []int64 {
+	seen := make(map[int64]struct{}, len(userIDs))
+	normalized := make([]int64, 0, len(userIDs))
+	for _, userID := range userIDs {
+		if userID <= 0 {
+			continue
+		}
+		if _, exists := seen[userID]; exists {
+			continue
+		}
+		seen[userID] = struct{}{}
+		normalized = append(normalized, userID)
+	}
+	return normalized
+}
+
 // AffiliateAdminFilter 列表筛选条件
 type AffiliateAdminFilter struct {
 	Search   string
@@ -691,6 +717,52 @@ func (s *AffiliateService) AdminUpdateUserAffCode(ctx context.Context, userID in
 	return s.repo.UpdateUserAffCode(ctx, userID, code)
 }
 
+func (s *AffiliateService) AdminUpdateUserSettings(ctx context.Context, userID int64, rawCode *string, ratePercent *float64, clearRate bool) error {
+	if s == nil || s.repo == nil {
+		return infraerrors.ServiceUnavailable("SERVICE_UNAVAILABLE", "affiliate service unavailable")
+	}
+	if userID <= 0 {
+		return ErrUserNotFound
+	}
+	update := AffiliateUserSettingsUpdate{}
+	if rawCode != nil {
+		code := strings.ToUpper(strings.TrimSpace(*rawCode))
+		if !isValidAffiliateCodeFormat(code) {
+			return ErrAffiliateCodeInvalid
+		}
+		update.AffCode = &code
+	}
+	if ratePercent != nil {
+		if err := validateExclusiveRate(ratePercent); err != nil {
+			return err
+		}
+	}
+	if clearRate {
+		update.UpdateRebateRate = true
+	} else if ratePercent != nil {
+		rate := *ratePercent
+		update.UpdateRebateRate = true
+		update.RebateRatePercent = &rate
+	}
+	if update.AffCode == nil && !update.UpdateRebateRate {
+		return nil
+	}
+	if updater, ok := s.repo.(AffiliateUserSettingsUpdater); ok {
+		return updater.UpdateUserSettings(ctx, userID, update)
+	}
+	if update.AffCode != nil {
+		if err := s.repo.UpdateUserAffCode(ctx, userID, *update.AffCode); err != nil {
+			return err
+		}
+	}
+	if update.UpdateRebateRate {
+		if err := s.repo.SetUserRebateRate(ctx, userID, update.RebateRatePercent); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // AdminResetUserAffCode 重置用户邀请码为系统随机码。
 func (s *AffiliateService) AdminResetUserAffCode(ctx context.Context, userID int64) (string, error) {
 	if s == nil || s.repo == nil {
@@ -718,12 +790,7 @@ func (s *AffiliateService) AdminBatchSetUserRebateRate(ctx context.Context, user
 	if err := validateExclusiveRate(ratePercent); err != nil {
 		return err
 	}
-	cleaned := make([]int64, 0, len(userIDs))
-	for _, uid := range userIDs {
-		if uid > 0 {
-			cleaned = append(cleaned, uid)
-		}
-	}
+	cleaned := NormalizeAffiliateUserIDs(userIDs)
 	if len(cleaned) == 0 {
 		return nil
 	}
