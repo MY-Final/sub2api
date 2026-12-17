@@ -79,14 +79,15 @@ func DefaultIdempotencyConfig() IdempotencyConfig {
 }
 
 type IdempotencyExecuteOptions struct {
-	Scope          string
-	ActorScope     string
-	Method         string
-	Route          string
-	IdempotencyKey string
-	Payload        any
-	TTL            time.Duration
-	RequireKey     bool
+	Scope           string
+	ActorScope      string
+	Method          string
+	Route           string
+	IdempotencyKey  string
+	Payload         any
+	TTL             time.Duration
+	RequireKey      bool
+	ForceRequireKey bool
 	// ExecutionTimeout opts into bounded execution independent of client cancellation,
 	// with lease renewal and a separate short window to persist the final result.
 	ExecutionTimeout time.Duration
@@ -219,7 +220,7 @@ func (c *IdempotencyCoordinator) Execute(
 		return nil, err
 	}
 	if key == "" {
-		if opts.RequireKey && !c.cfg.ObserveOnly {
+		if opts.ForceRequireKey || (opts.RequireKey && !c.cfg.ObserveOnly) {
 			return nil, ErrIdempotencyKeyRequired
 		}
 		data, execErr := execute(ctx)
@@ -517,7 +518,7 @@ func (c *IdempotencyCoordinator) marshalStoredResponse(data any) (string, error)
 	if err != nil {
 		return "", err
 	}
-	redacted := logredact.RedactText(string(raw))
+	redacted := logredact.RedactJSONExcept(raw, "code")
 	if c.cfg.MaxStoredResponseLen > 0 && len(redacted) > c.cfg.MaxStoredResponseLen {
 		redacted = truncateUTF8(redacted, c.cfg.MaxStoredResponseLen) + "...(truncated)"
 	}

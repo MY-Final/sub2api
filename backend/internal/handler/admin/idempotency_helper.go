@@ -43,8 +43,41 @@ func executeAdminIdempotentWithTimeout(
 	executionTimeout time.Duration,
 	execute func(context.Context) (any, error),
 ) (*service.IdempotencyExecuteResult, error) {
+	return executeAdminIdempotentWithTimeoutAndKeyPolicy(c, scope, payload, ttl, executionTimeout, false, execute)
+}
+
+func executeAdminIdempotentForceKeyWithTimeout(
+	c *gin.Context,
+	scope string,
+	payload any,
+	ttl time.Duration,
+	executionTimeout time.Duration,
+	execute func(context.Context) (any, error),
+) (*service.IdempotencyExecuteResult, error) {
+	return executeAdminIdempotentWithTimeoutAndKeyPolicy(c, scope, payload, ttl, executionTimeout, true, execute)
+}
+
+func executeAdminIdempotentWithTimeoutAndKeyPolicy(
+	c *gin.Context,
+	scope string,
+	payload any,
+	ttl time.Duration,
+	executionTimeout time.Duration,
+	forceRequireKey bool,
+	execute func(context.Context) (any, error),
+) (*service.IdempotencyExecuteResult, error) {
 	coordinator := service.DefaultIdempotencyCoordinator()
 	if coordinator == nil {
+		if forceRequireKey {
+			key, err := service.NormalizeIdempotencyKey(c.GetHeader("Idempotency-Key"))
+			if err != nil {
+				return nil, err
+			}
+			if key == "" {
+				return nil, service.ErrIdempotencyKeyRequired
+			}
+			c.Request.Header.Set("Idempotency-Key", key)
+		}
 		ctx := c.Request.Context()
 		if executionTimeout > 0 {
 			var cancel context.CancelFunc
@@ -66,6 +99,7 @@ func executeAdminIdempotentWithTimeout(
 		IdempotencyKey:   c.GetHeader("Idempotency-Key"),
 		Payload:          payload,
 		RequireKey:       true,
+		ForceRequireKey:  forceRequireKey,
 		TTL:              ttl,
 		ExecutionTimeout: executionTimeout,
 	}, execute)
@@ -92,6 +126,26 @@ func executeAdminIdempotentJSON(
 	execute func(context.Context) (any, error),
 ) {
 	executeAdminIdempotentJSONWithMode(c, scope, payload, ttl, 0, idempotencyStoreUnavailableFailClose, execute)
+}
+
+func executeAdminIdempotentJSONForceKey(
+	c *gin.Context,
+	scope string,
+	payload any,
+	ttl time.Duration,
+	execute func(context.Context) (any, error),
+) {
+	executeAdminIdempotentJSONWithProjectionAndKeyPolicy(
+		c,
+		scope,
+		payload,
+		ttl,
+		0,
+		idempotencyStoreUnavailableFailClose,
+		true,
+		execute,
+		nil,
+	)
 }
 
 func executeAdminIdempotentJSONWithTimeout(
@@ -124,7 +178,7 @@ func executeAdminIdempotentJSONWithMode(
 	mode idempotencyStoreUnavailableMode,
 	execute func(context.Context) (any, error),
 ) {
-	executeAdminIdempotentJSONWithProjection(c, scope, payload, ttl, executionTimeout, mode, execute, nil)
+	executeAdminIdempotentJSONWithProjectionAndKeyPolicy(c, scope, payload, ttl, executionTimeout, mode, false, execute, nil)
 }
 
 // executeAdminIdempotentJSONWithResponse 在实际执行及缓存重放之后统一约束响应。
@@ -132,11 +186,27 @@ func executeAdminIdempotentJSONWithResponse(c *gin.Context, scope string, payloa
 	executeAdminIdempotentJSONWithProjection(c, scope, payload, ttl, 0, idempotencyStoreUnavailableFailClose, execute, present)
 }
 
+func executeAdminIdempotentJSONWithResponseForceKey(c *gin.Context, scope string, payload any, ttl time.Duration, execute func(context.Context) (any, error), present func(any) any) {
+	executeAdminIdempotentJSONWithProjectionAndKeyPolicy(c, scope, payload, ttl, 0, idempotencyStoreUnavailableFailClose, true, execute, present)
+}
+
 func executeAdminIdempotentJSONWithProjection(c *gin.Context, scope string, payload any, ttl time.Duration, executionTimeout time.Duration, mode idempotencyStoreUnavailableMode, execute func(context.Context) (any, error), present func(any) any) {
+	executeAdminIdempotentJSONWithProjectionAndKeyPolicy(c, scope, payload, ttl, executionTimeout, mode, false, execute, present)
+}
+
+func executeAdminIdempotentJSONWithProjectionAndKeyPolicy(c *gin.Context, scope string, payload any, ttl time.Duration, executionTimeout time.Duration, mode idempotencyStoreUnavailableMode, forceRequireKey bool, execute func(context.Context) (any, error), present func(any) any) {
 	if present == nil {
 		present = func(data any) any { return data }
 	}
-	result, err := executeAdminIdempotentWithTimeout(c, scope, payload, ttl, executionTimeout, execute)
+	var (
+		result *service.IdempotencyExecuteResult
+		err    error
+	)
+	if forceRequireKey {
+		result, err = executeAdminIdempotentForceKeyWithTimeout(c, scope, payload, ttl, executionTimeout, execute)
+	} else {
+		result, err = executeAdminIdempotentWithTimeout(c, scope, payload, ttl, executionTimeout, execute)
+	}
 	if err != nil {
 		if infraerrors.Code(err) == infraerrors.Code(service.ErrIdempotencyStoreUnavail) {
 			strategy := "fail_close"

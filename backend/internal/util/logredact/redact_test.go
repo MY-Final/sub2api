@@ -19,6 +19,26 @@ func TestRedactText_JSONLike(t *testing.T) {
 	}
 }
 
+func TestRedactJSONExceptPreservesCodeAndRedactsSecrets(t *testing.T) {
+	raw := []byte(`{"code":"REDEEM-123","access_token":"secret-token","nested":{"password":"pw","code":"KEEP"}}`)
+
+	out := RedactJSONExcept(raw, "code")
+	if !strings.Contains(out, `"code":"REDEEM-123"`) || !strings.Contains(out, `"code":"KEEP"`) {
+		t.Fatalf("expected code fields preserved, got %q", out)
+	}
+	if strings.Contains(out, "secret-token") || strings.Contains(out, "pw") {
+		t.Fatalf("expected secrets redacted, got %q", out)
+	}
+	if !strings.Contains(out, `"access_token":"***"`) || !strings.Contains(out, `"password":"***"`) {
+		t.Fatalf("expected secret fields replaced with markers, got %q", out)
+	}
+
+	defaultOut := RedactJSON(raw)
+	if strings.Contains(defaultOut, "REDEEM-123") || strings.Contains(defaultOut, "KEEP") {
+		t.Fatalf("expected default redaction to mask code fields, got %q", defaultOut)
+	}
+}
+
 func TestRedactText_QueryLike(t *testing.T) {
 	in := "access_token=ya29.a0AfH6SMDUMMY refresh_token=1//0gDUMMY"
 	out := RedactText(in)

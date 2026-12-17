@@ -192,6 +192,81 @@ func TestIdempotencyCoordinator_RequireKey(t *testing.T) {
 	require.Equal(t, infraerrors.Code(err), infraerrors.Code(ErrIdempotencyKeyRequired))
 }
 
+func TestIdempotencyCoordinator_ForceRequireKeyWithObserveOnly(t *testing.T) {
+	resetIdempotencyMetricsForTest()
+	repo := newInMemoryIdempotencyRepo()
+	cfg := DefaultIdempotencyConfig()
+	cfg.ObserveOnly = true
+	coordinator := NewIdempotencyCoordinator(repo, cfg)
+
+	executed := false
+	_, err := coordinator.Execute(context.Background(), IdempotencyExecuteOptions{
+		Scope:           "test.force-key",
+		Method:          "POST",
+		Route:           "/test/force-key",
+		ActorScope:      "admin:1",
+		RequireKey:      true,
+		ForceRequireKey: true,
+		Payload:         map[string]any{"a": 1},
+	}, func(ctx context.Context) (any, error) {
+		executed = true
+		return map[string]any{"ok": true}, nil
+	})
+	require.Error(t, err)
+	require.Equal(t, infraerrors.Code(ErrIdempotencyKeyRequired), infraerrors.Code(err))
+	require.False(t, executed)
+
+	result, err := coordinator.Execute(context.Background(), IdempotencyExecuteOptions{
+		Scope:           "test.force-key",
+		Method:          "POST",
+		Route:           "/test/force-key",
+		ActorScope:      "admin:1",
+		RequireKey:      true,
+		ForceRequireKey: true,
+		IdempotencyKey:  "force-key-1",
+		Payload:         map[string]any{"a": 1},
+	}, func(ctx context.Context) (any, error) {
+		executed = true
+		return map[string]any{"ok": true}, nil
+	})
+	require.NoError(t, err)
+	require.True(t, executed)
+	require.False(t, result.Replayed)
+}
+
+func TestIdempotencyCoordinator_ReplayPreservesCodeAndRedactsSecrets(t *testing.T) {
+	resetIdempotencyMetricsForTest()
+	repo := newInMemoryIdempotencyRepo()
+	coordinator := NewIdempotencyCoordinator(repo, DefaultIdempotencyConfig())
+
+	opts := IdempotencyExecuteOptions{
+		Scope:          "test.redeem.replay",
+		Method:         "POST",
+		Route:          "/test/redeem/replay",
+		ActorScope:     "admin:1",
+		RequireKey:     true,
+		IdempotencyKey: "redeem-replay-1",
+		Payload:        map[string]any{"count": 1},
+	}
+	first, err := coordinator.Execute(context.Background(), opts, func(ctx context.Context) (any, error) {
+		return map[string]any{
+			"code":         "REDEEM-RAW-CODE",
+			"access_token": "secret-token",
+		}, nil
+	})
+	require.NoError(t, err)
+	require.Equal(t, "REDEEM-RAW-CODE", first.Data.(map[string]any)["code"])
+
+	replayed, err := coordinator.Execute(context.Background(), opts, func(ctx context.Context) (any, error) {
+		return nil, errors.New("replay must not execute")
+	})
+	require.NoError(t, err)
+	require.True(t, replayed.Replayed)
+	replayedData := replayed.Data.(map[string]any)
+	require.Equal(t, "REDEEM-RAW-CODE", replayedData["code"])
+	require.Equal(t, "***", replayedData["access_token"])
+}
+
 func TestIdempotencyCoordinator_ReplaySucceededResult(t *testing.T) {
 	resetIdempotencyMetricsForTest()
 	repo := newInMemoryIdempotencyRepo()

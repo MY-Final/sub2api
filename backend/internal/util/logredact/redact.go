@@ -62,6 +62,18 @@ func RedactMap(input map[string]any, extraKeys ...string) map[string]any {
 }
 
 func RedactJSON(raw []byte, extraKeys ...string) string {
+	return redactJSONWithKeys(raw, buildKeySet(extraKeys))
+}
+
+func RedactJSONExcept(raw []byte, preservedKeys ...string) string {
+	keys := buildKeySet(nil)
+	for _, key := range preservedKeys {
+		delete(keys, normalizeKey(key))
+	}
+	return redactJSONWithKeys(raw, keys)
+}
+
+func redactJSONWithKeys(raw []byte, keys map[string]struct{}) string {
 	if len(raw) == 0 {
 		return ""
 	}
@@ -69,7 +81,6 @@ func RedactJSON(raw []byte, extraKeys ...string) string {
 	if err := json.Unmarshal(raw, &value); err != nil {
 		return "<non-json payload redacted>"
 	}
-	keys := buildKeySet(extraKeys)
 	redacted := redactValueWithDepth(value, keys, 0)
 	encoded, err := json.Marshal(redacted)
 	if err != nil {
