@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"strings"
 	"sync"
 	"testing"
 
@@ -2570,6 +2571,60 @@ func TestValidatePricingTimePricing(t *testing.T) {
 	empty := []ChannelModelPricing{{BillingMode: BillingModeToken, TimePricing: &ChannelTimePricing{Timezone: "Asia/Shanghai"}}}
 	require.NoError(t, validatePricingTimePricing(empty))
 	require.Nil(t, empty[0].TimePricing)
+}
+
+func TestValidatePricingModels(t *testing.T) {
+	tooManyModels := make([]string, 101)
+	for i := range tooManyModels {
+		tooManyModels[i] = "model-" + strings.Repeat("x", i)
+	}
+
+	tests := []struct {
+		name    string
+		pricing []ChannelModelPricing
+		reason  string
+	}{
+		{
+			name:    "valid token pricing",
+			pricing: []ChannelModelPricing{{Models: []string{"gpt-5"}, BillingMode: BillingModeToken}},
+		},
+		{
+			name:    "empty billing mode defaults to token",
+			pricing: []ChannelModelPricing{{Models: []string{"gpt-5"}}},
+		},
+		{
+			name:    "empty model list",
+			pricing: []ChannelModelPricing{{Models: nil, BillingMode: BillingModeToken}},
+			reason:  "MODEL_LIST_REQUIRED",
+		},
+		{
+			name:    "too many models",
+			pricing: []ChannelModelPricing{{Models: tooManyModels, BillingMode: BillingModeToken}},
+			reason:  "MODEL_LIST_TOO_LONG",
+		},
+		{
+			name:    "blank model name",
+			pricing: []ChannelModelPricing{{Models: []string{"  "}, BillingMode: BillingModeToken}},
+			reason:  "INVALID_MODEL_NAME",
+		},
+		{
+			name:    "invalid billing mode",
+			pricing: []ChannelModelPricing{{Models: []string{"gpt-5"}, BillingMode: BillingMode("token2")}},
+			reason:  "INVALID_BILLING_MODE",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := validatePricingModels(tt.pricing)
+			if tt.reason == "" {
+				require.NoError(t, err)
+				return
+			}
+			require.Error(t, err)
+			require.Equal(t, tt.reason, infraerrors.Reason(err))
+		})
+	}
 }
 
 func TestValidateAccountStatsPricingRulesRejectsTimePricing(t *testing.T) {

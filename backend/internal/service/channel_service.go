@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"math"
@@ -712,6 +713,9 @@ func validateChannelConfig(pricing []ChannelModelPricing, mapping map[string]map
 // validatePricingEntries 校验定价条目（冲突检测 + 区间校验 + 计费模式校验），
 // 同时用于主渠道定价和 account_stats_pricing_rules 的内部定价。
 func validatePricingEntries(pricing []ChannelModelPricing) error {
+	if err := validatePricingModels(pricing); err != nil {
+		return err
+	}
 	if err := validateNoConflictingModels(pricing); err != nil {
 		return err
 	}
@@ -725,6 +729,26 @@ func validatePricingEntries(pricing []ChannelModelPricing) error {
 		return err
 	}
 	return validatePricingTimePricing(pricing)
+}
+
+func validatePricingModels(pricing []ChannelModelPricing) error {
+	for _, p := range pricing {
+		if len(p.Models) == 0 {
+			return infraerrors.BadRequest("MODEL_LIST_REQUIRED", "model pricing requires at least one model")
+		}
+		if len(p.Models) > 100 {
+			return infraerrors.BadRequest("MODEL_LIST_TOO_LONG", "model pricing cannot contain more than 100 models")
+		}
+		for _, model := range p.Models {
+			if strings.TrimSpace(model) == "" {
+				return infraerrors.BadRequest("INVALID_MODEL_NAME", "model name cannot be empty")
+			}
+		}
+		if !p.BillingMode.IsValid() {
+			return infraerrors.BadRequest("INVALID_BILLING_MODE", fmt.Sprintf("unsupported billing mode %q", p.BillingMode))
+		}
+	}
+	return nil
 }
 
 func validateReasoningEffortMultipliers(pricing []ChannelModelPricing) error {
@@ -1082,6 +1106,26 @@ func withWebSearchEmulationKey(incoming, value map[string]any) map[string]any {
 func (s *ChannelService) checkGroupConflicts(ctx context.Context, channelID int64, groupIDs []int64) error {
 	if len(groupIDs) == 0 {
 		return nil
+	}
+	seen := make(map[int64]struct{}, len(groupIDs))
+	for _, groupID := range groupIDs {
+		if groupID <= 0 {
+			return infraerrors.BadRequest("INVALID_GROUP_IDS", "group_ids must contain positive integers")
+		}
+		if _, exists := seen[groupID]; exists {
+			return infraerrors.BadRequest("DUPLICATE_GROUP_IDS", "group_ids cannot contain duplicate values")
+		}
+		seen[groupID] = struct{}{}
+	}
+	if s.groupRepo != nil {
+		for _, groupID := range groupIDs {
+			if _, err := s.groupRepo.GetByID(ctx, groupID); err != nil {
+				if errors.Is(err, ErrGroupNotFound) {
+					return ErrGroupNotFound
+				}
+				return fmt.Errorf("validate group %d: %w", groupID, err)
+			}
+		}
 	}
 	conflicting, err := s.repo.GetGroupsInOtherChannels(ctx, channelID, groupIDs)
 	if err != nil {
