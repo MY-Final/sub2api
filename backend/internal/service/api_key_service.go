@@ -44,6 +44,8 @@ var (
 	ErrAPIKeyCountExceeded  = infraerrors.Forbidden("API_KEY_COUNT_EXCEEDED", "api key count limit reached, please delete unused keys first")
 	ErrAPIKeyAuthOverloaded = infraerrors.ServiceUnavailable("API_KEY_AUTH_OVERLOADED", "api key authentication is temporarily overloaded")
 	ErrInvalidIPPattern     = infraerrors.BadRequest("INVALID_IP_PATTERN", "invalid IP or CIDR pattern")
+	ErrAPIKeyNoteTooLong    = infraerrors.BadRequest("API_KEY_NOTE_TOO_LONG", "api key note cannot exceed 200 characters")
+	ErrAPIKeyColorInvalid   = infraerrors.BadRequest("API_KEY_COLOR_INVALID", "invalid api key color")
 	// ErrAPIKeyExpired        = infraerrors.Forbidden("API_KEY_EXPIRED", "api key has expired")
 	ErrAPIKeyExpired = infraerrors.Forbidden("API_KEY_EXPIRED", "api key 已过期")
 	// ErrAPIKeyQuotaExhausted = infraerrors.TooManyRequests("API_KEY_QUOTA_EXHAUSTED", "api key quota exhausted")
@@ -75,6 +77,8 @@ const (
 // 因此调用方必须显式声明要改的列。
 type APIKeyUpdateFields struct {
 	Name      bool
+	Note      bool
+	Color     bool
 	Status    bool
 	Quota     bool
 	GroupID   bool
@@ -225,6 +229,8 @@ type APIKeyAuthCacheInvalidator interface {
 // CreateAPIKeyRequest 创建API Key请求
 type CreateAPIKeyRequest struct {
 	Name        string   `json:"name"`
+	Note        string   `json:"note"`
+	Color       string   `json:"color"`
 	GroupID     *int64   `json:"group_id"`
 	CustomKey   *string  `json:"custom_key"`   // 可选的自定义key
 	IPWhitelist []string `json:"ip_whitelist"` // IP 白名单
@@ -243,6 +249,8 @@ type CreateAPIKeyRequest struct {
 // UpdateAPIKeyRequest 更新API Key请求
 type UpdateAPIKeyRequest struct {
 	Name        *string   `json:"name"`
+	Note        *string   `json:"note"`
+	Color       *string   `json:"color"`
 	GroupID     *int64    `json:"group_id"`
 	Status      *string   `json:"status"`
 	IPWhitelist *[]string `json:"ip_whitelist"` // IP 白名单（nil 不修改，空数组清空）
@@ -269,6 +277,9 @@ func validateAPIKeyLimit(v float64) error {
 }
 
 func validateCreateAPIKeyRequest(req CreateAPIKeyRequest) error {
+	if err := validateAPIKeyMetadata(req.Note, req.Color); err != nil {
+		return err
+	}
 	for _, v := range []float64{req.Quota, req.RateLimit5h, req.RateLimit1d, req.RateLimit7d} {
 		if err := validateAPIKeyLimit(v); err != nil {
 			return err
@@ -281,6 +292,16 @@ func validateCreateAPIKeyRequest(req CreateAPIKeyRequest) error {
 }
 
 func validateUpdateAPIKeyRequest(req UpdateAPIKeyRequest) error {
+	if req.Note != nil {
+		if err := validateAPIKeyNote(*req.Note); err != nil {
+			return err
+		}
+	}
+	if req.Color != nil {
+		if err := validateAPIKeyColor(*req.Color); err != nil {
+			return err
+		}
+	}
 	for _, v := range []*float64{req.Quota, req.RateLimit5h, req.RateLimit1d, req.RateLimit7d} {
 		if v != nil {
 			if err := validateAPIKeyLimit(*v); err != nil {
@@ -289,6 +310,33 @@ func validateUpdateAPIKeyRequest(req UpdateAPIKeyRequest) error {
 		}
 	}
 	return nil
+}
+
+func validateAPIKeyMetadata(note, color string) error {
+	if err := validateAPIKeyNote(note); err != nil {
+		return err
+	}
+	return validateAPIKeyColor(color)
+}
+
+func validateAPIKeyNote(note string) error {
+	if utf8.RuneCountInString(strings.TrimSpace(note)) > 200 {
+		return ErrAPIKeyNoteTooLong
+	}
+	return nil
+}
+
+func validateAPIKeyColor(color string) error {
+	normalized := strings.ToLower(strings.TrimSpace(color))
+	switch normalized {
+	case "", "blue", "green", "purple", "orange", "pink", "slate",
+		"red", "amber", "cyan", "teal", "indigo", "yellow":
+		return nil
+	}
+	if len(normalized) == 7 && normalized[0] == '#' && strings.Trim(normalized[1:], "0123456789abcdef") == "" {
+		return nil
+	}
+	return ErrAPIKeyColorInvalid
 }
 
 // APIKeyService API Key服务
@@ -587,6 +635,8 @@ func (s *APIKeyService) Create(ctx context.Context, userID int64, req CreateAPIK
 		UserID:      userID,
 		Key:         key,
 		Name:        html.EscapeString(req.Name),
+		Note:        strings.TrimSpace(req.Note),
+		Color:       strings.ToLower(strings.TrimSpace(req.Color)),
 		GroupID:     req.GroupID,
 		Status:      StatusActive,
 		IPWhitelist: req.IPWhitelist,
@@ -852,6 +902,14 @@ func (s *APIKeyService) Update(ctx context.Context, id int64, userID int64, req 
 	if req.Name != nil {
 		apiKey.Name = html.EscapeString(*req.Name)
 		fields.Name = true
+	}
+	if req.Note != nil {
+		apiKey.Note = strings.TrimSpace(*req.Note)
+		fields.Note = true
+	}
+	if req.Color != nil {
+		apiKey.Color = strings.ToLower(strings.TrimSpace(*req.Color))
+		fields.Color = true
 	}
 
 	if req.GroupID != nil {

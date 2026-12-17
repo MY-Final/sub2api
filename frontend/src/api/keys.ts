@@ -65,9 +65,16 @@ export async function create(
   ipBlacklist?: string[],
   quota?: number,
   expiresInDays?: number,
-  rateLimitData?: { rate_limit_5h?: number; rate_limit_1d?: number; rate_limit_7d?: number }
+  rateLimitData?: { rate_limit_5h?: number; rate_limit_1d?: number; rate_limit_7d?: number },
+  metadata?: { note?: string; color?: string }
 ): Promise<ApiKey> {
   const payload: CreateApiKeyRequest = { name }
+  if (metadata?.note) {
+    payload.note = metadata.note
+  }
+  if (metadata?.color) {
+    payload.color = metadata.color
+  }
   if (groupId !== undefined) {
     payload.group_id = groupId
   }

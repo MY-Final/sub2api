@@ -59,6 +59,51 @@ func (s *APIKeyRepoSuite) TestGetByID_NotFound() {
 	s.Require().Error(err, "expected error for non-existent ID")
 }
 
+func (s *APIKeyRepoSuite) TestCreateAndUpdateMetadata() {
+	user := s.mustCreateUser("metadata@test.com")
+	key := &service.APIKey{
+		UserID: user.ID,
+		Key:    "sk-metadata",
+		Name:   "Metadata Key",
+		Note:   "production owner",
+		Color:  "blue",
+		Status: service.StatusActive,
+	}
+	s.Require().NoError(s.repo.Create(s.ctx, key))
+
+	created, err := s.repo.GetByID(s.ctx, key.ID)
+	s.Require().NoError(err)
+	s.Require().Equal("production owner", created.Note)
+	s.Require().Equal("blue", created.Color)
+
+	created.Note = "updated note"
+	created.Color = "#3b82f6"
+	s.Require().NoError(s.repo.Update(s.ctx, created, service.APIKeyUpdateFields{Note: true, Color: true}))
+
+	updated, err := s.repo.GetByID(s.ctx, key.ID)
+	s.Require().NoError(err)
+	s.Require().Equal("updated note", updated.Note)
+	s.Require().Equal("#3b82f6", updated.Color)
+}
+
+func (s *APIKeyRepoSuite) TestListByUserIDSearchesMetadataNote() {
+	user := s.mustCreateUser("metadata-search@test.com")
+	key := &service.APIKey{
+		UserID: user.ID,
+		Key:    "sk-metadata-search",
+		Name:   "Searchable Key",
+		Note:   "billing team production",
+		Color:  "teal",
+		Status: service.StatusActive,
+	}
+	s.Require().NoError(s.repo.Create(s.ctx, key))
+
+	keys, _, err := s.repo.ListByUserID(s.ctx, user.ID, pagination.PaginationParams{Page: 1, PageSize: 20}, service.APIKeyListFilters{Search: "billing team"})
+	s.Require().NoError(err)
+	s.Require().Len(keys, 1)
+	s.Require().Equal(key.ID, keys[0].ID)
+}
+
 func (s *APIKeyRepoSuite) TestGetByKey() {
 	user := s.mustCreateUser("getbykey@test.com")
 	group := s.mustCreateGroup("g-key")

@@ -126,15 +126,33 @@
           </template>
 
           <template #cell-name="{ value, row }">
-            <div class="flex items-center gap-1.5">
-              <span class="font-medium text-gray-900 dark:text-white">{{ value }}</span>
-              <Icon
-                v-if="row.ip_whitelist?.length > 0 || row.ip_blacklist?.length > 0"
-                name="shield"
-                size="sm"
-                class="text-blue-500"
-                :title="t('keys.ipRestrictionEnabled')"
-              />
+            <div
+              class="flex min-w-0 items-start gap-2.5"
+              :class="row.color ? 'border-l-2 py-0.5 pl-2.5' : ''"
+              :style="row.color ? { borderLeftColor: apiKeyColorHex(row.color) } : undefined"
+              :title="row.color ? keyColorLabel(row.color) : undefined"
+              :data-test="row.color ? 'key-color-tag' : undefined"
+            >
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-medium text-gray-900 dark:text-white">{{ value }}</span>
+                  <Icon
+                    v-if="row.ip_whitelist?.length > 0 || row.ip_blacklist?.length > 0"
+                    name="shield"
+                    size="sm"
+                    class="text-blue-500"
+                    :title="t('keys.ipRestrictionEnabled')"
+                  />
+                </div>
+                <p
+                  v-if="row.note"
+                  class="mt-0.5 line-clamp-2 max-w-md whitespace-pre-line break-words text-xs leading-5 text-gray-500 dark:text-gray-400"
+                  :title="row.note"
+                  data-test="key-note"
+                >
+                  {{ row.note }}
+                </p>
+              </div>
             </div>
           </template>
 
@@ -486,6 +504,29 @@
             :placeholder="t('keys.namePlaceholder')"
             data-tour="key-form-name"
           />
+        </div>
+
+        <div>
+          <div class="mb-1 flex items-center justify-between">
+            <label class="input-label mb-0" for="key-form-note">{{ t('keys.noteLabel') }}</label>
+            <span class="text-xs text-gray-400 dark:text-gray-500">
+              {{ noteLength }}/200
+            </span>
+          </div>
+          <textarea
+            id="key-form-note"
+            v-model="formData.note"
+            rows="2"
+            maxlength="200"
+            class="input resize-none"
+            :placeholder="t('keys.notePlaceholder')"
+            data-test="key-form-note"
+          />
+        </div>
+
+        <div>
+          <label class="input-label">{{ t('keys.colorLabel') }}</label>
+          <ApiKeyColorPicker v-model="formData.color" />
         </div>
 
         <fieldset v-if="!showEditModal" data-tour="key-form-provider">
@@ -1279,11 +1320,13 @@ import BulkEditKeysModal from '@/components/keys/BulkEditKeysModal.vue'
 	import EndpointPopover from '@/components/keys/EndpointPopover.vue'
 	import GroupBadge from '@/components/common/GroupBadge.vue'
 	import GroupOptionItem from '@/components/common/GroupOptionItem.vue'
+import ApiKeyColorPicker from '@/components/keys/ApiKeyColorPicker.vue'
 	import type { ApiKey, Group, PublicSettings, SubscriptionType, GroupPlatform, UpdateApiKeyRequest } from '@/types'
 import type { Column } from '@/components/common/types'
 import type { BatchApiKeyUsageStats } from '@/api/usage'
 import { formatDateTime } from '@/utils/format'
 import { maskApiKey } from '@/utils/maskApiKey'
+import { apiKeyColorHex } from '@/utils/apiKeyColors'
 import PlatformIcon from '@/components/common/PlatformIcon.vue'
 import { platformBadgeLightClass } from '@/utils/platformColors'
 import { KEY_GROUP_PROVIDERS, KEY_GROUP_PROVIDER_ICONS, getKeyGroupProvider, type KeyGroupProvider } from '@/utils/keyGroupProviders'
@@ -1553,6 +1596,8 @@ const setGroupButtonRef = (keyId: number, el: Element | ComponentPublicInstance 
 
 const formData = ref({
   name: '',
+  note: '',
+  color: '',
   group_id: null as number | null,
   status: 'active' as 'active' | 'inactive',
   use_custom_key: false,
@@ -1572,6 +1617,14 @@ const formData = ref({
   expiration_preset: '30' as '7' | '30' | '90' | 'custom',
   expiration_date: ''
 })
+
+const noteLength = computed(() => Array.from(formData.value.note).length)
+
+const keyColorLabel = (color: string) => {
+  const normalized = color.toLowerCase()
+  if (normalized.startsWith('#')) return normalized.toUpperCase()
+  return t(`keys.colors.${normalized}`)
+}
 
 // 自定义Key验证
 const customKeyError = computed(() => {
@@ -1831,6 +1884,8 @@ const editKey = (key: ApiKey) => {
   const hasExpiration = !!key.expires_at
   formData.value = {
     name: key.name,
+    note: key.note || '',
+    color: key.color || '',
     group_id: key.group_id,
     status: key.status === 'quota_exhausted' || key.status === 'expired' ? 'inactive' : key.status,
     use_custom_key: false,
@@ -1988,6 +2043,8 @@ const handleSubmit = async () => {
     if (showEditModal.value && selectedKey.value) {
       const updates: UpdateApiKeyRequest = {
         name: formData.value.name,
+        note: formData.value.note.trim(),
+        color: formData.value.color,
         group_id: formData.value.group_id,
         ip_whitelist: ipWhitelist,
         ip_blacklist: ipBlacklist,
@@ -2012,7 +2069,11 @@ const handleSubmit = async () => {
         ipBlacklist,
         quota,
         expiresInDays,
-        rateLimitData
+        rateLimitData,
+        {
+          note: formData.value.note.trim(),
+          color: formData.value.color
+        }
       )
       appStore.showSuccess(t('keys.keyCreatedSuccess'))
       // Only advance tour if active, on submit step, and creation succeeded
@@ -2057,6 +2118,8 @@ const closeModals = () => {
   selectedKey.value = null
   formData.value = {
     name: '',
+    note: '',
+    color: '',
     group_id: null,
     status: 'active',
     use_custom_key: false,

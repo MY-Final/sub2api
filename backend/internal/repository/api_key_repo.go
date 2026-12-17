@@ -47,6 +47,8 @@ func (r *apiKeyRepository) Create(ctx context.Context, key *service.APIKey) erro
 		SetUserID(key.UserID).
 		SetKey(key.Key).
 		SetName(key.Name).
+		SetNote(key.Note).
+		SetColor(key.Color).
 		SetStatus(key.Status).
 		SetNillableGroupID(key.GroupID).
 		SetNillableLastUsedAt(key.LastUsedAt).
@@ -265,6 +267,12 @@ func (r *apiKeyRepository) Update(ctx context.Context, key *service.APIKey, fiel
 	if fields.Name {
 		builder.SetName(key.Name)
 	}
+	if fields.Note {
+		builder.SetNote(key.Note)
+	}
+	if fields.Color {
+		builder.SetColor(key.Color)
+	}
 	if fields.Status {
 		builder.SetStatus(key.Status)
 	}
@@ -442,6 +450,7 @@ func (r *apiKeyRepository) apiKeyListByUserIDQuery(userID int64, filters service
 	if filters.Search != "" {
 		q = q.Where(apikey.Or(
 			apikey.NameContainsFold(filters.Search),
+			apikey.NoteContainsFold(filters.Search),
 			apikey.KeyContainsFold(filters.Search),
 		))
 	}
@@ -707,7 +716,10 @@ func (r *apiKeyRepository) SearchAPIKeys(ctx context.Context, userID int64, keyw
 	}
 
 	if keyword != "" {
-		q = q.Where(apikey.NameContainsFold(keyword))
+		q = q.Where(apikey.Or(
+			apikey.NameContainsFold(keyword),
+			apikey.NoteContainsFold(keyword),
+		))
 	}
 
 	keys, err := q.Limit(limit).Order(dbent.Desc(apikey.FieldID)).All(ctx)
@@ -892,6 +904,8 @@ func apiKeyEntityToService(m *dbent.APIKey) *service.APIKey {
 		UserID:        m.UserID,
 		Key:           m.Key,
 		Name:          m.Name,
+		Note:          m.Note,
+		Color:         m.Color,
 		Status:        m.Status,
 		IPWhitelist:   m.IPWhitelist,
 		IPBlacklist:   m.IPBlacklist,

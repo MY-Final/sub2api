@@ -32,6 +32,8 @@ type APIKey struct {
 	UserID      int64
 	Key         string
 	Name        string
+	Note        string
+	Color       string
 	GroupID     *int64
 	Status      string
 	IPWhitelist []string

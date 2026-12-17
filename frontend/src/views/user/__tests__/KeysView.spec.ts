@@ -51,6 +51,14 @@ const messages: Record<string, string> = {
   'keys.currentConcurrency': 'Current Concurrency',
   'keys.lastUsedAt': 'Last Used',
   'keys.lastUsedIP': 'Last Used IP',
+  'keys.noteLabel': 'Note',
+  'keys.notePlaceholder': 'Note',
+  'keys.colorLabel': 'Color tag',
+  'keys.colorHint': 'Color hint',
+  'keys.colors.none': 'No color',
+  'keys.colors.custom': 'Custom color',
+  'keys.colors.blue': 'Blue',
+  'keys.colors.teal': 'Teal',
   'keys.rateLimitColumn': 'Rate Limit',
   'keys.searchPlaceholder': 'Search name or key...',
   'keys.status.active': 'Active',
@@ -116,6 +124,8 @@ const createApiKey = (): ApiKey => ({
   user_id: 1,
   key: 'sk-test-key',
   name: 'test-key',
+  note: '',
+  color: '',
   group_id: null,
   status: 'active',
   ip_whitelist: [],
@@ -617,6 +627,39 @@ describe('user KeysView column settings', () => {
     expect(wrapper.get('[data-test="current-concurrency"]').text()).toBe('3')
   })
 
+  it('renders API key note and color metadata', async () => {
+    listKeys.mockResolvedValueOnce({
+      items: [{ ...createApiKey(), note: 'production owner', color: 'blue' }],
+      total: 1,
+      page: 1,
+      page_size: 20,
+      pages: 1,
+    })
+    const wrapper = await mountView()
+
+    expect(wrapper.get('[data-test="key-note"]').text()).toBe('production owner')
+    expect(wrapper.get('[data-test="key-color-tag"]').attributes('title')).toBe('Blue')
+    expect(wrapper.get('[data-test="key-color-tag"]').classes()).toContain('border-l-2')
+  })
+
+  it('submits note and color metadata when editing a key', async () => {
+    const key = { ...createApiKey(), note: 'old note', color: 'blue', group_id: 1 }
+    listKeys.mockResolvedValueOnce({ items: [key], total: 1, page: 1, page_size: 20, pages: 1 })
+    updateKey.mockResolvedValue({ ...key, note: 'new note', color: 'teal' })
+    const wrapper = await mountView()
+
+    await getButtonByText(wrapper, 'common.edit').trigger('click')
+    await wrapper.get('[data-test="key-form-note"]').setValue('new note')
+    await wrapper.get('[data-test="key-color-teal"]').trigger('click')
+    await wrapper.get('#key-form').trigger('submit')
+    await flushPromises()
+
+    expect(updateKey).toHaveBeenCalledWith(key.id, expect.objectContaining({
+      note: 'new note',
+      color: 'teal'
+    }))
+  })
+
   it('marks current concurrency as sortable', async () => {
     const wrapper = await mountView()
 
@@ -726,6 +769,23 @@ describe('user KeysView column settings', () => {
       await flushPromises()
       expect(keysAPI.create).toHaveBeenCalledOnce()
       expect(vi.mocked(keysAPI.create).mock.calls[0].slice(0, 2)).toEqual(['My key', 5])
+    })
+
+    it('submits note and color metadata when creating a key', async () => {
+      const wrapper = await openCreate()
+      await wrapper.get('[data-tour="key-form-name"]').setValue('My key')
+      await wrapper.get('[data-test="key-form-note"]').setValue('team owner')
+      await wrapper.get('[data-test="key-color-green"]').trigger('click')
+      await groupSelect(wrapper).vm.$emit('update:modelValue', 1)
+      vi.mocked(keysAPI.create).mockResolvedValue({ ...createApiKey(), note: 'team owner', color: 'green' })
+      await wrapper.get('#key-form').trigger('submit')
+      await flushPromises()
+
+      expect(keysAPI.create).toHaveBeenCalledOnce()
+      expect(vi.mocked(keysAPI.create).mock.calls[0][8]).toEqual({
+        note: 'team owner',
+        color: 'green'
+      })
     })
 
     it('defaults to a provider with available groups and disables empty categories', async () => {
