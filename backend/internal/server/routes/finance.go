@@ -22,4 +22,8 @@ func registerFinanceAdminRoutes(admin *gin.RouterGroup, h *handler.Handlers, ste
 		ledger.GET("/daily", h.Admin.Finance.ListLedgerDailyUsage)
 		ledger.GET("/transactions", h.Admin.Finance.ListLedgerTransactions)
 	}
+	refunds := admin.Group("/finance/refunds")
+	{
+		refunds.GET("/queue", h.Admin.RefundCenter.ListRefundQueue)
+	}
 }

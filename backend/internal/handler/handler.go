@@ -15,6 +15,7 @@ type AdminHandlers struct {
 	Site                   *admin.SiteHandler
 	SiteImage              *admin.SiteImageHandler
 	Finance                *admin.FinanceHandler
+	RefundCenter           *admin.RefundCenterHandler
 	InviteCode             *admin.InviteCodeHandler
 	DataManagement         *admin.DataManagementHandler
 	Backup                 *admin.BackupHandler

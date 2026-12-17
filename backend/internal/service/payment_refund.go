@@ -265,6 +265,32 @@ func (s *PaymentService) PrepareRefund(ctx context.Context, oid int64, amt float
 	return p, nil, nil
 }
 
+func (s *PaymentService) CheckOnlineRefundEligibility(ctx context.Context, oid int64) (bool, string, error) {
+	if s == nil || s.entClient == nil {
+		return false, "REFUND_SERVICE_UNAVAILABLE", nil
+	}
+	order, err := s.entClient.PaymentOrder.Get(ctx, oid)
+	if err != nil {
+		if dbent.IsNotFound(err) {
+			return false, "REFUND_SOURCE_NOT_FOUND", nil
+		}
+		return false, "", err
+	}
+	switch order.Status {
+	case OrderStatusCompleted, OrderStatusRefundRequested, OrderStatusRefundFailed:
+	default:
+		return false, "REFUND_STATUS_INVALID", nil
+	}
+	inst, err := s.getRefundOrderProviderInstance(ctx, order)
+	if err != nil {
+		return false, "REFUND_PROVIDER_UNAVAILABLE", err
+	}
+	if inst == nil || !inst.RefundEnabled {
+		return false, "REFUND_DISABLED", nil
+	}
+	return true, "", nil
+}
+
 func availableRefundBalance(user *User, bonus float64) float64 {
 	balance := decimal.NewFromFloat(user.Balance)
 	bonusBalance := decimal.NewFromFloat(user.BonusBalance)
