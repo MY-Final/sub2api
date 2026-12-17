@@ -692,6 +692,18 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/admin/refunds',
+    name: 'AdminRefundCenter',
+    component: () => import('@/views/admin/RefundCenterView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: true,
+      title: 'Refund Center',
+      titleKey: 'admin.finance.refundCenter.title',
+      descriptionKey: 'admin.finance.refundCenter.description'
+    }
+  },
+  {
     path: '/admin/ledger',
     name: 'AdminFinanceLedger',
     component: () => import('@/views/admin/FinanceLedgerView.vue'),

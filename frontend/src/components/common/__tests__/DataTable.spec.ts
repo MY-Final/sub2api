@@ -357,4 +357,43 @@ describe('DataTable', () => {
 
     expect(wrapper.emitted('update:selectedKeys')?.at(-1)?.[0]).toEqual([99, 1, 2])
   })
+
+  it('skips unselectable rows when toggling selection on desktop and mobile', async () => {
+    const props = {
+      columns: [{ key: 'name', label: 'Name' }],
+      data: [
+        { id: 1, name: 'Blocked', selectable: false },
+        { id: 2, name: 'Ready', selectable: true },
+        { id: 3, name: 'Pending', selectable: false }
+      ],
+      rowKey: 'id',
+      selectable: true,
+      selectedKeys: [],
+      isRowSelectable: (row: { selectable: boolean }) => row.selectable
+    }
+    const desktop = mount(DataTable, { props })
+
+    await desktop.vm.$nextTick()
+    const rowCheckboxes = desktop.findAll<HTMLInputElement>('[data-test="select-row"]')
+    expect(rowCheckboxes.map((checkbox) => checkbox.element.disabled)).toEqual([true, false, true])
+
+    await desktop.get('[data-test="select-all"]').setValue(true)
+    expect(desktop.emitted('update:selectedKeys')?.at(-1)?.[0]).toEqual([2])
+
+    await desktop.setProps({ selectedKeys: [2] })
+    await desktop.get('[data-test="select-all"]').setValue(false)
+    expect(desktop.emitted('update:selectedKeys')?.at(-1)?.[0]).toEqual([])
+
+    desktop.unmount()
+    stubMobileMatchMedia()
+    const mobile = mount(DataTable, { props })
+    await mobile.vm.$nextTick()
+    await mobile.get('[data-test="select-all-mobile"]').setValue(true)
+    expect(mobile.emitted('update:selectedKeys')?.at(-1)?.[0]).toEqual([2])
+    expect(
+      mobile.findAll<HTMLInputElement>('[data-test="select-row"]')
+        .map((checkbox) => checkbox.element.disabled)
+    ).toEqual([true, false, true])
+    mobile.unmount()
+  })
 })

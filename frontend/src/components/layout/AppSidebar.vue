@@ -660,6 +660,7 @@ const OrderListIcon = {
 }
 
 const LedgerIcon = () => h(Icon, { name: 'book', size: 'md' })
+const RefundCenterIcon = () => h(Icon, { name: 'swap', size: 'md' })
 
 const ChevronDoubleRightIcon = {
   render: () =>
@@ -847,6 +848,7 @@ const adminNavItems = computed((): NavItem[] => {
       children: [
         { path: '/admin/users', label: t('nav.users'), icon: UsersIcon },
         { path: '/admin/manual-credits', label: t('admin.finance.title'), icon: CreditCardIcon },
+        { path: '/admin/refunds', label: t('admin.finance.refundCenter.title'), icon: RefundCenterIcon },
         { path: '/admin/ledger', label: t('admin.finance.ledger.title'), icon: LedgerIcon },
       ],
     },

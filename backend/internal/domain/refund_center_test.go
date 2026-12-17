@@ -61,3 +61,21 @@ func TestValidateRefundQueueFilter(t *testing.T) {
 	})
 	require.ErrorIs(t, err, ErrRefundTimeRangeInvalid)
 }
+
+func TestParseCashRefundRequest(t *testing.T) {
+	input, err := ParseCashRefundRequest(CashRefundRequest{
+		Reason:                  "  offline bank transfer  ",
+		ExternalRefundCompleted: true,
+	})
+	require.NoError(t, err)
+	require.Equal(t, "offline bank transfer", input.Reason)
+
+	_, err = ParseCashRefundRequest(CashRefundRequest{Reason: "refund"})
+	require.ErrorIs(t, err, ErrRefundExternalConfirmationRequired)
+
+	_, err = ParseCashRefundRequest(CashRefundRequest{
+		Reason:                  "   ",
+		ExternalRefundCompleted: true,
+	})
+	require.ErrorIs(t, err, ErrRefundReasonInvalid)
+}

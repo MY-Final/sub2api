@@ -225,6 +225,23 @@ func (s *FinanceService) ReverseManualCredit(
 	creditID int64,
 	reason string,
 ) (*domain.ManualCreditDetail, error) {
+	return s.reverseManualCreditWithHook(ctx, operatorID, creditID, reason, nil)
+}
+
+type manualCreditReversalHook func(
+	ctx context.Context,
+	record *domain.ManualCreditRecord,
+	reversal *domain.ManualCreditReversal,
+	wallet *domain.FinanceUserWallet,
+) error
+
+func (s *FinanceService) reverseManualCreditWithHook(
+	ctx context.Context,
+	operatorID int64,
+	creditID int64,
+	reason string,
+	hook manualCreditReversalHook,
+) (*domain.ManualCreditDetail, error) {
 	if operatorID <= 0 {
 		return nil, infraerrors.Unauthorized("UNAUTHORIZED", "administrator authentication required")
 	}
@@ -310,6 +327,11 @@ func (s *FinanceService) ReverseManualCredit(
 			CreatedAt:      createdReversal.CreatedAt,
 		}); opErr != nil {
 			return opErr
+		}
+		if hook != nil {
+			if hookErr := hook(txCtx, record, createdReversal, wallet); hookErr != nil {
+				return hookErr
+			}
 		}
 		detail, detailErr := s.getManualCreditDetailWithRepo(txCtx, creditID)
 		if detailErr != nil {

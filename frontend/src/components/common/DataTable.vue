@@ -36,9 +36,10 @@
         <label class="flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-300">
           <input
             type="checkbox"
-            class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-dark-600 dark:bg-dark-800"
+            class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-40 dark:border-dark-600 dark:bg-dark-800"
             :checked="allVisibleSelected"
             :indeterminate="someVisibleSelected"
+            :disabled="visibleSelectableKeys.length === 0"
             data-test="select-all-mobile"
             @change="toggleAllVisible(($event.target as HTMLInputElement).checked)"
           />
@@ -59,8 +60,9 @@
           <div v-if="selectable" class="flex justify-end">
             <input
               type="checkbox"
-              class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-dark-600 dark:bg-dark-800"
+              class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-40 dark:border-dark-600 dark:bg-dark-800"
               :checked="isRowSelected(row, index)"
+              :disabled="!isRowSelectable(row)"
               :aria-label="getRowSelectionLabel(row, index)"
               data-test="select-row"
               @click.stop
@@ -109,9 +111,10 @@
           >
             <input
               type="checkbox"
-              class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-dark-600 dark:bg-dark-800"
+              class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-40 dark:border-dark-600 dark:bg-dark-800"
               :checked="allVisibleSelected"
               :indeterminate="someVisibleSelected"
+              :disabled="visibleSelectableKeys.length === 0"
               :aria-label="t('common.selectAll')"
               data-test="select-all"
               @change="toggleAllVisible(($event.target as HTMLInputElement).checked)"
@@ -223,8 +226,9 @@
             <td v-if="selectable" class="w-11 min-w-11 px-3 py-4 text-center">
               <input
                 type="checkbox"
-                class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 dark:border-dark-600 dark:bg-dark-800"
+                class="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-40 dark:border-dark-600 dark:bg-dark-800"
                 :checked="isRowSelected(item.row, item.index)"
+                :disabled="!isRowSelectable(item.row)"
                 :aria-label="getRowSelectionLabel(item.row, item.index)"
                 data-test="select-row"
                 @click.stop
@@ -471,6 +475,8 @@ interface Props {
   selectedKeys?: Array<string | number>
   /** Accessible label for a row selection checkbox. */
   selectionLabel?: string | ((row: any) => string)
+  /** Whether a row can be selected in controlled selection mode. */
+  isRowSelectable?: (row: any) => boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -706,16 +712,24 @@ const sortedData = computed(() => {
 
 const tableColumnCount = computed(() => props.columns.length + (props.selectable ? 1 : 0))
 const selectedKeySet = computed(() => new Set(props.selectedKeys))
-const visibleRowKeys = computed(() =>
-  (sortedData.value ?? []).map((row, index) => resolveRowKey(row, index))
+const isRowSelectable = (row: any) => {
+  if (!props.selectable) return false
+  if (typeof props.isRowSelectable !== 'function') return true
+  return props.isRowSelectable(row)
+}
+const visibleSelectableKeys = computed(() =>
+  (sortedData.value ?? [])
+    .map((row, index) => ({ row, key: resolveRowKey(row, index) }))
+    .filter(({ row }) => isRowSelectable(row))
+    .map(({ key }) => key)
 )
 const allVisibleSelected = computed(() =>
-  visibleRowKeys.value.length > 0
-  && visibleRowKeys.value.every((key) => selectedKeySet.value.has(key))
+  visibleSelectableKeys.value.length > 0
+  && visibleSelectableKeys.value.every((key) => selectedKeySet.value.has(key))
 )
 const someVisibleSelected = computed(() => {
   if (allVisibleSelected.value) return false
-  return visibleRowKeys.value.some((key) => selectedKeySet.value.has(key))
+  return visibleSelectableKeys.value.some((key) => selectedKeySet.value.has(key))
 })
 
 const emitSelection = (next: Set<string | number>) => {
@@ -734,6 +748,7 @@ const getRowSelectionLabel = (row: any, index: number) => {
 }
 
 const toggleRowSelection = (row: any, index: number, checked: boolean) => {
+  if (!isRowSelectable(row)) return
   const next = new Set(props.selectedKeys)
   const key = resolveRowKey(row, index)
   if (checked) next.add(key)
@@ -743,7 +758,7 @@ const toggleRowSelection = (row: any, index: number, checked: boolean) => {
 
 const toggleAllVisible = (checked: boolean) => {
   const next = new Set(props.selectedKeys)
-  for (const key of visibleRowKeys.value) {
+  for (const key of visibleSelectableKeys.value) {
     if (checked) next.add(key)
     else next.delete(key)
   }

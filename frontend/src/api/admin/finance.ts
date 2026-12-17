@@ -15,6 +15,16 @@ import type {
   ManualCreditExportResult,
   ManualCreditListParams,
   ManualCreditListResponse,
+  CreateRefundBatchRequest,
+  CashRefundRequest,
+  RefundBatch,
+  RefundBatchListParams,
+  RefundBatchListResponse,
+  RefundQueueList,
+  RefundQueueParams,
+  RefundRecord,
+  RefundSourceDetail,
+  RefundSourceType,
   ReverseManualCreditRequest,
 } from '@/types/finance'
 import { cleanLedgerListParams } from '@/utils/ledger'
@@ -53,6 +63,41 @@ function readHeader(headers: unknown, name: string): string {
     if (key.toLowerCase() === wanted && typeof value === 'string') return value
   }
   return ''
+}
+
+function cleanRefundQueueParams(
+  params: RefundQueueParams,
+): Record<string, string | number> {
+  const cleaned: Record<string, string | number> = {}
+  if (params.page !== undefined) cleaned.page = params.page
+  if (params.page_size !== undefined) cleaned.page_size = params.page_size
+  if (params.user_id !== undefined) cleaned.user_id = params.user_id
+  if (params.source_type) cleaned.source_type = params.source_type
+  if (params.status) cleaned.status = params.status
+  if (params.keyword?.trim()) cleaned.keyword = params.keyword.trim()
+  if (params.start_at) cleaned.start_at = params.start_at
+  if (params.end_at) cleaned.end_at = params.end_at
+  if (params.timezone) cleaned.timezone = params.timezone
+  return cleaned
+}
+
+function cleanRefundBatchParams(
+  params: RefundBatchListParams,
+): Record<string, string | number> {
+  const cleaned: Record<string, string | number> = {}
+  if (params.page !== undefined) cleaned.page = params.page
+  if (params.page_size !== undefined) cleaned.page_size = params.page_size
+  if (params.status) cleaned.status = params.status
+  return cleaned
+}
+
+function mutationResult<T>(
+  response: { data: T; headers: unknown },
+): FinanceMutationResult<T> {
+  return {
+    data: response.data,
+    replayed: readHeader(response.headers, 'x-idempotency-replayed').toLowerCase() === 'true',
+  }
 }
 
 export async function listManualCredits(
@@ -152,6 +197,93 @@ export async function listLedgerTransactions(
   return data
 }
 
+export async function listRefundQueue(
+  params: RefundQueueParams = {},
+): Promise<RefundQueueList> {
+  const { data } = await apiClient.get<RefundQueueList>(
+    '/admin/finance/refunds/queue',
+    { params: cleanRefundQueueParams(params) },
+  )
+  return data
+}
+
+export async function getRefundSource(
+  sourceType: RefundSourceType,
+  sourceId: number,
+): Promise<RefundSourceDetail> {
+  const { data } = await apiClient.get<RefundSourceDetail>(
+    `/admin/finance/refunds/sources/${sourceType}/${sourceId}`,
+  )
+  return data
+}
+
+export async function cashRefundPaymentOrder(
+  orderId: number,
+  payload: CashRefundRequest,
+  idempotencyKey: string,
+): Promise<FinanceMutationResult<RefundRecord>> {
+  const response = await apiClient.post<RefundRecord>(
+    `/admin/finance/refunds/cash/payment-orders/${orderId}`,
+    payload,
+    { headers: { 'Idempotency-Key': idempotencyKey } },
+  )
+  return mutationResult(response)
+}
+
+export async function cashRefundManualCredit(
+  creditId: number,
+  payload: CashRefundRequest,
+  idempotencyKey: string,
+): Promise<FinanceMutationResult<RefundRecord>> {
+  const response = await apiClient.post<RefundRecord>(
+    `/admin/finance/refunds/cash/manual-credits/${creditId}`,
+    payload,
+    { headers: { 'Idempotency-Key': idempotencyKey } },
+  )
+  return mutationResult(response)
+}
+
+export async function createRefundBatch(
+  payload: CreateRefundBatchRequest,
+  idempotencyKey: string,
+): Promise<FinanceMutationResult<RefundBatch>> {
+  const response = await apiClient.post<RefundBatch>(
+    '/admin/finance/refunds/batches',
+    payload,
+    { headers: { 'Idempotency-Key': idempotencyKey } },
+  )
+  return mutationResult(response)
+}
+
+export async function listRefundBatches(
+  params: RefundBatchListParams = {},
+): Promise<RefundBatchListResponse> {
+  const { data } = await apiClient.get<RefundBatchListResponse>(
+    '/admin/finance/refunds/batches',
+    { params: cleanRefundBatchParams(params) },
+  )
+  return data
+}
+
+export async function getRefundBatch(id: number): Promise<RefundBatch> {
+  const { data } = await apiClient.get<RefundBatch>(
+    `/admin/finance/refunds/batches/${id}`,
+  )
+  return data
+}
+
+export async function retryRefundBatch(
+  id: number,
+  idempotencyKey: string,
+): Promise<FinanceMutationResult<RefundBatch>> {
+  const response = await apiClient.post<RefundBatch>(
+    `/admin/finance/refunds/batches/${id}/retry`,
+    {},
+    { headers: { 'Idempotency-Key': idempotencyKey } },
+  )
+  return mutationResult(response)
+}
+
 export const financeAPI = {
   listManualCredits,
   getManualCredit,
@@ -161,6 +293,14 @@ export const financeAPI = {
   getLedgerSummary,
   listLedgerDailyUsage,
   listLedgerTransactions,
+  listRefundQueue,
+  getRefundSource,
+  cashRefundPaymentOrder,
+  cashRefundManualCredit,
+  createRefundBatch,
+  listRefundBatches,
+  getRefundBatch,
+  retryRefundBatch,
 }
 
 export default financeAPI

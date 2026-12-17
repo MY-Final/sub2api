@@ -141,7 +141,14 @@ function buildTestMessages() {
     ...base,
     admin: {
       ...(base.admin ?? {}),
-      finance: financeMessages,
+      finance: {
+        ...(base.admin?.finance ?? {}),
+        ...financeMessages,
+        errors: {
+          ...(base.admin?.finance?.errors ?? {}),
+          ...financeMessages.errors,
+        },
+      },
     },
   }
 }

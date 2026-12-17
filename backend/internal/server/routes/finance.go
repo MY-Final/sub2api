@@ -25,5 +25,8 @@ func registerFinanceAdminRoutes(admin *gin.RouterGroup, h *handler.Handlers, ste
 	refunds := admin.Group("/finance/refunds")
 	{
 		refunds.GET("/queue", h.Admin.RefundCenter.ListRefundQueue)
+		refunds.GET("/sources/:source_type/:source_id", h.Admin.RefundCenter.GetRefundSource)
+		refunds.POST("/cash/payment-orders/:id", gin.HandlerFunc(stepUpAuth), h.Admin.RefundCenter.CashRefundPaymentOrder)
+		refunds.POST("/cash/manual-credits/:id", gin.HandlerFunc(stepUpAuth), h.Admin.RefundCenter.CashRefundManualCredit)
 	}
 }

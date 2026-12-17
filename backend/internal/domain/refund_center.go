@@ -31,6 +31,7 @@ const (
 	RefundDefaultPage     = 1
 	RefundDefaultPageSize = 20
 	RefundMaxPageSize     = 200
+	RefundReasonMaxLen    = 500
 )
 
 var (
@@ -62,6 +63,42 @@ var (
 		"REFUND_SOURCE_NOT_FOUND",
 		"refund source not found",
 	)
+	ErrRefundSourceIDInvalid = infraerrors.BadRequest(
+		"REFUND_SOURCE_ID_INVALID",
+		"source id must be a positive integer",
+	)
+	ErrRefundReasonInvalid = infraerrors.BadRequest(
+		"REFUND_REASON_INVALID",
+		"refund reason must contain 1 to 500 characters",
+	)
+	ErrRefundExternalConfirmationRequired = infraerrors.BadRequest(
+		"REFUND_EXTERNAL_CONFIRMATION_REQUIRED",
+		"external refund completion must be confirmed",
+	)
+	ErrRefundAlreadyCompleted = infraerrors.Conflict(
+		"REFUND_ALREADY_COMPLETED",
+		"refund source has already been refunded",
+	)
+	ErrRefundInProgress = infraerrors.Conflict(
+		"REFUND_IN_PROGRESS",
+		"refund source is already being processed",
+	)
+	ErrRefundSourceStatusInvalid = infraerrors.Conflict(
+		"REFUND_SOURCE_STATUS_INVALID",
+		"refund source status does not allow cash refund",
+	)
+	ErrRefundInsufficientBalance = infraerrors.Conflict(
+		"REFUND_INSUFFICIENT_BALANCE",
+		"current wallet balance is insufficient for cash refund",
+	)
+	ErrRefundSubscriptionUnavailable = infraerrors.Conflict(
+		"REFUND_SUBSCRIPTION_UNAVAILABLE",
+		"active subscription is unavailable for cash refund",
+	)
+	ErrRefundOrderTypeUnsupported = infraerrors.BadRequest(
+		"REFUND_ORDER_TYPE_UNSUPPORTED",
+		"order type does not support cash refund",
+	)
 )
 
 type RefundQueueFilter struct {
@@ -89,6 +126,7 @@ type RefundQueueItem struct {
 	Amount              decimal.Decimal
 	PaidAmount          decimal.Decimal
 	BonusAmount         decimal.Decimal
+	SubscriptionDays    int
 	OnlineEligible      bool
 	CashEligible        bool
 	OnlineBlockedReason string
@@ -125,8 +163,54 @@ type RefundSource struct {
 	CurrentBalance      decimal.Decimal
 	CurrentPaidBalance  decimal.Decimal
 	CurrentBonusBalance decimal.Decimal
+	RefundState         string
+	OnlineEligible      bool
+	CashEligible        bool
+	OnlineBlockedReason string
+	CashBlockedReason   string
 	CreatedAt           time.Time
 	ProcessedAt         *time.Time
+}
+
+type CashRefundRequest struct {
+	Reason                  string
+	ExternalRefundCompleted bool
+}
+
+type CashRefundInput struct {
+	Reason string
+}
+
+type RefundPaymentOrder struct {
+	ID                  int64
+	UserID              int64
+	OrderType           string
+	Status              string
+	Amount              decimal.Decimal
+	BonusAmount         decimal.Decimal
+	SubscriptionGroupID *int64
+	SubscriptionDays    int
+	Currency            string
+	ProviderKey         string
+	PaymentType         string
+}
+
+type RefundRecord struct {
+	ID                      int64
+	SourceType              string
+	SourceID                int64
+	UserID                  int64
+	OperatorID              int64
+	BatchID                 *int64
+	BatchItemID             *int64
+	RefundAmount            decimal.Decimal
+	PaidAmount              decimal.Decimal
+	BonusAmount             decimal.Decimal
+	SubscriptionDays        int
+	Currency                string
+	Reason                  string
+	ExternalRefundCompleted bool
+	CreatedAt               time.Time
 }
 
 func ValidateRefundQueueFilter(filter RefundQueueFilter) (RefundQueueFilter, error) {
@@ -157,6 +241,38 @@ func ValidateRefundQueueFilter(filter RefundQueueFilter) (RefundQueueFilter, err
 		return filter, ErrRefundTimeRangeInvalid
 	}
 	return filter, nil
+}
+
+func ValidateRefundSourceType(sourceType string) error {
+	switch sourceType {
+	case RefundSourceTypePaymentOrder, RefundSourceTypeManualCredit:
+		return nil
+	default:
+		return ErrRefundSourceTypeInvalid
+	}
+}
+
+func ValidateRefundSourceID(sourceID int64) error {
+	if sourceID <= 0 {
+		return ErrRefundSourceIDInvalid
+	}
+	return nil
+}
+
+func ParseCashRefundRequest(req CashRefundRequest) (CashRefundInput, error) {
+	if !req.ExternalRefundCompleted {
+		return CashRefundInput{}, ErrRefundExternalConfirmationRequired
+	}
+	reason, err := normalizeFinanceText(
+		req.Reason,
+		RefundReasonMaxLen,
+		true,
+		ErrRefundReasonInvalid,
+	)
+	if err != nil {
+		return CashRefundInput{}, err
+	}
+	return CashRefundInput{Reason: reason}, nil
 }
 
 func RefundStateForSource(sourceType, status string) string {
