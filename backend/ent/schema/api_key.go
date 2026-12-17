@@ -39,10 +39,10 @@ func (APIKey) Fields() []ent.Field {
 			NotEmpty().
 			Unique(),
 		field.String("name").
-			MaxLen(100).
+			MaxRuneLen(100).
 			NotEmpty(),
 		field.String("note").
-			MaxLen(200).
+			MaxRuneLen(200).
 			Default("").
 			Comment("Optional note for this API key"),
 		field.String("color").

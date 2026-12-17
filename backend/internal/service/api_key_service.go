@@ -44,6 +44,7 @@ var (
 	ErrAPIKeyCountExceeded  = infraerrors.Forbidden("API_KEY_COUNT_EXCEEDED", "api key count limit reached, please delete unused keys first")
 	ErrAPIKeyAuthOverloaded = infraerrors.ServiceUnavailable("API_KEY_AUTH_OVERLOADED", "api key authentication is temporarily overloaded")
 	ErrInvalidIPPattern     = infraerrors.BadRequest("INVALID_IP_PATTERN", "invalid IP or CIDR pattern")
+	ErrAPIKeyNameTooLong    = infraerrors.BadRequest("API_KEY_NAME_TOO_LONG", "api key name cannot exceed 100 characters")
 	ErrAPIKeyNoteTooLong    = infraerrors.BadRequest("API_KEY_NOTE_TOO_LONG", "api key note cannot exceed 200 characters")
 	ErrAPIKeyColorInvalid   = infraerrors.BadRequest("API_KEY_COLOR_INVALID", "invalid api key color")
 	// ErrAPIKeyExpired        = infraerrors.Forbidden("API_KEY_EXPIRED", "api key has expired")
@@ -277,6 +278,9 @@ func validateAPIKeyLimit(v float64) error {
 }
 
 func validateCreateAPIKeyRequest(req CreateAPIKeyRequest) error {
+	if err := validateAPIKeyName(req.Name); err != nil {
+		return err
+	}
 	if err := validateAPIKeyMetadata(req.Note, req.Color); err != nil {
 		return err
 	}
@@ -292,6 +296,11 @@ func validateCreateAPIKeyRequest(req CreateAPIKeyRequest) error {
 }
 
 func validateUpdateAPIKeyRequest(req UpdateAPIKeyRequest) error {
+	if req.Name != nil {
+		if err := validateAPIKeyName(*req.Name); err != nil {
+			return err
+		}
+	}
 	if req.Note != nil {
 		if err := validateAPIKeyNote(*req.Note); err != nil {
 			return err
@@ -308,6 +317,13 @@ func validateUpdateAPIKeyRequest(req UpdateAPIKeyRequest) error {
 				return err
 			}
 		}
+	}
+	return nil
+}
+
+func validateAPIKeyName(name string) error {
+	if utf8.RuneCountInString(name) > 100 || utf8.RuneCountInString(html.EscapeString(name)) > 100 {
+		return ErrAPIKeyNameTooLong
 	}
 	return nil
 }
