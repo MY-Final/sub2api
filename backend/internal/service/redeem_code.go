@@ -67,6 +67,13 @@ func ValidateRedeemBonus(codeType string, value, bonus float64) error {
 	return nil
 }
 
+func ValidateGenerateRedeemCodeValue(codeType string, value float64) error {
+	if value < 0 || (codeType != RedeemTypeInvitation && value == 0) {
+		return ErrRedeemCodeValueInvalid
+	}
+	return nil
+}
+
 func (r *RedeemCode) IsUsed() bool {
 	return r.Status == StatusUsed
 }

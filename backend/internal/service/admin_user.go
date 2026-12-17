@@ -569,6 +569,13 @@ func (s *adminServiceImpl) UpdateUserWallet(ctx context.Context, userID int64, b
 	}
 	change, err := wallet.AdjustWallet(txCtx, userID, balance, bonus, operation)
 	if errors.Is(err, sql.ErrNoRows) {
+		exists, lookupErr := activeUserExistsInTx(txCtx, tx.Client(), userID)
+		if lookupErr != nil {
+			return nil, lookupErr
+		}
+		if !exists {
+			return nil, ErrUserNotFound
+		}
 		return nil, ErrInsufficientBalance
 	}
 	if err != nil {
@@ -1376,6 +1383,9 @@ func (s *adminServiceImpl) GenerateRedeemCodes(ctx context.Context, input *Gener
 	if err := ValidateRedeemBonus(input.Type, input.Value, input.BonusAmount); err != nil {
 		return nil, err
 	}
+	if err := ValidateGenerateRedeemCodeValue(input.Type, input.Value); err != nil {
+		return nil, err
+	}
 	if input.ExpiresAt != nil && !input.ExpiresAt.After(time.Now()) {
 		return nil, ErrRedeemCodeExpired
 	}
@@ -1449,4 +1459,23 @@ func (s *adminServiceImpl) ExpireRedeemCode(ctx context.Context, id int64) (*Red
 		return nil, err
 	}
 	return code, nil
+}
+
+func activeUserExistsInTx(ctx context.Context, client *dbent.Client, userID int64) (bool, error) {
+	rows, err := client.QueryContext(ctx, `SELECT EXISTS(SELECT 1 FROM users WHERE id = $1 AND deleted_at IS NULL)`, userID)
+	if err != nil {
+		return false, err
+	}
+	defer func() { _ = rows.Close() }()
+	if !rows.Next() {
+		if err := rows.Err(); err != nil {
+			return false, err
+		}
+		return false, nil
+	}
+	var exists bool
+	if err := rows.Scan(&exists); err != nil {
+		return false, err
+	}
+	return exists, rows.Err()
 }

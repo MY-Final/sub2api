@@ -38,6 +38,7 @@ func postCreateAndRedeemValidation(t *testing.T, handler *RedeemHandler, body an
 	require.NoError(t, err)
 	c.Request, _ = http.NewRequest(http.MethodPost, "/api/v1/admin/redeem-codes/create-and-redeem", bytes.NewReader(jsonBytes))
 	c.Request.Header.Set("Content-Type", "application/json")
+	c.Request.Header.Set("Idempotency-Key", "test-create-and-redeem")
 
 	defer func() {
 		if r := recover(); r != nil {

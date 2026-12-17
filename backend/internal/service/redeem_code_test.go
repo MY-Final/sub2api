@@ -4,8 +4,37 @@ import (
 	"testing"
 	"time"
 
+	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
 	"github.com/stretchr/testify/require"
 )
+
+func TestValidateGenerateRedeemCodeValue(t *testing.T) {
+	tests := []struct {
+		name     string
+		codeType string
+		value    float64
+		wantErr  bool
+	}{
+		{name: "positive balance value", codeType: RedeemTypeBalance, value: 0.01},
+		{name: "zero invitation value", codeType: RedeemTypeInvitation, value: 0},
+		{name: "zero balance value", codeType: RedeemTypeBalance, value: 0, wantErr: true},
+		{name: "zero subscription value", codeType: RedeemTypeSubscription, value: 0, wantErr: true},
+		{name: "negative balance value", codeType: RedeemTypeBalance, value: -1, wantErr: true},
+		{name: "negative invitation value", codeType: RedeemTypeInvitation, value: -1, wantErr: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := ValidateGenerateRedeemCodeValue(tt.codeType, tt.value)
+			if !tt.wantErr {
+				require.NoError(t, err)
+				return
+			}
+			require.Error(t, err)
+			require.Equal(t, "REDEEM_CODE_VALUE_INVALID", infraerrors.Reason(err))
+		})
+	}
+}
 
 func TestRedeemCodeExpiry(t *testing.T) {
 	now := time.Now().UTC()
