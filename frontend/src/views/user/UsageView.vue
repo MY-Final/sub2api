@@ -21,7 +21,7 @@
             <div class="ml-auto flex items-center gap-2">
               <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ t('admin.dashboard.granularity') }}:</span>
               <div class="w-28">
-                <Select v-model="granularity" :options="granularityOptions" @change="loadChartData" />
+                <Select v-model="granularity" :options="granularityOptions" @change="loadChartData()" />
               </div>
             </div>
           </div>
@@ -131,6 +131,11 @@
           </div>
 
           <div class="flex w-full flex-wrap items-center justify-end gap-3 sm:w-auto">
+            <UsageRefreshControl
+              :mode="usageRefreshMode"
+              :status="usageRefreshStatus"
+              @update:mode="setUsageRefreshMode"
+            />
             <button type="button" @click="refreshData" :disabled="activeTab === 'errors' ? errorLoading : loading" class="btn btn-secondary">
               {{ t('common.refresh') }}
             </button>
@@ -235,6 +240,7 @@ import Select, { type SelectOption } from '@/components/common/Select.vue'
 import DateRangePicker from '@/components/common/DateRangePicker.vue'
 import UsageStatsCards from '@/components/admin/usage/UsageStatsCards.vue'
 import UsageTable from '@/components/admin/usage/UsageTable.vue'
+import UsageRefreshControl from '@/components/admin/usage/UsageRefreshControl.vue'
 import ModelDistributionChart from '@/components/charts/ModelDistributionChart.vue'
 import GroupDistributionChart from '@/components/charts/GroupDistributionChart.vue'
 import EndpointDistributionChart from '@/components/charts/EndpointDistributionChart.vue'
@@ -242,6 +248,7 @@ import TokenUsageTrend from '@/components/charts/TokenUsageTrend.vue'
 import Icon from '@/components/icons/Icon.vue'
 import UserErrorRequestsTable from '@/components/user/UserErrorRequestsTable.vue'
 import { getPersistedPageSize } from '@/composables/usePersistedPageSize'
+import { useUsageLiveRefresh } from '@/composables/useUsageLiveRefresh'
 import { formatReasoningEffort } from '@/utils/format'
 import { getBillingModeLabel, getDisplayBillingMode as resolveDisplayBillingMode } from '@/utils/billingMode'
 import { resolveUsageRequestType, requestTypeToLegacyStream } from '@/utils/usageRequestType'
@@ -450,11 +457,11 @@ const buildUsageListParams = (page: number, pageSize: number): UsageQueryParams 
   sort_order: sortState.sort_order,
 })
 
-const loadLogs = async () => {
+const loadLogs = async (silent = false) => {
   abortController?.abort()
   const controller = new AbortController()
   abortController = controller
-  loading.value = true
+  if (!silent) loading.value = true
   try {
     const res = await usageAPI.query(buildUsageListParams(pagination.page, pagination.page_size), {
       signal: controller.signal,
@@ -472,10 +479,10 @@ const loadLogs = async () => {
   }
 }
 
-const loadStats = async () => {
+const loadStats = async (options: { preserveExisting?: boolean; silent?: boolean } = {}) => {
   const seq = ++statsReqSeq
-  usageStats.value = null
-  endpointStatsLoading.value = true
+  if (!options.preserveExisting) usageStats.value = null
+  if (!options.silent) endpointStatsLoading.value = true
   try {
     const stats = await usageAPI.getStats(normalizedFilters.value)
     if (seq !== statsReqSeq) return
@@ -486,17 +493,19 @@ const loadStats = async () => {
   } catch (error) {
     if (seq !== statsReqSeq) return
     console.error('Failed to load usage stats:', error)
-    inboundEndpointStats.value = []
-    upstreamEndpointStats.value = []
-    endpointPathStats.value = []
+    if (!options.silent) {
+      inboundEndpointStats.value = []
+      upstreamEndpointStats.value = []
+      endpointPathStats.value = []
+    }
   } finally {
     if (seq === statsReqSeq) endpointStatsLoading.value = false
   }
 }
 
-const loadModelStats = async () => {
+const loadModelStats = async (silent = false) => {
   const seq = ++modelStatsReqSeq
-  modelStatsLoading.value = true
+  if (!silent) modelStatsLoading.value = true
   try {
     const response = await usageAPI.getDashboardModels({
       ...normalizedFilters.value,
@@ -508,15 +517,15 @@ const loadModelStats = async () => {
   } catch (error) {
     if (seq !== modelStatsReqSeq) return
     console.error('Failed to load model stats:', error)
-    requestedModelStats.value = []
+    if (!silent) requestedModelStats.value = []
   } finally {
     if (seq === modelStatsReqSeq) modelStatsLoading.value = false
   }
 }
 
-const loadChartData = async () => {
+const loadChartData = async (silent = false) => {
   const seq = ++chartReqSeq
-  chartsLoading.value = true
+  if (!silent) chartsLoading.value = true
   try {
     const snapshot = await usageAPI.getDashboardSnapshotV2({
       ...normalizedFilters.value,
@@ -531,8 +540,10 @@ const loadChartData = async () => {
   } catch (error) {
     if (seq !== chartReqSeq) return
     console.error('Failed to load chart data:', error)
-    trendData.value = []
-    groupStats.value = []
+    if (!silent) {
+      trendData.value = []
+      groupStats.value = []
+    }
   } finally {
     if (seq === chartReqSeq) chartsLoading.value = false
   }
@@ -557,13 +568,30 @@ const applyFilters = () => {
   resetErrorRows()
 }
 
-const refreshData = () => {
-  void loadLogs()
-  void loadStats()
-  void loadModelStats()
-  void loadChartData()
-  if (activeTab.value === 'errors') void loadErrors()
+const refreshDataWithMode = async (silent: boolean) => {
+  const tasks: Array<Promise<unknown>> = [
+    loadLogs(silent),
+    loadStats({ preserveExisting: silent, silent }),
+    loadModelStats(silent),
+    loadChartData(silent),
+  ]
+  if (activeTab.value === 'errors') tasks.push(loadErrors())
+  await Promise.allSettled(tasks)
 }
+
+const refreshData = () => refreshDataWithMode(false)
+const liveRefreshData = () => refreshDataWithMode(true)
+const livePaused = computed(() => pagination.page !== 1 || activeTab.value !== 'usage')
+
+const {
+  mode: usageRefreshMode,
+  status: usageRefreshStatus,
+  setMode: setUsageRefreshMode,
+} = useUsageLiveRefresh({
+  isAdmin: false,
+  paused: livePaused,
+  onRefresh: liveRefreshData,
+})
 
 const resetFilters = () => {
   const range = getLast24HoursRangeDates()
@@ -950,7 +978,7 @@ onMounted(() => {
   loadSavedErrColumns()
   document.addEventListener('click', handleColumnClickOutside)
   void loadFilterOptions()
-  refreshData()
+  void refreshData()
 })
 
 onUnmounted(() => {

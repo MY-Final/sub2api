@@ -120,6 +120,7 @@ type usageLogCreateResult struct {
 type usageLogBestEffortRequest struct {
 	prepared usageLogInsertPrepared
 	apiKeyID int64
+	userID   int64
 	resultCh chan error
 }
 
@@ -194,6 +195,7 @@ func (r *usageLogRepository) CreateBestEffort(ctx context.Context, log *service.
 	req := usageLogBestEffortRequest{
 		prepared: prepareUsageLogInsert(log),
 		apiKeyID: log.APIKeyID,
+		userID:   log.UserID,
 		resultCh: make(chan error, 1),
 	}
 	if key, ok := r.bestEffortRecentKey(req.prepared.requestID, req.apiKeyID); ok {
@@ -322,6 +324,9 @@ func (r *usageLogRepository) createSingle(ctx context.Context, sqlq sqlExecutor,
 		}
 	}
 	log.RateMultiplier = prepared.rateMultiplier
+	if ctx == nil || dbent.TxFromContext(ctx) == nil {
+		r.publishUsageChanged(log.UserID)
+	}
 	return true, nil
 }
 
@@ -528,6 +533,9 @@ func (r *usageLogRepository) flushCreateBatch(db *sql.DB, batch []usageLogCreate
 						default:
 							completeUsageLogCreateRequest(req, usageLogCreateResult{inserted: false, err: nil})
 						}
+						if inserted && idx == 0 {
+							r.publishUsageChanged(req.log.UserID)
+						}
 					}
 				}
 			}
@@ -548,10 +556,14 @@ func (r *usageLogRepository) flushCreateBatch(db *sql.DB, batch []usageLogCreate
 					req.log.ID = state.ID
 					req.log.CreatedAt = state.CreatedAt
 					req.log.RateMultiplier = preparedByKey[key].rateMultiplier
+					inserted := idx == 0 && insertedMap[key]
 					completeUsageLogCreateRequest(req, usageLogCreateResult{
-						inserted: idx == 0 && insertedMap[key],
+						inserted: inserted,
 						err:      nil,
 					})
+					if inserted {
+						r.publishUsageChanged(req.log.UserID)
+					}
 				}
 			}
 		}
@@ -577,6 +589,7 @@ func (r *usageLogRepository) flushBestEffortBatch(db *sql.DB, batch []usageLogBe
 	type bestEffortGroup struct {
 		prepared usageLogInsertPrepared
 		apiKeyID int64
+		userID   int64
 		key      string
 		reqs     []usageLogBestEffortRequest
 	}
@@ -596,6 +609,7 @@ func (r *usageLogRepository) flushBestEffortBatch(db *sql.DB, batch []usageLogBe
 			group = &bestEffortGroup{
 				prepared: prepared,
 				apiKeyID: req.apiKeyID,
+				userID:   req.userID,
 				key:      key,
 			}
 			groupsByKey[key] = group
@@ -625,6 +639,9 @@ func (r *usageLogRepository) flushBestEffortBatch(db *sql.DB, batch []usageLogBe
 			} else if group.prepared.requestID != "" && r != nil && r.bestEffortRecent != nil {
 				r.bestEffortRecent.SetDefault(group.key, struct{}{})
 			}
+			if singleErr == nil {
+				r.publishUsageChanged(group.userID)
+			}
 			for _, req := range group.reqs {
 				sendUsageLogBestEffortResult(req.resultCh, singleErr)
 			}
@@ -635,10 +652,18 @@ func (r *usageLogRepository) flushBestEffortBatch(db *sql.DB, batch []usageLogBe
 		if group.prepared.requestID != "" && r != nil && r.bestEffortRecent != nil {
 			r.bestEffortRecent.SetDefault(group.key, struct{}{})
 		}
+		r.publishUsageChanged(group.userID)
 		for _, req := range group.reqs {
 			sendUsageLogBestEffortResult(req.resultCh, nil)
 		}
 	}
+}
+
+func (r *usageLogRepository) publishUsageChanged(userID int64) {
+	if r == nil || r.events == nil || userID <= 0 {
+		return
+	}
+	r.events.PublishUsageChanged(userID)
 }
 
 func sendUsageLogBestEffortResult(ch chan error, err error) {

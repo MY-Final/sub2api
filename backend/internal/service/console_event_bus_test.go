@@ -244,3 +244,81 @@ func TestConsoleEventBusPerIPStreamLimit(t *testing.T) {
 	bus.ReleaseStream(ip)
 	require.True(t, bus.AcquireStream(ip))
 }
+
+func TestConsoleEventBusBatchesUsageChangesByUser(t *testing.T) {
+	previousDelay := consoleUsagePublishDelay
+	consoleUsagePublishDelay = 15 * time.Millisecond
+	t.Cleanup(func() {
+		consoleUsagePublishDelay = previousDelay
+	})
+
+	bus := NewConsoleEventBus(nil)
+	t.Cleanup(bus.Shutdown)
+	events, unsubscribe := bus.Subscribe()
+	t.Cleanup(unsubscribe)
+
+	bus.PublishUsageChanged(7)
+	bus.PublishUsageChanged(7)
+	bus.PublishUsageChanged(9)
+
+	event := receiveConsoleEvent(t, events)
+	require.Equal(t, []string{
+		ConsoleTopicUsageAdmin,
+		ConsoleUsageUserTopic(7),
+		ConsoleUsageUserTopic(9),
+	}, event.Topics)
+	requireNoConsoleEvent(t, events, 50*time.Millisecond)
+
+	bus.PublishUsageChanged(0)
+	requireNoConsoleEvent(t, events, 50*time.Millisecond)
+
+	bus.PublishUsageChanged(9)
+	require.Equal(t, []string{
+		ConsoleTopicUsageAdmin,
+		ConsoleUsageUserTopic(9),
+	}, receiveConsoleEvent(t, events).Topics)
+}
+
+func TestConsoleEventBusForwardsUsageChangesAcrossInstances(t *testing.T) {
+	previousDelay := consoleUsagePublishDelay
+	consoleUsagePublishDelay = 10 * time.Millisecond
+	t.Cleanup(func() {
+		consoleUsagePublishDelay = previousDelay
+	})
+
+	server := miniredis.RunT(t)
+	clientA := redis.NewClient(&redis.Options{Addr: server.Addr()})
+	clientB := redis.NewClient(&redis.Options{Addr: server.Addr()})
+	t.Cleanup(func() {
+		_ = clientA.Close()
+		_ = clientB.Close()
+	})
+
+	busA := NewConsoleEventBusWithInstanceID(clientA, "instance-a")
+	busB := NewConsoleEventBusWithInstanceID(clientB, "instance-b")
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	require.NoError(t, busA.Start(ctx))
+	require.NoError(t, busB.Start(ctx))
+	t.Cleanup(busA.Shutdown)
+	t.Cleanup(busB.Shutdown)
+
+	eventsB, unsubscribeB := busB.Subscribe()
+	t.Cleanup(unsubscribeB)
+
+	busA.PublishUsageChanged(42)
+	require.Equal(t, []string{
+		ConsoleTopicUsageAdmin,
+		ConsoleUsageUserTopic(42),
+	}, receiveConsoleEvent(t, eventsB).Topics)
+}
+
+func TestConsoleEventBusValidatesUsageTopics(t *testing.T) {
+	require.Equal(t, "usage:user:42", ConsoleUsageUserTopic(42))
+	require.Empty(t, ConsoleUsageUserTopic(0))
+	require.True(t, isConsoleTopic(ConsoleTopicUsageAdmin))
+	require.True(t, isConsoleTopic("usage:user:42"))
+	require.False(t, isConsoleTopic("usage:user:"))
+	require.False(t, isConsoleTopic("usage:user:0"))
+	require.False(t, isConsoleTopic("usage:user:abc"))
+}

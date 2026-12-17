@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"sort"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -24,7 +25,10 @@ const (
 	consoleEventRedisSubscribeAckWindow = 5 * time.Second
 )
 
-var consoleEventInstanceSequence atomic.Uint64
+var (
+	consoleEventInstanceSequence atomic.Uint64
+	consoleUsagePublishDelay     = 200 * time.Millisecond
+)
 
 type consoleEventRedisMessage struct {
 	Topics []string `json:"topics"`
@@ -40,6 +44,13 @@ type ConsoleEventBus struct {
 	stopped          bool
 	nextSubscriberID uint64
 	subscribers      map[uint64]chan domain.ConsoleEvent
+
+	usageMu            sync.Mutex
+	usageStopped       bool
+	usageWorkerStarted bool
+	usagePendingUsers  map[int64]struct{}
+	usageNotifyCh      chan struct{}
+	usageWG            sync.WaitGroup
 
 	streamsMu   sync.Mutex
 	streamsByIP map[string]int
@@ -68,12 +79,14 @@ func NewConsoleEventBusWithInstanceID(rdb *redis.Client, instanceID string) *Con
 		database = rdb.Options().DB
 	}
 	return &ConsoleEventBus{
-		rdb:         rdb,
-		channel:     ConsoleEventRedisChannel(database),
-		instanceID:  instanceID,
-		subscribers: make(map[uint64]chan domain.ConsoleEvent),
-		streamsByIP: make(map[string]int),
-		shutdownCh:  make(chan struct{}),
+		rdb:               rdb,
+		channel:           ConsoleEventRedisChannel(database),
+		instanceID:        instanceID,
+		subscribers:       make(map[uint64]chan domain.ConsoleEvent),
+		usagePendingUsers: make(map[int64]struct{}),
+		usageNotifyCh:     make(chan struct{}, 1),
+		streamsByIP:       make(map[string]int),
+		shutdownCh:        make(chan struct{}),
 	}
 }
 
@@ -191,6 +204,76 @@ func (b *ConsoleEventBus) Publish(ctx context.Context, topics ...string) {
 	}
 }
 
+func (b *ConsoleEventBus) PublishUsageChanged(userID int64) {
+	if b == nil || userID <= 0 || b.isShutdown() {
+		return
+	}
+
+	b.usageMu.Lock()
+	if b.usageStopped {
+		b.usageMu.Unlock()
+		return
+	}
+	b.usagePendingUsers[userID] = struct{}{}
+	if !b.usageWorkerStarted {
+		b.usageWorkerStarted = true
+		b.usageWG.Add(1)
+		go b.runUsagePublisher()
+	}
+	b.usageMu.Unlock()
+
+	select {
+	case b.usageNotifyCh <- struct{}{}:
+	default:
+	}
+}
+
+func (b *ConsoleEventBus) runUsagePublisher() {
+	defer b.usageWG.Done()
+	for {
+		select {
+		case <-b.shutdownCh:
+			return
+		case <-b.usageNotifyCh:
+		}
+
+		timer := time.NewTimer(consoleUsagePublishDelay)
+		select {
+		case <-b.shutdownCh:
+			timer.Stop()
+			return
+		case <-timer.C:
+		}
+		b.flushPendingUsageChanges()
+	}
+}
+
+func (b *ConsoleEventBus) flushPendingUsageChanges() {
+	b.usageMu.Lock()
+	if len(b.usagePendingUsers) == 0 {
+		b.usageMu.Unlock()
+		return
+	}
+	users := make([]int64, 0, len(b.usagePendingUsers))
+	for userID := range b.usagePendingUsers {
+		users = append(users, userID)
+	}
+	b.usagePendingUsers = make(map[int64]struct{})
+	stopped := b.usageStopped
+	b.usageMu.Unlock()
+	if stopped {
+		return
+	}
+
+	sort.Slice(users, func(i, j int) bool { return users[i] < users[j] })
+	topics := make([]string, 0, len(users)+1)
+	topics = append(topics, ConsoleTopicUsageAdmin)
+	for _, userID := range users {
+		topics = append(topics, ConsoleUsageUserTopic(userID))
+	}
+	b.Publish(context.Background(), topics...)
+}
+
 func (b *ConsoleEventBus) Subscribe() (<-chan domain.ConsoleEvent, func()) {
 	if b == nil {
 		events := make(chan domain.ConsoleEvent)
@@ -272,6 +355,10 @@ func (b *ConsoleEventBus) Shutdown() {
 	b.shutdownOnce.Do(func() {
 		close(b.shutdownCh)
 
+		b.usageMu.Lock()
+		b.usageStopped = true
+		b.usageMu.Unlock()
+
 		b.stateMu.Lock()
 		b.stopped = true
 		for id, events := range b.subscribers {
@@ -293,6 +380,7 @@ func (b *ConsoleEventBus) Shutdown() {
 			_ = pubsub.Close()
 		}
 		b.wg.Wait()
+		b.usageWG.Wait()
 	})
 }
 
@@ -332,7 +420,12 @@ func normalizeConsoleTopics(topics []string) []string {
 }
 
 func isConsoleTopic(topic string) bool {
-	return topic == ConsoleTopicAnnouncements || topic == ConsoleTopicNotice
+	if topic == ConsoleTopicAnnouncements || topic == ConsoleTopicNotice || topic == ConsoleTopicUsageAdmin {
+		return true
+	}
+	_, ok := parseConsoleUsageUserTopic(topic)
+	return ok
 }
 
 var _ ConsoleEventPublisher = (*ConsoleEventBus)(nil)
+var _ UsageLogEventPublisher = (*ConsoleEventBus)(nil)

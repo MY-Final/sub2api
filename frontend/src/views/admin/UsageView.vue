@@ -17,7 +17,7 @@
             <div class="ml-auto flex items-center gap-2">
               <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ t('admin.dashboard.granularity') }}:</span>
               <div class="w-28">
-                <Select v-model="granularity" :options="granularityOptions" @change="loadChartData" />
+                <Select v-model="granularity" :options="granularityOptions" @change="loadChartData()" />
               </div>
             </div>
           </div>
@@ -84,6 +84,13 @@
         </div>
 
         <UsageFilters v-model="filters" ref="usageFiltersRef" flat :mode="activeTab" class="border-b border-gray-100 dark:border-dark-700/50" :start-date="startDate" :end-date="endDate" :exporting="exporting" :model-options="modelNameOptions" @change="applyFilters" @refresh="refreshData" @reset="resetFilters" @cleanup="openCleanupDialog" @export="exportToExcel">
+          <template #before-refresh>
+            <UsageRefreshControl
+              :mode="usageRefreshMode"
+              :status="usageRefreshStatus"
+              @update:mode="setUsageRefreshMode"
+            />
+          </template>
           <template #after-reset>
             <div v-if="activeTab !== 'ranking'" class="relative" ref="columnDropdownRef">
               <button
@@ -190,12 +197,14 @@ import { saveAs } from 'file-saver'
 import { useRoute } from 'vue-router'
 import { useAppStore } from '@/stores/app'; import { adminAPI } from '@/api/admin'; import { adminUsageAPI } from '@/api/admin/usage'
 import { getPersistedPageSize } from '@/composables/usePersistedPageSize'
+import { useUsageLiveRefresh } from '@/composables/useUsageLiveRefresh'
 import { formatReasoningEffort } from '@/utils/format'
 import { resolveUsageRequestType, requestTypeToLegacyStream } from '@/utils/usageRequestType'
 import { formatUsageCacheRate } from '@/utils/usageCacheRate'
 import AppLayout from '@/components/layout/AppLayout.vue'; import Pagination from '@/components/common/Pagination.vue'; import Select from '@/components/common/Select.vue'; import DateRangePicker from '@/components/common/DateRangePicker.vue'
 import UsageStatsCards from '@/components/admin/usage/UsageStatsCards.vue'; import UsageFilters from '@/components/admin/usage/UsageFilters.vue'
 import UsageTable from '@/components/admin/usage/UsageTable.vue'; import UsageExportProgress from '@/components/admin/usage/UsageExportProgress.vue'
+import UsageRefreshControl from '@/components/admin/usage/UsageRefreshControl.vue'
 import UserTokenRanking from '@/components/admin/usage/UserTokenRanking.vue'
 import UsageCleanupDialog from '@/components/admin/usage/UsageCleanupDialog.vue'
 import UserBalanceHistoryModal from '@/components/admin/user/UserBalanceHistoryModal.vue'
@@ -389,8 +398,8 @@ const buildUsageListParams = (
   }
 }
 
-const loadLogs = async () => {
-  abortController?.abort(); const c = new AbortController(); abortController = c; loading.value = true
+const loadLogs = async (silent = false) => {
+  abortController?.abort(); const c = new AbortController(); abortController = c; if (!silent) loading.value = true
   try {
     const res = await adminAPI.usage.list(
       buildUsageListParams(pagination.page, pagination.page_size, false),
@@ -399,9 +408,9 @@ const loadLogs = async () => {
     if(!c.signal.aborted) { usageLogs.value = res.items; pagination.total = res.total }
   } catch (error: any) { if(error?.name !== 'AbortError') console.error('Failed to load usage logs:', error) } finally { if(abortController === c) loading.value = false }
 }
-const loadStats = async (force = false) => {
+const loadStats = async (force = false, silent = false) => {
   const seq = ++statsReqSeq
-  endpointStatsLoading.value = true
+  if (!silent) endpointStatsLoading.value = true
   try {
     const requestType = filters.value.request_type
     const legacyStream = requestType ? requestTypeToLegacyStream(requestType) : filters.value.stream
@@ -418,9 +427,11 @@ const loadStats = async (force = false) => {
   } catch (error) {
     if (seq !== statsReqSeq) return
     console.error('Failed to load usage stats:', error)
-    inboundEndpointStats.value = []
-    upstreamEndpointStats.value = []
-    endpointPathStats.value = []
+    if (!silent) {
+      inboundEndpointStats.value = []
+      upstreamEndpointStats.value = []
+      endpointPathStats.value = []
+    }
   } finally {
     if (seq === statsReqSeq) endpointStatsLoading.value = false
   }
@@ -433,13 +444,13 @@ const invalidateModelStatsCache = () => {
   loadedModelSources.mapping = false
 }
 
-const loadModelStats = async (source: ModelDistributionSource, force = false) => {
+const loadModelStats = async (source: ModelDistributionSource, force = false, silent = false) => {
   if (!force && loadedModelSources[source]) {
     return
   }
 
   const seq = ++modelStatsReqSeq
-  modelStatsLoading.value = true
+  if (!silent) modelStatsLoading.value = true
   try {
     const requestType = filters.value.request_type
     const legacyStream = requestType ? requestTypeToLegacyStream(requestType) : filters.value.stream
@@ -474,22 +485,24 @@ const loadModelStats = async (source: ModelDistributionSource, force = false) =>
   } catch (error) {
     if (seq !== modelStatsReqSeq) return
     console.error('Failed to load model stats:', error)
-    if (source === 'requested') {
-      requestedModelStats.value = []
-    } else if (source === 'upstream') {
-      upstreamModelStats.value = []
-    } else {
-      mappingModelStats.value = []
+    if (!silent) {
+      if (source === 'requested') {
+        requestedModelStats.value = []
+      } else if (source === 'upstream') {
+        upstreamModelStats.value = []
+      } else {
+        mappingModelStats.value = []
+      }
+      loadedModelSources[source] = false
     }
-    loadedModelSources[source] = false
   } finally {
     if (seq === modelStatsReqSeq) modelStatsLoading.value = false
   }
 }
 
-const loadChartData = async () => {
+const loadChartData = async (silent = false) => {
   const seq = ++chartReqSeq
-  chartsLoading.value = true
+  if (!silent) chartsLoading.value = true
   try {
     const requestType = filters.value.request_type
     const legacyStream = requestType ? requestTypeToLegacyStream(requestType) : filters.value.stream
@@ -532,15 +545,20 @@ const applyFilters = () => {
     errRows.value = []
   }
 }
-const refreshData = () => {
+const refreshDataWithMode = async (silent: boolean) => {
   invalidateModelStatsCache()
-  loadLogs()
-  loadStats(true)
-  loadModelStats(modelDistributionSource.value, true)
-  loadChartData()
-  if (activeTab.value === 'errors') loadAdminErrors()
-  if (rankingMounted.value) rankingRef.value?.reload()
+  const tasks: Array<Promise<unknown>> = [
+    loadLogs(silent),
+    loadStats(true, silent),
+    loadModelStats(modelDistributionSource.value, true, silent),
+    loadChartData(silent),
+  ]
+  if (activeTab.value === 'errors') tasks.push(loadAdminErrors())
+  if (rankingMounted.value && rankingRef.value) tasks.push(Promise.resolve(rankingRef.value.reload()))
+  await Promise.allSettled(tasks)
 }
+const refreshData = () => refreshDataWithMode(false)
+const liveRefreshData = () => refreshDataWithMode(true)
 const resetFilters = () => {
   const range = getLast24HoursRangeDates()
   startDate.value = range.start
@@ -802,6 +820,21 @@ const detailTabs = computed(() => [
 const usageFiltersRef = ref<InstanceType<typeof UsageFilters> | null>(null)
 const rankingMounted = ref(false)
 const rankingRef = ref<InstanceType<typeof UserTokenRanking> | null>(null)
+const livePaused = computed(() => (
+  pagination.page !== 1
+  || activeTab.value !== 'usage'
+  || cleanupDialogVisible.value
+  || showBalanceHistoryModal.value
+))
+const {
+  mode: usageRefreshMode,
+  status: usageRefreshStatus,
+  setMode: setUsageRefreshMode,
+} = useUsageLiveRefresh({
+  isAdmin: true,
+  paused: livePaused,
+  onRefresh: liveRefreshData,
+})
 
 const switchTab = (tab: DetailTab) => {
   activeTab.value = tab
