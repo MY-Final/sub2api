@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"math"
+	"mime"
 	"net/http"
 	"strconv"
 	"strings"
@@ -257,6 +258,16 @@ func requireFinanceIdempotencyKey(c *gin.Context) (string, bool) {
 }
 
 func bindFinanceJSON(c *gin.Context, target any) bool {
+	if contentType := strings.TrimSpace(c.GetHeader("Content-Type")); contentType != "" {
+		mediaType, _, err := mime.ParseMediaType(contentType)
+		if err != nil || !strings.EqualFold(mediaType, "application/json") {
+			response.ErrorFrom(
+				c,
+				infraerrors.BadRequest(financeRequestBodyInvalidReason, financeRequestBodyInvalidMessageBase+": Content-Type must be application/json"),
+			)
+			return false
+		}
+	}
 	if err := c.ShouldBindJSON(target); err != nil {
 		response.ErrorFrom(
 			c,
