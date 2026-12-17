@@ -289,8 +289,28 @@ func (s *RefundBatchService) CreateBatch(
 	idempotencyKey string,
 	request domain.RefundBatchCreateRequest,
 ) (*domain.RefundBatch, error) {
+	return s.createBatch(
+		ctx,
+		operatorID,
+		domain.RefundBatchIdempotencyScopeCreate,
+		idempotencyKey,
+		request,
+	)
+}
+
+func (s *RefundBatchService) createBatch(
+	ctx context.Context,
+	operatorID int64,
+	idempotencyScope string,
+	idempotencyKey string,
+	request domain.RefundBatchCreateRequest,
+) (*domain.RefundBatch, error) {
 	if operatorID <= 0 {
 		return nil, infraerrors.Unauthorized("UNAUTHORIZED", "administrator authentication required")
+	}
+	if idempotencyScope != domain.RefundBatchIdempotencyScopeCreate &&
+		idempotencyScope != domain.RefundBatchIdempotencyScopeRetry {
+		return nil, ErrRefundServiceUnavailable
 	}
 	key := strings.TrimSpace(idempotencyKey)
 	if key == "" || len(key) > domain.RefundBatchIdempotencyLen {
@@ -329,14 +349,15 @@ func (s *RefundBatchService) CreateBatch(
 		})
 	}
 	batch := &domain.RefundBatch{
-		OperatorID:     operatorID,
-		Reason:         input.Reason,
-		Mode:           domain.RefundBatchModeCash,
-		Status:         domain.RefundBatchStatusPending,
-		IdempotencyKey: key,
-		TotalCount:     len(items),
-		CreatedAt:      now,
-		UpdatedAt:      now,
+		OperatorID:       operatorID,
+		Reason:           input.Reason,
+		Mode:             domain.RefundBatchModeCash,
+		Status:           domain.RefundBatchStatusPending,
+		IdempotencyScope: idempotencyScope,
+		IdempotencyKey:   key,
+		TotalCount:       len(items),
+		CreatedAt:        now,
+		UpdatedAt:        now,
 	}
 	created, inserted, err := s.repo.CreateRefundBatch(ctx, batch, items)
 	if err != nil {
@@ -432,11 +453,17 @@ func (s *RefundBatchService) RetryBatch(
 	if len(items) == 0 {
 		return nil, domain.ErrRefundBatchNothingToRetry
 	}
-	return s.CreateBatch(ctx, operatorID, idempotencyKey, domain.RefundBatchCreateRequest{
-		Reason:                  original.Reason,
-		ExternalRefundCompleted: true,
-		Items:                   items,
-	})
+	return s.createBatch(
+		ctx,
+		operatorID,
+		domain.RefundBatchIdempotencyScopeRetry,
+		idempotencyKey,
+		domain.RefundBatchCreateRequest{
+			Reason:                  original.Reason,
+			ExternalRefundCompleted: true,
+			Items:                   items,
+		},
+	)
 }
 
 func refundRecordOwnedByItem(record *domain.RefundRecord, batchID, itemID int64) bool {

@@ -23,12 +23,12 @@ func NewRefundBatchRepository(client *dbent.Client) service.RefundBatchRepositor
 }
 
 const refundBatchSelectColumns = `
-	id, operator_id, reason, mode, status, idempotency_key,
+	id, operator_id, reason, mode, status, idempotency_scope, idempotency_key,
 	total_count, processed_count, succeeded_count, failed_count, error_message,
 	started_at, finished_at, created_at, updated_at`
 
 const refundBatchAliasedColumns = `
-	b.id, b.operator_id, b.reason, b.mode, b.status, b.idempotency_key,
+	b.id, b.operator_id, b.reason, b.mode, b.status, b.idempotency_scope, b.idempotency_key,
 	b.total_count, b.processed_count, b.succeeded_count, b.failed_count, b.error_message,
 	b.started_at, b.finished_at, b.created_at, b.updated_at`
 
@@ -78,10 +78,10 @@ func (r *refundBatchRepository) CreateRefundBatch(
 			now = time.Now().UTC()
 		}
 		query := `INSERT INTO refund_batches
-			(operator_id, reason, mode, status, idempotency_key, total_count,
+			(operator_id, reason, mode, status, idempotency_scope, idempotency_key, total_count,
 			 processed_count, succeeded_count, failed_count, created_at, updated_at)
-			VALUES ($1, $2, $3, $4, $5, $6, 0, 0, 0, $7, $7)
-			ON CONFLICT (operator_id, idempotency_key) DO NOTHING
+			VALUES ($1, $2, $3, $4, $5, $6, $7, 0, 0, 0, $8, $8)
+			ON CONFLICT (operator_id, idempotency_scope, idempotency_key) DO NOTHING
 			RETURNING ` + refundBatchSelectColumns
 		created, scanErr := scanRefundBatch(
 			txCtx,
@@ -92,6 +92,7 @@ func (r *refundBatchRepository) CreateRefundBatch(
 				batch.Reason,
 				batch.Mode,
 				batch.Status,
+				batch.IdempotencyScope,
 				batch.IdempotencyKey,
 				batch.TotalCount,
 				now.UTC(),
@@ -102,6 +103,7 @@ func (r *refundBatchRepository) CreateRefundBatch(
 				txCtx,
 				client,
 				batch.OperatorID,
+				batch.IdempotencyScope,
 				batch.IdempotencyKey,
 			)
 			if existingErr != nil {
@@ -225,12 +227,18 @@ func (r *refundBatchRepository) getRefundBatchByIdempotencyKeyTx(
 	ctx context.Context,
 	client *dbent.Client,
 	operatorID int64,
+	idempotencyScope string,
 	idempotencyKey string,
 ) (*domain.RefundBatch, error) {
 	query := `SELECT ` + refundBatchSelectColumns + `
 		FROM refund_batches
-		WHERE operator_id = $1 AND idempotency_key = $2`
-	batch, err := scanRefundBatch(ctx, client, query, []any{operatorID, idempotencyKey})
+		WHERE operator_id = $1 AND idempotency_scope = $2 AND idempotency_key = $3`
+	batch, err := scanRefundBatch(
+		ctx,
+		client,
+		query,
+		[]any{operatorID, idempotencyScope, idempotencyKey},
+	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, domain.ErrRefundBatchNotFound
 	}
@@ -552,6 +560,7 @@ func scanRefundBatchRow(scanner refundBatchScanner) (*domain.RefundBatch, error)
 		&batch.Reason,
 		&batch.Mode,
 		&batch.Status,
+		&batch.IdempotencyScope,
 		&batch.IdempotencyKey,
 		&batch.TotalCount,
 		&batch.ProcessedCount,

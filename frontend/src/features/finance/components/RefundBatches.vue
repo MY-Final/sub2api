@@ -172,8 +172,8 @@
                 </div>
               </div>
             </template>
-            <template #cell-amount="{ value }">
-              <span class="font-mono text-sm text-gray-900 dark:text-white">{{ formatFinanceAmount(value) }}</span>
+            <template #cell-amount="{ row }">
+              <span class="font-mono text-sm text-gray-900 dark:text-white">{{ formatFinanceAmount(row.refund_amount) }}</span>
             </template>
             <template #cell-split="{ row }">
               <div class="space-y-0.5 text-left text-xs text-gray-700 dark:text-gray-300">

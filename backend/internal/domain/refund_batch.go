@@ -25,6 +25,9 @@ const (
 	RefundMaxBatchPageSize    = 100
 	RefundBatchStatusAll      = "all"
 	RefundBatchIdempotencyLen = 128
+
+	RefundBatchIdempotencyScopeCreate = "create"
+	RefundBatchIdempotencyScopeRetry  = "retry"
 )
 
 var (
@@ -101,22 +104,23 @@ type RefundBatchCreateInput struct {
 }
 
 type RefundBatch struct {
-	ID             int64
-	OperatorID     int64
-	Reason         string
-	Mode           string
-	Status         string
-	IdempotencyKey string
-	TotalCount     int
-	ProcessedCount int
-	SucceededCount int
-	FailedCount    int
-	ErrorMessage   string
-	StartedAt      *time.Time
-	FinishedAt     *time.Time
-	CreatedAt      time.Time
-	UpdatedAt      time.Time
-	Items          []RefundBatchItem
+	ID               int64
+	OperatorID       int64
+	Reason           string
+	Mode             string
+	Status           string
+	IdempotencyScope string
+	IdempotencyKey   string
+	TotalCount       int
+	ProcessedCount   int
+	SucceededCount   int
+	FailedCount      int
+	ErrorMessage     string
+	StartedAt        *time.Time
+	FinishedAt       *time.Time
+	CreatedAt        time.Time
+	UpdatedAt        time.Time
+	Items            []RefundBatchItem
 }
 
 type RefundBatchItem struct {
