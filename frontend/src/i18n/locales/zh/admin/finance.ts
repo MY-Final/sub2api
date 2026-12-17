@@ -56,6 +56,7 @@ export default {
       title: '新建人工充值',
       confirmTitle: '确认人工充值',
       user: '用户',
+      userSelectPlaceholder: '请选择用户',
       userPlaceholder: '按邮箱或用户名搜索用户',
       noUserFound: '未找到用户',
       userSearchFailed: '用户搜索失败',

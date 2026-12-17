@@ -87,6 +87,7 @@ async function mountDialog() {
         BaseDialog: BaseDialogStub,
         TotpStepUpDialog: true,
         Icon: true,
+        Teleport: true,
       },
     },
   })
@@ -96,10 +97,9 @@ async function mountDialog() {
 }
 
 async function selectUser(wrapper: VueWrapper) {
-  await wrapper.get('[data-test="finance-user-search"]').setValue('user')
-  await new Promise((resolve) => setTimeout(resolve, 360))
+  await wrapper.get('[data-test="finance-user-select"] .select-trigger').trigger('click')
   await flushPromises()
-  await wrapper.get('[data-test="finance-user-option"]').trigger('click')
+  await wrapper.get('.select-option').trigger('click')
   await flushPromises()
 }
 
@@ -154,6 +154,23 @@ afterEach(() => {
 })
 
 describe('ManualCreditFormDialog', () => {
+  it('opens a user dropdown with available users without requiring a search query', async () => {
+    const { wrapper } = await mountDialog()
+
+    const trigger = wrapper.get('[data-test="finance-user-select"] .select-trigger')
+    expect(trigger.attributes('aria-haspopup')).toBe('true')
+    expect(wrapper.find('.select-dropdown-portal').exists()).toBe(false)
+
+    await trigger.trigger('click')
+    await flushPromises()
+
+    const option = wrapper.get('.select-option')
+    expect(option.text()).toContain('#7')
+    expect(option.text()).toContain('user@example.com')
+    expect(option.text()).toContain('(user)')
+    expect(requests.filter((request) => request.url === '/admin/users')).toHaveLength(1)
+  })
+
   it('shows paid and bonus deltas on confirmation and prevents duplicate submits', async () => {
     let resolvePost!: (response: AxiosResponse) => void
     postHandler = () =>

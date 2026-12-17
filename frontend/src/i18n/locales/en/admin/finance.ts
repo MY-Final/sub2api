@@ -56,6 +56,7 @@ export default {
       title: 'New Manual Credit',
       confirmTitle: 'Confirm Manual Credit',
       user: 'User',
+      userSelectPlaceholder: 'Select user',
       userPlaceholder: 'Search user by email or username',
       noUserFound: 'No users found',
       userSearchFailed: 'User search failed',
