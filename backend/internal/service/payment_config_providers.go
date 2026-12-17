@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"regexp"
@@ -26,7 +27,14 @@ import (
 // draft the admin will complete later.
 func (s *PaymentConfigService) validateProviderConfig(providerKey string, config map[string]string) error {
 	_, err := provider.CreateProvider(providerKey, "_validate_", config)
-	return err
+	if err == nil {
+		return nil
+	}
+	var appErr *infraerrors.ApplicationError
+	if errors.As(err, &appErr) {
+		return err
+	}
+	return infraerrors.BadRequest("PAYMENT_PROVIDER_CONFIG_INVALID", err.Error())
 }
 
 // --- Provider Instance CRUD ---
@@ -59,19 +67,38 @@ func (s *PaymentConfigService) ListProviderInstancesWithConfig(ctx context.Conte
 	}
 	result := make([]ProviderInstanceResponse, 0, len(instances))
 	for _, inst := range instances {
-		resp := ProviderInstanceResponse{
-			ID: int64(inst.ID), ProviderKey: inst.ProviderKey, Name: inst.Name,
-			SupportedTypes: splitTypes(inst.SupportedTypes), Limits: inst.Limits,
-			Enabled: inst.Enabled, RefundEnabled: inst.RefundEnabled, AllowUserRefund: inst.AllowUserRefund,
-			SortOrder: inst.SortOrder, PaymentMode: inst.PaymentMode,
-		}
-		resp.Config, err = s.decryptAndMaskConfig(inst.ProviderKey, inst.Config)
+		resp, err := s.BuildProviderInstanceResponse(inst)
 		if err != nil {
-			return nil, fmt.Errorf("decrypt config for instance %d: %w", inst.ID, err)
+			return nil, err
 		}
 		result = append(result, resp)
 	}
 	return result, nil
+}
+
+func (s *PaymentConfigService) BuildProviderInstanceResponse(inst *dbent.PaymentProviderInstance) (ProviderInstanceResponse, error) {
+	if inst == nil {
+		return ProviderInstanceResponse{}, fmt.Errorf("provider instance is nil")
+	}
+	types := splitTypes(inst.SupportedTypes)
+	if types == nil {
+		types = []string{}
+	}
+	resp := ProviderInstanceResponse{
+		ID: int64(inst.ID), ProviderKey: inst.ProviderKey, Name: inst.Name,
+		SupportedTypes: types, Limits: inst.Limits,
+		Enabled: inst.Enabled, RefundEnabled: inst.RefundEnabled, AllowUserRefund: inst.AllowUserRefund,
+		SortOrder: inst.SortOrder, PaymentMode: inst.PaymentMode,
+	}
+	cfg, err := s.decryptAndMaskConfig(inst.ProviderKey, inst.Config)
+	if err != nil {
+		return ProviderInstanceResponse{}, fmt.Errorf("decrypt config for instance %d: %w", inst.ID, err)
+	}
+	if cfg == nil {
+		cfg = map[string]string{}
+	}
+	resp.Config = cfg
+	return resp, nil
 }
 
 // decryptAndMaskConfig returns the stored config with sensitive fields omitted.
@@ -291,6 +318,9 @@ func easyPayCustomMethodTypeConflictsWithBuiltin(methodType string) bool {
 func (s *PaymentConfigService) UpdateProviderInstance(ctx context.Context, id int64, req UpdateProviderInstanceRequest) (*dbent.PaymentProviderInstance, error) {
 	current, err := s.entClient.PaymentProviderInstance.Get(ctx, id)
 	if err != nil {
+		if dbent.IsNotFound(err) {
+			return nil, infraerrors.NotFound("PAYMENT_PROVIDER_NOT_FOUND", "payment provider not found")
+		}
 		return nil, fmt.Errorf("load provider instance: %w", err)
 	}
 	var pendingOrderCount *int
@@ -530,7 +560,13 @@ func (s *PaymentConfigService) DeleteProviderInstance(ctx context.Context, id in
 		return infraerrors.Conflict("PENDING_ORDERS",
 			fmt.Sprintf("this instance has %d in-progress orders and cannot be deleted — wait for orders to complete or disable the instance first", count))
 	}
-	return s.entClient.PaymentProviderInstance.DeleteOneID(id).Exec(ctx)
+	if err := s.entClient.PaymentProviderInstance.DeleteOneID(id).Exec(ctx); err != nil {
+		if dbent.IsNotFound(err) {
+			return infraerrors.NotFound("PAYMENT_PROVIDER_NOT_FOUND", "payment provider not found")
+		}
+		return err
+	}
+	return nil
 }
 
 // encryptConfig serialises a provider config for storage.

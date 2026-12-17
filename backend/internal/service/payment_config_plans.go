@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"unicode/utf8"
 
 	dbent "github.com/Wei-Shaw/sub2api/ent"
 	"github.com/Wei-Shaw/sub2api/ent/group"
@@ -11,6 +12,8 @@ import (
 	"github.com/Wei-Shaw/sub2api/internal/payment"
 	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
 )
+
+const planNameMaxRunes = 100
 
 // normalizePlanCurrency validates and normalizes the display-only currency label.
 // Empty means "no label" and is kept as-is so existing plans stay unchanged.
@@ -29,6 +32,9 @@ func normalizePlanCurrency(raw string) (string, error) {
 func validatePlanRequired(name string, groupID int64, price float64, validityDays int, validityUnit string, originalPrice *float64) error {
 	if strings.TrimSpace(name) == "" {
 		return infraerrors.BadRequest("PLAN_NAME_REQUIRED", "plan name is required")
+	}
+	if utf8.RuneCountInString(name) > planNameMaxRunes {
+		return infraerrors.BadRequest("PLAN_NAME_TOO_LONG", "plan name cannot exceed 100 characters")
 	}
 	if groupID <= 0 {
 		return infraerrors.BadRequest("PLAN_GROUP_REQUIRED", "group is required")
@@ -52,6 +58,9 @@ func validatePlanRequired(name string, groupID int64, price float64, validityDay
 func validatePlanPatch(req UpdatePlanRequest) error {
 	if req.Name != nil && strings.TrimSpace(*req.Name) == "" {
 		return infraerrors.BadRequest("PLAN_NAME_REQUIRED", "plan name is required")
+	}
+	if req.Name != nil && utf8.RuneCountInString(*req.Name) > planNameMaxRunes {
+		return infraerrors.BadRequest("PLAN_NAME_TOO_LONG", "plan name cannot exceed 100 characters")
 	}
 	if req.GroupID != nil && *req.GroupID <= 0 {
 		return infraerrors.BadRequest("PLAN_GROUP_REQUIRED", "group is required")
@@ -203,7 +212,14 @@ func (s *PaymentConfigService) UpdatePlan(ctx context.Context, id int64, req Upd
 	if req.SortOrder != nil {
 		u.SetSortOrder(*req.SortOrder)
 	}
-	return u.Save(ctx)
+	plan, err := u.Save(ctx)
+	if err != nil {
+		if dbent.IsNotFound(err) {
+			return nil, infraerrors.NotFound("PLAN_NOT_FOUND", "subscription plan not found")
+		}
+		return nil, err
+	}
+	return plan, nil
 }
 
 func (s *PaymentConfigService) DeletePlan(ctx context.Context, id int64) error {
@@ -215,7 +231,13 @@ func (s *PaymentConfigService) DeletePlan(ctx context.Context, id int64) error {
 		return infraerrors.Conflict("PENDING_ORDERS",
 			fmt.Sprintf("this plan has %d in-progress orders and cannot be deleted — wait for orders to complete first", count))
 	}
-	return s.entClient.SubscriptionPlan.DeleteOneID(id).Exec(ctx)
+	if err := s.entClient.SubscriptionPlan.DeleteOneID(id).Exec(ctx); err != nil {
+		if dbent.IsNotFound(err) {
+			return infraerrors.NotFound("PLAN_NOT_FOUND", "subscription plan not found")
+		}
+		return err
+	}
+	return nil
 }
 
 // GetPlan returns a subscription plan by ID.

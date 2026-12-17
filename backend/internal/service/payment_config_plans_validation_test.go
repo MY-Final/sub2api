@@ -3,10 +3,26 @@
 package service
 
 import (
+	"strings"
 	"testing"
 
+	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
 	"github.com/stretchr/testify/require"
 )
+
+func TestPlanNameRuneLimit(t *testing.T) {
+	name100 := strings.Repeat("套", 100)
+	require.NoError(t, validatePlanRequired(name100, 1, 9.99, 30, "days", nil))
+	require.NoError(t, validatePlanPatch(UpdatePlanRequest{Name: &name100}))
+
+	name101 := strings.Repeat("套", 101)
+	err := validatePlanRequired(name101, 1, 9.99, 30, "days", nil)
+	require.Error(t, err)
+	require.Equal(t, "PLAN_NAME_TOO_LONG", infraerrors.Reason(err))
+	err = validatePlanPatch(UpdatePlanRequest{Name: &name101})
+	require.Error(t, err)
+	require.Equal(t, "PLAN_NAME_TOO_LONG", infraerrors.Reason(err))
+}
 
 func TestValidatePlanRequired_AllValid(t *testing.T) {
 	err := validatePlanRequired("Pro", 1, 9.99, 30, "days", nil)

@@ -32,7 +32,7 @@ func (SubscriptionPlan) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("group_id"),
 		field.String("name").
-			MaxLen(100).
+			MaxRuneLen(100).
 			NotEmpty(),
 		field.String("description").
 			SchemaType(map[string]string{dialect.Postgres: "text"}).
