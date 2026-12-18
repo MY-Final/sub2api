@@ -721,6 +721,7 @@ export default {
     },
   },
   modelPlaza: {
+    modelCount: 'Модели · {count}',
     title: 'Модель Плаза',
     description: 'Просмотрите доступные модели и цены по группам',
     loading: 'Загрузка...',

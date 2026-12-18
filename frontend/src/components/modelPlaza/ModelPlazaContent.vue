@@ -1,35 +1,53 @@
 <template>
-  <div class="space-y-5">
+  <div class="space-y-6">
     <!-- 页头(独立形态下展示标题;后台形态 AppHeader 已有页面标题) -->
-    <div v-if="!embedded">
-      <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-3xl">{{ t('modelPlaza.title') }}</h1>
-      <p class="mt-1.5 text-sm text-gray-500 dark:text-dark-400">{{ t('modelPlaza.description') }}</p>
-    </div>
+    <header
+      v-if="!embedded"
+      class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div class="flex items-center gap-4">
+        <div class="min-w-0">
+          <h1 class="text-2xl font-bold tracking-tight text-gray-950 dark:text-white sm:text-3xl">
+            {{ t('modelPlaza.title') }}
+          </h1>
+          <p class="mt-1.5 text-sm text-gray-500 dark:text-dark-400 sm:text-[15px]">
+            {{ t('modelPlaza.description') }}
+          </p>
+        </div>
+      </div>
+
+      <!-- 未登录提示 -->
+      <p
+        v-if="!isAuthenticated"
+        class="inline-flex items-center gap-2 text-sm text-gray-500 dark:text-dark-300"
+      >
+        <Icon name="infoCircle" size="xs" class="h-3.5 w-3.5 shrink-0 text-primary-500" />
+        {{ t('modelPlaza.anonymousHint') }}
+      </p>
+    </header>
 
     <!-- 全局价格说明(管理员配置,Markdown) -->
     <div
       v-if="descriptionHtml"
-      class="plaza-description rounded-2xl border border-gray-100 bg-white px-5 py-4 text-sm shadow-card dark:border-dark-700/50 dark:bg-dark-800/50"
+      class="plaza-description rounded-[10px] border border-gray-200/80 bg-white/90 px-5 py-4 text-sm dark:border-dark-700/70 dark:bg-dark-800/70 sm:px-6"
       v-html="descriptionHtml"
     ></div>
 
-    <!-- 未登录提示 -->
-    <p
-      v-if="!isAuthenticated"
-      class="flex items-center gap-1.5 text-xs text-gray-400 dark:text-dark-500"
-    >
-      <Icon name="infoCircle" size="xs" class="h-3.5 w-3.5" />
-      {{ t('modelPlaza.anonymousHint') }}
-    </p>
-
     <!-- 加载/错误/空 -->
-    <div v-if="loading" class="flex min-h-[240px] items-center justify-center">
-      <div class="h-8 w-8 animate-spin rounded-full border-2 border-primary-600/25 border-t-primary-600 dark:border-primary-400/25 dark:border-t-primary-400"></div>
+    <div
+      v-if="loading"
+      class="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-[10px] border border-gray-200/70 bg-white/70 dark:border-dark-700/60 dark:bg-dark-800/50"
+    >
+      <div
+        class="h-9 w-9 animate-spin rounded-full border-[3px] border-primary-500/20 border-t-primary-600 dark:border-primary-400/20 dark:border-t-primary-400"
+      ></div>
+      <p class="text-sm text-gray-400 dark:text-dark-400">{{ t('modelPlaza.loading') }}</p>
     </div>
     <div
       v-else-if="error"
-      class="rounded-2xl border border-red-200 bg-red-50 px-5 py-8 text-center text-sm text-red-600 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
+      class="flex flex-col items-center gap-2 rounded-[10px] border border-red-200 bg-red-50 px-5 py-10 text-center text-sm text-red-600 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
     >
+      <Icon name="exclamationCircle" size="lg" />
       {{ t('modelPlaza.loadFailed') }}
     </div>
     <template v-else>
@@ -49,13 +67,18 @@
       />
 
       <!-- 分组分节的模型清单(默认按生效倍率升序) -->
-      <div v-if="filteredGroups.length > 0" class="space-y-5">
+      <div v-if="filteredGroups.length > 0" class="space-y-6">
         <PlazaGroupSection v-for="g in filteredGroups" :key="g.id" :group="g" />
       </div>
       <div
         v-else
-        class="rounded-2xl border border-dashed border-gray-300 px-5 py-12 text-center text-sm text-gray-500 dark:border-dark-600 dark:text-dark-400"
+        class="flex flex-col items-center justify-center gap-3 rounded-[10px] border border-dashed border-gray-300 bg-white/60 px-5 py-14 text-center text-sm text-gray-500 dark:border-dark-600 dark:bg-dark-800/40 dark:text-dark-400"
       >
+        <span
+          class="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-gray-400 dark:bg-dark-700/70 dark:text-dark-400"
+        >
+          <Icon name="search" size="md" />
+        </span>
         {{ searchActive ? t('modelPlaza.noSearchResult') : t('modelPlaza.empty') }}
       </div>
     </template>

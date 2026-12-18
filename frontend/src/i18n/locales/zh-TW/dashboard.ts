@@ -721,6 +721,7 @@ export default {
     },
   },
   modelPlaza: {
+    modelCount: '{count} 個模型',
     title: '模型廣場',
     description: '按分組瀏覽可用模型與價格',
     loading: '載入中...',

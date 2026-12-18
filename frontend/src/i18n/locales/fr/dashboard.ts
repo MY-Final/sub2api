@@ -721,6 +721,7 @@ export default {
     },
   },
   modelPlaza: {
+    modelCount: '1 modèle | {count} modèles',
     title: 'Place modèle',
     description: 'Parcourez les modèles disponibles et les prix par groupe',
     loading: 'Chargement...',

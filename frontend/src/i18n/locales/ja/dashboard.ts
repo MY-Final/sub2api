@@ -721,6 +721,7 @@ export default {
     },
   },
   modelPlaza: {
+    modelCount: '{count} モデル',
     title: 'モデルプラザ',
     description: '利用可能なモデルと価格をグループごとに参照する',
     loading: '読み込み中...',

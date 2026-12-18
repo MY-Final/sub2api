@@ -1,58 +1,67 @@
 <template>
-  <section
-    class="overflow-hidden rounded-2xl border bg-white shadow-card dark:bg-dark-800/50"
-    :class="[platformBorderStrongClass(group.platform)]"
-  >
-    <!-- 分组头部:名称/平台/倍率徽章/专属/订阅徽章 + 描述 -->
-    <header class="border-b border-gray-100 px-5 py-4 dark:border-dark-700/60">
-      <div class="flex flex-wrap items-center gap-2">
-        <GroupBadge
-          :name="group.name"
-          :platform="group.platform as GroupPlatform"
-          :subscription-type="(group.subscription_type || 'standard') as SubscriptionType"
-          :rate-multiplier="group.rate_multiplier"
-          :user-rate-multiplier="group.user_rate_multiplier ?? null"
-          :peak-rate-enabled="group.peak_rate_enabled"
-          :peak-start="group.peak_start"
-          :peak-end="group.peak_end"
-          :peak-rate-multiplier="group.peak_rate_multiplier"
-          always-show-rate
-        />
-        <span
-          v-if="group.is_exclusive"
-          class="inline-flex items-center gap-1 rounded-md bg-purple-50 px-2 py-0.5 text-xs font-medium text-purple-600 dark:bg-purple-900/20 dark:text-purple-400"
-        >
-          <Icon name="shield" size="xs" class="h-3 w-3" />
-          {{ t('modelPlaza.badges.exclusive') }}
-        </span>
-        <span
-          v-if="group.subscription_type === 'subscription'"
-          class="inline-flex items-center rounded-md bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-600 dark:bg-violet-900/20 dark:text-violet-400"
-        >
-          {{ t('modelPlaza.badges.subscription') }}
-        </span>
+  <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-dark-700 dark:bg-dark-800">
+    <header class="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
+      <div class="flex min-w-0 items-start gap-2.5">
+        <PlatformIcon :platform="group.platform as GroupPlatform" size="lg" :style="{ color: platformAccentColor(group.platform) }" />
+
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+            <h2 class="text-[15px] font-semibold leading-6 text-gray-950 dark:text-white sm:text-base">
+              {{ group.name }}
+            </h2>
+            <span class="rounded-md bg-teal-50 px-2 py-0.5 text-sm font-semibold tabular-nums text-teal-700 dark:bg-teal-500/10 dark:text-teal-300">
+              {{ group.user_rate_multiplier ?? group.rate_multiplier }}×
+            </span>
+
+            <span class="text-sm text-gray-500 dark:text-dark-400">
+              {{ t('modelPlaza.modelCount', group.models.length) }}
+            </span>
+            <span
+              v-if="group.is_exclusive"
+              class="inline-flex items-center gap-1 rounded-md bg-purple-50 px-1.5 py-0.5 text-[11px] font-medium leading-4 text-purple-600 ring-1 ring-inset ring-purple-500/15 dark:bg-purple-500/10 dark:text-purple-300"
+            >
+              <Icon name="shield" size="xs" class="h-3 w-3" />
+              {{ t('modelPlaza.badges.exclusive') }}
+            </span>
+            <span
+              v-if="group.subscription_type === 'subscription'"
+              class="inline-flex items-center rounded-md bg-violet-50 px-1.5 py-0.5 text-[11px] font-medium leading-4 text-violet-600 ring-1 ring-inset ring-violet-500/15 dark:bg-violet-500/10 dark:text-violet-300"
+            >
+              {{ t('modelPlaza.badges.subscription') }}
+            </span>
+          </div>
+
+          <p
+            v-if="group.description"
+            class="mt-1.5 max-w-3xl text-sm leading-relaxed text-gray-500 dark:text-dark-300"
+          >
+            {{ group.description }}
+          </p>
+
+          <div v-if="peakNote || longContextNote" class="mt-2.5 space-y-1.5">
+            <p
+              v-if="peakNote"
+              class="flex items-start gap-1.5 text-xs leading-5 text-amber-600 dark:text-amber-400"
+            >
+              <Icon name="clock" size="xs" class="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>{{ peakNote }}</span>
+            </p>
+            <p
+              v-if="longContextNote"
+              class="flex items-start gap-1.5 text-xs leading-5 text-gray-500 dark:text-dark-400"
+            >
+              <Icon name="infoCircle" size="xs" class="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>{{ longContextNote }}</span>
+            </p>
+          </div>
+        </div>
       </div>
-      <p v-if="group.description" class="mt-2 text-sm text-gray-500 dark:text-dark-400">
-        {{ group.description }}
-      </p>
-      <p
-        v-if="peakNote"
-        class="mt-1.5 inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400"
-      >
-        <Icon name="clock" size="xs" class="h-3 w-3" />
-        {{ peakNote }}
-      </p>
-      <p
-        v-if="longContextNote"
-        class="mt-1.5 flex items-center gap-1 text-xs text-gray-500 dark:text-dark-400"
-      >
-        <Icon name="infoCircle" size="xs" class="h-3 w-3" />
-        {{ longContextNote }}
-      </p>
+      <span class="shrink-0 text-xs leading-6 text-gray-500 dark:text-dark-400">
+        {{ t('modelPlaza.table.unitPerMillion') }}
+      </span>
     </header>
 
-    <!-- 模型价格表:整行(含 hover 底色/分区底色)顶到卡片边缘,左右留白由表格首列/末列的 padding 提供 -->
-    <div>
+    <div class="border-t border-gray-100 dark:border-dark-700">
       <PlazaModelPricingTable
         v-if="group.models.length > 0"
         :models="group.models"
@@ -66,7 +75,7 @@
         :peak-window="peakWindow"
         :peak-rate-multiplier="group.peak_rate_multiplier"
       />
-      <p v-else class="px-5 py-4 text-center text-sm text-gray-400 dark:text-dark-500">
+      <p v-else class="px-5 py-10 text-center text-sm text-gray-400 dark:text-dark-500">
         {{ t('modelPlaza.detail.noModels') }}
       </p>
     </div>
@@ -77,11 +86,11 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Icon from '@/components/icons/Icon.vue'
-import GroupBadge from '@/components/common/GroupBadge.vue'
+import PlatformIcon from '@/components/common/PlatformIcon.vue'
 import PlazaModelPricingTable from './PlazaModelPricingTable.vue'
 import type { ModelPlazaGroup } from '@/api/modelPlaza'
-import type { GroupPlatform, SubscriptionType } from '@/types'
-import { platformBorderStrongClass } from '@/utils/platformColors'
+import type { GroupPlatform } from '@/types'
+import { platformAccentColor } from '@/utils/platformColors'
 import { hasPeakRate, formatPeakRateWindow, serverTimezoneLabel } from '@/utils/peak-rate'
 import { useAppStore } from '@/stores/app'
 
