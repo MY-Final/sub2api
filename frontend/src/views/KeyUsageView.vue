@@ -426,6 +426,7 @@ import Icon from '@/components/icons/Icon.vue'
 import { buildGatewayUrl } from '@/api/client'
 import { formatDateLocalInput } from '@/utils/format'
 import { sanitizeUrl } from '@/utils/url'
+import { createVisibilityTimer } from '@/utils/visibilityTimer'
 
 const { t, locale } = useI18n()
 const appStore = useAppStore()
@@ -461,7 +462,7 @@ const showDatePicker = ref(false)
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const resultData = ref<any>(null)
 const now = ref(new Date())
-let resetTimer: ReturnType<typeof setInterval> | null = null
+const resetTimer = createVisibilityTimer(() => { now.value = new Date() }, 60000)
 
 // ==================== Date Range State ====================
 
@@ -935,11 +936,11 @@ onMounted(() => {
   if (!appStore.publicSettingsLoaded) {
     appStore.fetchPublicSettings()
   }
-  resetTimer = setInterval(() => { now.value = new Date() }, 60000)
+  resetTimer.start()
 })
 
 onUnmounted(() => {
-  if (resetTimer) clearInterval(resetTimer)
+  resetTimer.stop()
 })
 </script>
 

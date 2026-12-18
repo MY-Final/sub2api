@@ -142,7 +142,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useDebounceFn, useIntervalFn } from '@vueuse/core'
+import { useDebounceFn } from '@vueuse/core'
+import { createVisibilityTimer } from '@/utils/visibilityTimer'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -401,25 +402,20 @@ const autoRefreshCountdown = ref(0)
 // Used to trigger child component refreshes in a single shared cadence.
 const dashboardRefreshToken = ref(0)
 
-// Countdown timer (drives auto refresh; updates every second)
-const { pause: pauseCountdown, resume: resumeCountdown } = useIntervalFn(
-  () => {
-    if (!autoRefreshEnabled.value) return
-    if (!opsEnabled.value) return
-    if (loading.value) return
+const countdownTimer = createVisibilityTimer(() => {
+  if (!autoRefreshEnabled.value) return
+  if (!opsEnabled.value) return
+  if (loading.value) return
 
-    if (autoRefreshCountdown.value <= 0) {
-      // Fetch immediately when the countdown reaches 0.
-      // fetchData() will reset the countdown to the full interval.
-      fetchData()
-      return
-    }
+  if (autoRefreshCountdown.value <= 0) {
+    fetchData()
+    return
+  }
 
-    autoRefreshCountdown.value -= 1
-  },
-  1000,
-  { immediate: false }
-)
+  autoRefreshCountdown.value -= 1
+}, 1000)
+const pauseCountdown = countdownTimer.stop
+const resumeCountdown = countdownTimer.start
 
 // Load ops dashboard presentation settings from backend.
 async function loadDashboardAdvancedSettings() {

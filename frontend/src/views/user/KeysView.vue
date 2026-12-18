@@ -1325,6 +1325,7 @@ import ApiKeyColorPicker from '@/components/keys/ApiKeyColorPicker.vue'
 import type { Column } from '@/components/common/types'
 import type { BatchApiKeyUsageStats } from '@/api/usage'
 import { formatDateTime } from '@/utils/format'
+import { createVisibilityTimer } from '@/utils/visibilityTimer'
 import { maskApiKey } from '@/utils/maskApiKey'
 import { apiKeyColorHex } from '@/utils/apiKeyColors'
 import PlatformIcon from '@/components/common/PlatformIcon.vue'
@@ -1530,7 +1531,7 @@ const groups = ref<Group[]>([])
 const loading = ref(false)
 const submitting = ref(false)
 const now = ref(new Date())
-let resetTimer: ReturnType<typeof setInterval> | null = null
+const resetTimer = createVisibilityTimer(() => { now.value = new Date() }, 60000)
 const usageStats = ref<Record<string, BatchApiKeyUsageStats>>({})
 const usageLoading = ref(false)
 const userGroupRates = ref<Record<number, number>>({})
@@ -2304,12 +2305,12 @@ onMounted(() => {
   loadUserGroupRates()
   loadPublicSettings()
   document.addEventListener('click', closeGroupSelector)
-  resetTimer = setInterval(() => { now.value = new Date() }, 60000)
+  resetTimer.start()
 })
 
 onUnmounted(() => {
   document.removeEventListener('click', closeGroupSelector)
-  if (resetTimer) clearInterval(resetTimer)
+  resetTimer.stop()
 })
 </script>
 

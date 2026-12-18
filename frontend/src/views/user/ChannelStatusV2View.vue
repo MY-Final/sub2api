@@ -473,6 +473,7 @@ import RelayPulseMatrix from '@/features/channel-monitor-v2/RelayPulseMatrix.vue
 import { useAuthStore } from '@/stores/auth'
 import { useAppStore } from '@/stores/app'
 import { extractApiErrorMessage } from '@/utils/apiError'
+import { createVisibilityTimer, type VisibilityTimer } from '@/utils/visibilityTimer'
 import { isChannelMonitorThroughputHidden, isChannelMonitorUserRankingHidden } from '@/utils/featureFlags'
 import * as api from '@/api/channelMonitorV2'
 import type {
@@ -567,7 +568,7 @@ const refreshing = ref(false)
 const expandedErrors = ref(new Set<string>())
 let controller: AbortController | null = null
 let sequence = 0
-let autoRefreshTimer: number | null = null
+let autoRefreshTimer: VisibilityTimer | null = null
 
 const hasDimensionFilter = computed(
   () => filter.value.platforms.length + filter.value.groupIds.length + filter.value.models.length > 0
@@ -809,19 +810,18 @@ function clearDimensions() {
   }
 }
 function scheduleAutoRefresh() {
-  if (autoRefreshTimer) {
-    window.clearInterval(autoRefreshTimer)
-    autoRefreshTimer = null
-  }
+  autoRefreshTimer?.stop()
+  autoRefreshTimer = null
   // Poll faster while first-upgrade bootstrap is filling 90m→30d so the progress bar moves.
   const seconds = bootstrapActive.value
     ? 10
     : snapshot.value?.config?.refresh_interval_seconds || 300
-  autoRefreshTimer = window.setInterval(() => {
+  autoRefreshTimer = createVisibilityTimer(() => {
     if (!loading.value && !refreshing.value) {
       void reload(true)
     }
   }, Math.max(bootstrapActive.value ? 10 : 60, seconds) * 1000)
+  autoRefreshTimer.start()
 }
 function drillModel(row: MonitorModelRow) {
   filter.value.platforms = [row.platform]
@@ -927,7 +927,7 @@ watch(showUserRanking, (allowed) => {
 onMounted(() => void reload(false))
 onBeforeUnmount(() => {
   controller?.abort()
-  if (autoRefreshTimer) window.clearInterval(autoRefreshTimer)
+  autoRefreshTimer?.stop()
 })
 </script>
 

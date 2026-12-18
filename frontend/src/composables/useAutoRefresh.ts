@@ -1,4 +1,5 @@
 import { ref, onBeforeUnmount, type Ref } from 'vue'
+import { createVisibilityTimer } from '@/utils/visibilityTimer'
 
 export interface UseAutoRefreshOptions {
   storageKey: string
@@ -24,7 +25,9 @@ export function useAutoRefresh(options: UseAutoRefreshOptions) {
   const countdown = ref(0)
   const fetching = ref(false)
 
-  let timerId: number | undefined
+  const timer = createVisibilityTimer(() => {
+    void tick()
+  }, 1000)
 
   function loadFromStorage() {
     try {
@@ -61,15 +64,11 @@ export function useAutoRefresh(options: UseAutoRefreshOptions) {
   }
 
   function start() {
-    if (timerId !== undefined) return
-    timerId = setInterval(tick, 1000) as unknown as number
+    timer.start()
   }
 
   function stop() {
-    if (timerId !== undefined) {
-      clearInterval(timerId)
-      timerId = undefined
-    }
+    timer.stop()
   }
 
   function setEnabled(value: boolean) {

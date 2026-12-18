@@ -7,6 +7,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import subscriptionsAPI from '@/api/subscriptions'
 import type { UserSubscription } from '@/types'
+import { createVisibilityTimer } from '@/utils/visibilityTimer'
 
 // Cache TTL: 60 seconds
 const CACHE_TTL_MS = 60_000
@@ -24,8 +25,11 @@ export const useSubscriptionStore = defineStore('subscriptions', () => {
   // In-flight request deduplication
   let activePromise: Promise<UserSubscription[]> | null = null
 
-  // Auto-refresh interval
-  let pollerInterval: ReturnType<typeof setInterval> | null = null
+  const pollerTimer = createVisibilityTimer(() => {
+    fetchActiveSubscriptions(true).catch((error) => {
+      console.error('Subscription polling failed:', error)
+    })
+  }, 5 * 60 * 1000)
 
   // Computed
   const hasActiveSubscriptions = computed(() => activeSubscriptions.value.length > 0)
@@ -86,23 +90,14 @@ export const useSubscriptionStore = defineStore('subscriptions', () => {
    * Start auto-refresh polling 
    */
   function startPolling() {
-    if (pollerInterval) return
-
-    pollerInterval = setInterval(() => {
-      fetchActiveSubscriptions(true).catch((error) => {
-        console.error('Subscription polling failed:', error)
-      })
-    }, 5 * 60 * 1000)
+    pollerTimer.start()
   }
 
   /**
    * Stop auto-refresh polling
    */
   function stopPolling() {
-    if (pollerInterval) {
-      clearInterval(pollerInterval)
-      pollerInterval = null
-    }
+    pollerTimer.stop()
   }
 
   /**
