@@ -41,6 +41,9 @@
             <p v-if="detail.aff_frozen_quota > 0" class="mt-1 text-xs text-amber-600 dark:text-amber-400">
               {{ t('affiliate.stats.frozenQuota') }}: {{ formatCurrency(detail.aff_frozen_quota) }}
             </p>
+            <p v-if="detail.thaw_next_day" class="mt-1 text-xs text-teal-600 dark:text-teal-400">
+              {{ t('affiliate.stats.thawNextDay') }} · {{ formatCurrency(detail.thaw_next_day) }}
+            </p>
             <p v-if="detail.aff_debt_quota > 0" class="mt-1 text-xs text-rose-600 dark:text-rose-400">
               {{ t('affiliate.stats.debtQuota') }}: {{ formatCurrency(detail.aff_debt_quota) }}
             </p>
@@ -94,7 +97,7 @@
             </div>
             <button
               class="btn btn-primary"
-              :disabled="transferring || detail.aff_quota <= 0"
+              :disabled="transferring || detail.aff_quota <= 0 || detail.aff_quota < (detail.minimum_transfer || 0)"
               @click="transferQuota"
             >
               <Icon v-if="transferring" name="refresh" size="sm" class="animate-spin" />
@@ -102,6 +105,9 @@
               <span>{{ transferring ? t('affiliate.transfer.transferring') : t('affiliate.transfer.button') }}</span>
             </button>
           </div>
+          <p v-if="detail.minimum_transfer" class="mt-2 text-xs text-gray-500">
+            {{ t('affiliate.stats.minimumTransfer') }} · {{ formatCurrency(detail.minimum_transfer) }}
+          </p>
           <p v-if="detail.aff_quota <= 0" class="mt-3 text-sm text-amber-600 dark:text-amber-400">
             {{ t('affiliate.transfer.empty') }}
           </p>
@@ -154,6 +160,9 @@
               </select>
               <select v-model="rebateStatus" class="input w-full sm:w-32" @change="loadRebates(1)">
                 <option value="">{{ t('affiliate.rebates.allStatuses') }}</option>
+                <option value="frozen">{{ t('affiliate.stats.frozen') }}</option>
+                <option value="thawed">{{ t('affiliate.stats.thawed') }}</option>
+                <option value="partial">{{ t('affiliate.rebates.statuses.partial') }}</option>
                 <option value="active">{{ t('affiliate.rebates.statuses.active') }}</option>
                 <option value="reversed">{{ t('affiliate.rebates.statuses.reversed') }}</option>
               </select>
@@ -206,6 +215,7 @@
                     <span class="badge whitespace-nowrap" :class="rebateStatusBadgeClass(item)">
                       {{ rebateStatusLabel(item) }}
                     </span>
+                      <AffiliateSettlement :record="item" />
                   </td>
                   <td class="px-3 py-3 text-gray-700 dark:text-gray-300">{{ formatDateTime(item.created_at) || '-' }}</td>
                 </tr>
@@ -232,6 +242,7 @@
 </template>
 
 <script setup lang="ts">
+import AffiliateSettlement from '@/components/AffiliateSettlement.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'

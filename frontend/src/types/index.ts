@@ -165,6 +165,8 @@ export interface UserAffiliateDetail {
   inviter_id?: number | null
   aff_count: number
   aff_quota: number
+  thaw_next_day?: number
+  minimum_transfer?: number
   aff_frozen_quota: number
   aff_debt_quota: number
   aff_history_quota: number
@@ -177,6 +179,9 @@ export type AffiliateRebateSourceType = 'topup' | 'redeem' | 'admin_credit' | 'l
 export type AffiliateRebateStatus = 'active' | 'reversed'
 
 export interface AffiliateRebateRecord {
+  scheduled_thaw_at?: string | null
+  thawed_at?: string | null
+  frozen_amount?: number
   rebate_id: number | null
   source_type: AffiliateRebateSourceType | string
   source_id: number | null

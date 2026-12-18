@@ -81,7 +81,7 @@ describe('AdminAffiliateRecordsTable', () => {
     localStorage.clear()
   })
 
-  it('renders non-order rebate accruals with empty order fields', async () => {
+  it('renders frozen non-order rebates with their release schedule', async () => {
     listRebateRecords.mockResolvedValue(page([
       {
         order_id: null,
@@ -92,6 +92,11 @@ describe('AdminAffiliateRecordsTable', () => {
         invitee_id: 2,
         invitee_email: 'invitee@example.com',
         invitee_username: 'invitee',
+        source_type: 'redeem',
+        base_amount: 20,
+        rate_percent: 10,
+        frozen_amount: 2,
+        scheduled_thaw_at: '2026-09-18T08:00:00Z',
         order_amount: null,
         pay_amount: null,
         rebate_amount: 2,
@@ -106,10 +111,9 @@ describe('AdminAffiliateRecordsTable', () => {
 
     const row = wrapper.get('[data-test="row-0"]')
     expect(row.get('[data-test="cell-order"]').text()).toBe('-')
-    expect(row.get('[data-test="cell-order_amount"]').text()).toBe('-')
-    expect(row.get('[data-test="cell-pay_amount"]').text()).toBe('-')
-    expect(row.get('[data-test="cell-payment_type"]').text()).toBe('-')
-    expect(row.get('[data-test="cell-order_status"]').text()).toBe('-')
+    expect(row.get('[data-test="cell-base_amount"]').text()).toBe('$20.00')
+    expect(row.get('[data-test="cell-status"]').text()).toContain('affiliate.stats.scheduled')
+    expect(row.get('[data-test="cell-status"]').text()).toContain('affiliate.stats.frozen')
     expect(row.get('[data-test="cell-rebate_amount"]').text()).toBe('$2.00')
     expect(wrapper.find('[data-test="affiliate-withdraw-open"]').exists()).toBe(false)
   })

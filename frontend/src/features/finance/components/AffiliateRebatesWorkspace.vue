@@ -51,6 +51,9 @@
             @change="reloadFromFirstPage"
           >
             <option value="">{{ t('admin.affiliates.records.allStatuses') }}</option>
+            <option value="frozen">{{ t('affiliate.stats.frozen') }}</option>
+            <option value="thawed">{{ t('affiliate.stats.thawed') }}</option>
+            <option value="partial">{{ t('affiliate.rebates.statuses.partial') }}</option>
             <option value="active">{{ t('admin.affiliates.records.statusActive') }}</option>
             <option value="reversed">{{ t('admin.affiliates.records.statusReversed') }}</option>
           </select>
@@ -132,6 +135,7 @@
             <span class="badge whitespace-nowrap" :class="statusBadgeClass(row)">
               {{ statusLabel(row) }}
             </span>
+            <AffiliateSettlement :record="row" />
           </template>
           <template #cell-created_at="{ row }">
             <span class="text-sm text-gray-700 dark:text-gray-300">{{ formatDateTime(row.created_at) }}</span>
@@ -273,6 +277,7 @@
 </template>
 
 <script setup lang="ts">
+import AffiliateSettlement from '@/components/AffiliateSettlement.vue'
 import { computed, defineComponent, h, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'

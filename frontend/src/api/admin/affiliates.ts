@@ -13,6 +13,7 @@ export interface AffiliateAdminEntry {
   username: string
   aff_code: string
   aff_code_custom: boolean
+  aff_freeze_hours?: number | null
   aff_rebate_rate_percent?: number | null
   aff_count: number
 }
@@ -54,6 +55,9 @@ export interface AffiliateInviteRecord {
  * was deleted.
  */
 export interface AffiliateRebateRecord {
+  scheduled_thaw_at?: string | null
+  thawed_at?: string | null
+  frozen_amount?: number
   rebate_id: number | null
   source_type: string
   source_id: number | null
@@ -155,8 +159,10 @@ export interface AffiliateUserOverview {
 
 export interface UpdateAffiliateUserRequest {
   aff_code?: string
+  aff_freeze_hours?: number | null
   aff_rebate_rate_percent?: number | null
   /** Set true to explicitly clear the per-user rate (sets it to NULL). */
+  clear_freeze_hours?: boolean
   clear_rebate_rate?: boolean
 }
 
