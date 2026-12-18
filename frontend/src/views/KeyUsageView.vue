@@ -419,6 +419,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { applyThemeChange } from '@/utils/themeTransition'
 import { useAppStore } from '@/stores'
 import { FeatureFlags, resolveFeatureFlag } from '@/utils/featureFlags'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
@@ -445,8 +446,9 @@ const isDark = ref(document.documentElement.classList.contains('dark'))
 
 function toggleTheme() {
   isDark.value = !isDark.value
-  document.documentElement.classList.toggle('dark', isDark.value)
-  localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
+  applyThemeChange(isDark.value, () => {
+    localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
+  })
 }
 
 const currentYear = computed(() => new Date().getFullYear())

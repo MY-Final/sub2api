@@ -212,6 +212,7 @@ import { FeatureFlags, makeSidebarFlag } from '@/utils/featureFlags'
 import { resolveSiteBillingMode } from '@/utils/siteBillingMode'
 import { useBatchImageAccess } from '@/composables/useBatchImageAccess'
 import { isAllowedSiteIconName, type SiteIconName } from '@/types/site'
+import { applyThemeChange } from '@/utils/themeTransition'
 
 interface NavItem {
   path: string
@@ -979,8 +980,9 @@ function toggleSidebar() {
 
 function toggleTheme() {
   isDark.value = !isDark.value
-  document.documentElement.classList.toggle('dark', isDark.value)
-  localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
+  applyThemeChange(isDark.value, () => {
+    localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
+  })
 }
 
 function closeMobile() {

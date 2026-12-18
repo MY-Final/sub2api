@@ -2,10 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+.theme-transitioning *,
+.theme-transitioning *::before,
+.theme-transitioning *::after {
+  transition: none !important;
+}
+
 html.background-animations-paused *,
 html.background-animations-paused *::before,
 html.background-animations-paused *::after {
   animation-play-state: paused !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: ease;
+  mix-blend-mode: normal;
 }
 
 @layer base {
