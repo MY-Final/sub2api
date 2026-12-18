@@ -721,7 +721,7 @@ export default {
     },
   },
   modelPlaza: {
-    modelCount: 'Модели · {count}',
+    modelCount: '1 модель | Модели · {count}',
     title: 'Каталог моделей',
     description: 'Доступные модели и цены по группам',
     loading: 'Загрузка...',

@@ -721,7 +721,7 @@ export default {
     },
   },
   modelPlaza: {
-    modelCount: '{count} mô hình',
+    modelCount: '1 mô hình | {count} mô hình',
     title: 'Danh mục mô hình',
     description: 'Duyệt các mô hình hiện có và giá theo nhóm',
     loading: 'Đang tải...',
