@@ -153,6 +153,16 @@ describe('resolveSiteSEOTitle 与路由 SEO 标题合入', () => {
     ).toBe('Sub2API')
   })
 
+  it('非中文界面语言优先使用英文 SEO 标题', () => {
+    for (const locale of ['ja', 'fr', 'ru', 'vi']) {
+      expect(resolveSiteSEOTitle('Sub2API', { seo, locale })).toBe('English SEO Title')
+    }
+  })
+
+  it('繁体中文使用默认 SEO 标题', () => {
+    expect(resolveSiteSEOTitle('Sub2API', { seo, locale: 'zh-TW' })).toBe('中文 SEO 标题')
+  })
+
   it('未传入语言时兼容缺少 locale 的全局 i18n', () => {
     expect(resolveSiteSEOTitle('Sub2API', { seo })).toBe('中文 SEO 标题')
   })

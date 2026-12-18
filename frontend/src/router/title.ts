@@ -54,7 +54,8 @@ export function resolveSiteSEOTitle(
         ? String((globalLocale as { value?: unknown }).value ?? '')
         : ''
   const locale = String(options.locale ?? currentLocale).toLowerCase()
-  const seoTitle = locale.startsWith('en')
+  const usesEnglishSeo = ['en', 'ja', 'fr', 'ru', 'vi'].some((prefix) => locale.startsWith(prefix))
+  const seoTitle = usesEnglishSeo
     ? seo.title_en?.trim() || seo.title?.trim()
     : seo.title?.trim()
   return seoTitle || normalizedSiteName
