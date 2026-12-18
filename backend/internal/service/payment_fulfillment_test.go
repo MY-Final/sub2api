@@ -92,7 +92,7 @@ type paymentFulfillmentAffiliateAccrueCall struct {
 	inviteeUserID int64
 	amount        float64
 	freezeHours   int
-	sourceOrderID *int64
+	sourceID      *int64
 	sourceType    string
 	sourceKey     string
 	baseAmount    float64
@@ -137,7 +137,7 @@ func (r *paymentFulfillmentAffiliateRepoStub) AccrueQuota(_ context.Context, inv
 		inviteeUserID: inviteeUserID,
 		amount:        amount,
 		freezeHours:   freezeHours,
-		sourceOrderID: sourceCopy,
+		sourceID:      sourceCopy,
 	})
 	return true, nil
 }
@@ -157,7 +157,7 @@ func (r *paymentFulfillmentAffiliateRepoStub) AccrueRebate(_ context.Context, pa
 		inviteeUserID: params.InviteeID,
 		amount:        params.RebateAmount,
 		freezeHours:   params.FreezeHours,
-		sourceOrderID: sourceCopy,
+		sourceID:      sourceCopy,
 		sourceType:    params.SourceType,
 		sourceKey:     params.SourceKey,
 		baseAmount:    params.BaseAmount,
@@ -1228,8 +1228,8 @@ func TestExecuteSubscriptionFulfillmentAppliesAffiliateRebate(t *testing.T) {
 	require.Equal(t, inviterID, affiliateRepo.accrueCalls[0].inviterID)
 	require.Equal(t, user.ID, affiliateRepo.accrueCalls[0].inviteeUserID)
 	require.InDelta(t, 1.4985, affiliateRepo.accrueCalls[0].amount, 0.00000001)
-	require.NotNil(t, affiliateRepo.accrueCalls[0].sourceOrderID)
-	require.Equal(t, order.ID, *affiliateRepo.accrueCalls[0].sourceOrderID)
+	require.NotNil(t, affiliateRepo.accrueCalls[0].sourceID)
+	require.Equal(t, order.ID, *affiliateRepo.accrueCalls[0].sourceID)
 	require.Equal(t, "topup", affiliateRepo.accrueCalls[0].sourceType)
 	require.Equal(t, "topup:"+strconv.FormatInt(order.ID, 10), affiliateRepo.accrueCalls[0].sourceKey)
 	require.InDelta(t, 9.99, affiliateRepo.accrueCalls[0].baseAmount, 0.00000001)

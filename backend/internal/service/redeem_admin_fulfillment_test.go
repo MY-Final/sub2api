@@ -4,6 +4,7 @@ package service
 
 import (
 	"context"
+	"strconv"
 	"testing"
 	"time"
 
@@ -55,5 +56,7 @@ func TestAdminFulfillmentBypassesLimitAndKeepsRedeemAffiliate(t *testing.T) {
 	require.Equal(t, inviterID, affiliateRepo.accrueCalls[0].inviterID)
 	require.Equal(t, userID, affiliateRepo.accrueCalls[0].inviteeUserID)
 	require.InDelta(t, 2, affiliateRepo.accrueCalls[0].amount, 1e-8)
-	require.Nil(t, affiliateRepo.accrueCalls[0].sourceOrderID)
+	require.Equal(t, "redeem", affiliateRepo.accrueCalls[0].sourceType)
+	require.Equal(t, &code.ID, affiliateRepo.accrueCalls[0].sourceID)
+	require.Equal(t, "redeem:"+strconv.FormatInt(code.ID, 10), affiliateRepo.accrueCalls[0].sourceKey)
 }

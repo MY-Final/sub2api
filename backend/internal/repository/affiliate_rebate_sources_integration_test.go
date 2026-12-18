@@ -259,6 +259,8 @@ func TestAffiliateRepository_AccrueRebate_FrozenDebtAndRefund(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, records, 1)
 	require.InDelta(t, 0.4, records[0].FrozenAmount, 1e-9)
+	require.Equal(t, &sourceID, records[0].SourceID)
+	require.Nil(t, records[0].OrderID)
 	require.NotNil(t, records[0].ScheduledThawAt)
 	_, err = client.ExecContext(txCtx, `UPDATE user_affiliate_ledger SET frozen_until=NOW() WHERE rebate_id=$1 AND action='accrue'`, snapshot.ID)
 	require.NoError(t, err)
