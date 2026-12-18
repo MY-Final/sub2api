@@ -8,13 +8,13 @@
       <stop offset="1" stop-color="#061127"/>
     </linearGradient>
     <radialGradient id="s2a-ambient" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(168 92) rotate(51) scale(342 382)">
-      <stop stop-color="#3E68B0" stop-opacity=".28"/>
-      <stop offset="1" stop-color="#3E68B0" stop-opacity="0"/>
+      <stop stop-color="#4F76F2" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#4F76F2" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="s2a-brand" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#79F4BD"/>
-      <stop offset=".48" stop-color="#39D9E7"/>
-      <stop offset="1" stop-color="#3875F6"/>
+      <stop stop-color="#9BC4FF"/>
+      <stop offset=".48" stop-color="#5B8CFF"/>
+      <stop offset="1" stop-color="#3157E8"/>
     </linearGradient>
     <filter id="s2a-shadow" x="-25%" y="-25%" width="150%" height="165%" color-interpolation-filters="sRGB">
       <feDropShadow dx="0" dy=".55" stdDeviation=".65" flood-color="#020817" flood-opacity=".34"/>
