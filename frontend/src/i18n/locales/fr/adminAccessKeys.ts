@@ -1,0 +1,323 @@
+export default {
+  title: 'Clés d\'accès administrateur',
+  authorizationHint: 'Accorder des opérations dans les limites des ressources. Les opérations non sélectionnées sont refusées.',
+  sharedAccountWarning: 'Les modifications du compte partagé affectent chaque groupe associé. Les autorisations globales s’appliquent indépendamment des étendues de groupe.',
+  secretWarning: 'La clé complète n\'est affichée qu\'une seule fois. Copiez-le et enregistrez-le avant de fermer.',
+  copySecret: 'Copier la clé',
+  dismissSecret: 'Enregistré, fermer',
+  create: 'Créer une clé d\'administrateur',
+  refresh: 'Actualiser',
+  loading: 'Chargement des clés et des autorisations…',
+  noDescription: 'Pas de description',
+  never: 'Jamais',
+  neverUsed: 'Jamais utilisé',
+  summaryLabel: 'Résumé de l\'autorisation',
+  editPermissions: 'Modifier les autorisations',
+  disable: 'Désactiver',
+  enable: 'Activer',
+  rotate: 'Tourner',
+  revoke: 'Révoquer définitivement',
+  deleteRecord: 'Supprimer l\'enregistrement',
+  editTitle: 'Modifier la clé',
+  createTitle: 'Créer une clé',
+  name: 'Nom',
+  description: 'Description',
+  expiration: 'Expiration (heure locale ; laisser vide pour aucune expiration)',
+  allowedIps: 'Adresses IP/CIDR autorisées (une par ligne ; vide autorise n\'importe quel IP)',
+  enabled: 'Activer la clé',
+  allGroups: 'Tous les groupes, y compris les futurs groupes',
+  groups: 'Groupes (sélection multiple)',
+  includeUngrouped: 'Inclure les comptes non regroupés',
+  accountTypes: 'Types de comptes (opérations de compte uniquement ; aucun signifie aucun accès au compte)',
+  platforms: 'Plateformes (sélection multiple ; vide permet tout)',
+  accountOperations: 'Opérations de compte autorisées',
+  groupOperations: 'Opérations de groupe autorisées (restreintes par les groupes et plateformes ci-dessus)',
+  modelAllowlistHint: 'La liste verte des modèles de groupe restreint les modèles que le groupe peut utiliser.',
+  removeRule: 'Supprimer la règle',
+  addRule: 'Ajouter une règle de ressource',
+  globalPermissions: 'Autorisations globales (toutes désactivées par défaut)',
+  processing: 'Traitement…',
+  save: 'Enregistrer la clé',
+  cancel: 'Annuler',
+  other: 'Autre',
+  allGroupsSummary: 'Tous les groupes, y compris les futurs groupes',
+  noGroups: 'Aucun groupe',
+  ungroupedSummary: ', y compris les comptes non regroupés',
+  noAccountTypes: 'Aucun type de compte sélectionné (pas d\'accès au compte)',
+  anyPlatform: 'N\'importe quelle plateforme',
+  operationFailed: 'L\'opération a échoué. Veuillez réessayer.',
+  nameRequired: 'Entrez un nom de clé',
+  expirationInvalid: 'Entrez une expiration valide',
+  saved: 'Clé enregistrée',
+  statusUpdated: 'Statut de la clé mis à jour',
+  rotated: 'Clé tournée',
+  revoked: 'Clé définitivement révoquée',
+  removed: 'Clé supprimée de la liste. Les enregistrements historiques des opérations sont conservés.',
+  copied: 'Clé copiée',
+  copyFailed: 'La copie a échoué. Veuillez copier la clé manuellement.',
+  statusRevoked: 'Révoqué',
+  statusDisabled: 'Désactivé',
+  statusExpired: 'Expiré',
+  statusEnabled: 'Activé',
+  summary: 'Autorisations globales : {globals} · Règles de ressources : {rules}',
+  ruleLine: 'Règle {index} : {summary}',
+  expires: 'Expire : {value}',
+  lastUsed: 'Dernière utilisation : {value}',
+  ruleLegend: 'Règle de ressources de compte et de groupe {index}',
+  groupFallback: 'Groupe n°{id}',
+  ruleSummary: '{groups}; Types de comptes : {types} (opérations de compte uniquement) ; Plateformes : {platforms} ; Opérations : {count}',
+  rotateConfirm: 'La rotation de « {name} » invalide immédiatement sa clé actuelle. Continuer?',
+  revokeConfirm: 'La révocation définitive de « {name} » ne peut pas être annulée. Continuer?',
+  deleteConfirm: 'Supprimer l\'enregistrement clé « {name} » ? Cela le supprime uniquement de la liste. Les enregistrements historiques des opérations sont conservés.',
+  legacy: 'Ancienne clé d\'accès complet (migration vers des clés étendues recommandée)',
+  fullAccessLabel: 'Accès complet (compatibilité des clés d\'administrateur héritées)',
+  fullAccessWarning: 'Cette clé peut accéder à toutes les ressources administratives, lire les données sensibles et modifier les paramètres de compte et financiers, y compris les futurs points de terminaison administratifs. Les règles de groupe, de plateforme, de type de compte et de fonctionnement ne limitent plus cette clé. Les points de terminaison nécessitant une session de navigateur administrateur ou une vérification renforcée conservent ces exigences.',
+  rulesSuspended: 'Les règles de ressources sont suspendues et reprennent lorsque l\'accès complet est désactivé. L\'expiration, les restrictions IP, les limites de débit et l\'audit restent actifs.',
+  fullAccessConfirmTitle: 'Confirmer l\'accès complet',
+  fullAccessPhrase: 'ACTIVER L\'ACCÈS COMPLET',
+  fullAccessPhraseHint: 'Tapez « {phrase} » pour confirmer :',
+  unknownPermission: 'Autorisation inconnue ({id})',
+  permissions: {
+    accounts_didentity_dread: {
+      label: 'Lire l\'e-mail du compte, le plan et l\'heure de création (pas de jetons)',
+      category: 'Comptes',
+    },
+    accounts_dusage_dread: {
+      label: 'Lire et actualiser le quota de compte autorisé et les instantanés',
+      category: 'Comptes',
+    },
+    accounts_dstats_dread: {
+      label: 'Lire les statistiques d\'utilisation et de coût du compte',
+      category: 'Comptes',
+    },
+    openai_dquota_dread: {
+      label: 'Lire le quota OpenAI en amont et les réinitialisations restantes',
+      category: 'OpenAI',
+    },
+    openai_dquota_dreset: {
+      label: 'Utiliser une réinitialisation OpenAI pour restaurer le quota',
+      category: 'OpenAI',
+    },
+    openai_dreferrals_dread: {
+      label: 'Lire l\'éligibilité au parrainage OpenAI et les invitations restantes',
+      category: 'OpenAI',
+    },
+    openai_dreferrals_dinvite: {
+      label: 'Envoyer OpenAI e-mails d\'invitation',
+      category: 'OpenAI',
+    },
+    accounts_doptions_dwrite: {
+      label: 'Écrire OpenAI OAuth les options d\'identité et de connexion',
+      category: 'Comptes',
+    },
+    accounts_drate_dwrite: {
+      label: 'Définir le multiplicateur de facturation du compte',
+      category: 'Comptes',
+    },
+    groups_dlist_dread: {
+      label: 'Lire les détails du groupe sélectionné (nom, plateforme et statut)',
+      category: 'Groupes',
+    },
+    groups_dcapacity_dread: {
+      label: 'Lire la capacité du groupe sélectionné (groupe entier, quel que soit le type de compte)',
+      category: 'Groupes',
+    },
+    openai_dtokens_drefresh: {
+      label: 'Actualiser les jetons OpenAI fournis par l\'appelant (renvoie les jetons ; proxy sélectionné autorisé)',
+      category: 'OAuth',
+    },
+    accounts_dread: {
+      label: 'Lire les comptes (expurgés)',
+      category: 'Comptes',
+    },
+    accounts_dcreate: {
+      label: 'Créer des comptes',
+      category: 'Comptes',
+    },
+    accounts_dupdate: {
+      label: 'Modifier les noms de comptes et les notes',
+      category: 'Comptes',
+    },
+    accounts_dcredentials: {
+      label: 'Écrire les informations d\'identification (pas d\'accès en lecture)',
+      category: 'Comptes',
+    },
+    accounts_dmodels_dwrite: {
+      label: 'Modifier les ID et les mappages de la liste d\'autorisation du modèle de compte',
+      category: 'Comptes',
+    },
+    accounts_dnetwork: {
+      label: 'Modifier les points de terminaison, les proxys et les options de connexion',
+      category: 'Comptes',
+    },
+    accounts_dstatus: {
+      label: 'Activer, désactiver et activer la planification des comptes',
+      category: 'Comptes',
+    },
+    accounts_dschedule: {
+      label: 'Modifier la simultanéité, la priorité et l\'expiration',
+      category: 'Comptes',
+    },
+    accounts_drefresh: {
+      label: 'Actualiser les identifiants OAuth',
+      category: 'Comptes',
+    },
+    accounts_drecover: {
+      label: 'Effacer les erreurs de compte et l\'état de limite de débit',
+      category: 'Comptes',
+    },
+    accounts_ddelete: {
+      label: 'Supprimer des comptes (affecte les groupes partagés)',
+      category: 'Comptes',
+    },
+    accounts_dgroups: {
+      label: 'Modifier les associations de groupes autorisées',
+      category: 'Comptes',
+    },
+    groups_dmodels_dread: {
+      label: 'Lire les listes autorisées des modèles de groupe sélectionnés et les identifiants des candidats',
+      category: 'Modèles de groupe',
+    },
+    groups_dmodels_dwrite: {
+      label: 'Modifier les listes autorisées de modèles de groupe sélectionnés (affecte l\'ensemble du groupe)',
+      category: 'Modèles de groupe',
+    },
+    proxies_dread: {
+      label: 'Lire les candidats mandataires IP (paginés, sans informations d\'identification)',
+      category: 'Procurations',
+    },
+    models_ddefaults_dread: {
+      label: 'Lire les ID et mappages de liste d\'autorisation de modèle par défaut',
+      category: 'Modèles',
+    },
+    dashboard_dread: {
+      label: 'Lire les rapports commerciaux sur l\'ensemble du site',
+      category: 'Rapports',
+    },
+    users_dread: {
+      label: 'Lire tous les profils d\'utilisateurs (y compris les coordonnées)',
+      category: 'Utilisateurs',
+    },
+    users_dbalance_dread: {
+      label: 'Lire tous les soldes des utilisateurs et l\'historique des transactions',
+      category: 'Finance',
+    },
+    users_dbalance_dwrite: {
+      label: 'Ajouter ou soustraire tout solde utilisateur',
+      category: 'Finance',
+    },
+    users_dquotas_dread: {
+      label: 'Lire tous les quotas de plate-forme utilisateur',
+      category: 'Utilisateurs',
+    },
+    users_dquotas_dwrite: {
+      label: 'Modifier et réinitialiser tous les quotas de la plateforme utilisateur',
+      category: 'Utilisateurs',
+    },
+    groups_dread: {
+      label: 'Lire toutes les configurations de groupe',
+      category: 'Groupes',
+    },
+    usage_dread: {
+      label: 'Lire les détails d\'utilisation à l\'échelle du site et l\'utilisation des utilisateurs',
+      category: 'Rapports',
+    },
+    payment_dread: {
+      label: 'Lire tous les ordres de paiement et rapports',
+      category: 'Finance',
+    },
+    payment_dcancel: {
+      label: 'Annuler les ordres de paiement',
+      category: 'Finance',
+    },
+    payment_dfulfill: {
+      label: 'Réessayer d\'exécuter l\'ordre de paiement',
+      category: 'Finance',
+    },
+    payment_drefund: {
+      label: 'Émettre des remboursements et confirmer les résultats du remboursement',
+      category: 'Finance',
+    },
+    payment_dplans_dread: {
+      label: 'Lire tous les plans de paiement',
+      category: 'Finance',
+    },
+    payment_dplans_dwrite: {
+      label: 'Créer, modifier et supprimer des plans de paiement',
+      category: 'Finance',
+    },
+    subscriptions_dread: {
+      label: 'Lire tous les enregistrements d\'abonnement',
+      category: 'Abonnements',
+    },
+    subscriptions_dassign: {
+      label: 'Attribuer des abonnements à n’importe quel utilisateur',
+      category: 'Abonnements',
+    },
+    subscriptions_dextend: {
+      label: 'Prolonger l\'expiration de l\'abonnement',
+      category: 'Abonnements',
+    },
+    subscriptions_drevoke: {
+      label: 'Révoquer les abonnements',
+      category: 'Abonnements',
+    },
+    subscriptions_drestore: {
+      label: 'Restaurer les abonnements',
+      category: 'Abonnements',
+    },
+    subscriptions_dreset: {
+      label: 'Réinitialiser le quota d\'abonnement',
+      category: 'Abonnements',
+    },
+    announcements_dread: {
+      label: 'Lisez toutes les annonces et les accusés de lecture',
+      category: 'Contenu',
+    },
+    announcements_dwrite: {
+      label: 'Créer, publier et modifier des annonces',
+      category: 'Contenu',
+    },
+    announcements_ddelete: {
+      label: 'Supprimer les annonces',
+      category: 'Contenu',
+    },
+    promo_dread: {
+      label: 'Lire les codes promotionnels et les enregistrements d\'utilisation',
+      category: 'Finance',
+    },
+    promo_dwrite: {
+      label: 'Créer et modifier les avantages du code promotionnel',
+      category: 'Finance',
+    },
+    promo_ddelete: {
+      label: 'Supprimer les codes promotionnels',
+      category: 'Finance',
+    },
+    ops_dread: {
+      label: 'Lire les mesures opérationnelles à l\'échelle du site',
+      category: 'Surveillance',
+    },
+    ops_derrors_dread: {
+      label: 'Lire les détails de l\'erreur de demande à l\'échelle du site (sensible)',
+      category: 'Surveillance',
+    },
+    ops_derrors_dresolve: {
+      label: 'Marquer l\'état de résolution des erreurs de demande',
+      category: 'Surveillance',
+    },
+    ops_dalerts_dread: {
+      label: 'Lire les règles et événements d\'alerte à l\'échelle du site',
+      category: 'Surveillance',
+    },
+    ops_dalerts_dwrite: {
+      label: 'Modifier les règles d\'alerte, le statut et les silences',
+      category: 'Surveillance',
+    },
+    system_dread: {
+      label: 'Lire les versions actuelles et disponibles du système',
+      category: 'Système',
+    },
+  },
+  listSeparator: ', ',
+}

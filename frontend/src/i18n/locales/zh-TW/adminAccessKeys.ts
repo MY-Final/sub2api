@@ -1,0 +1,323 @@
+export default {
+  title: '管理員存取金鑰',
+  authorizationHint: '按操作和資源範圍授權；未勾選操作不生效。',
+  sharedAccountWarning: '共用帳戶操作會影響所有關聯分組；全站權限不受分組限制。',
+  secretWarning: '完整密鑰僅展示本次，請立即複製儲存。關閉後無法再次查看。',
+  copySecret: '複製密鑰',
+  dismissSecret: '已儲存，關閉展示',
+  create: '建立管理密鑰',
+  refresh: '重新整理',
+  loading: '正在載入金鑰及權限目錄…',
+  noDescription: '無備註',
+  never: '永不',
+  neverUsed: '從未使用',
+  summaryLabel: '授權摘要',
+  editPermissions: '編輯權限',
+  disable: '停用',
+  enable: '啟用',
+  rotate: '輪換',
+  revoke: '永久撤銷',
+  deleteRecord: '刪除記錄',
+  editTitle: '編輯密鑰',
+  createTitle: '建立密鑰',
+  name: '名稱',
+  description: '說明資訊',
+  expiration: '有效期限（本地時間，留空永不過期）',
+  allowedIps: '允許的 IP / CIDR（每行一個，留空不限制）',
+  enabled: '啟用金鑰',
+  allGroups: '所有分組（包括未來分組）',
+  groups: '分組（可多選）',
+  includeUngrouped: '包含未分組帳戶',
+  accountTypes: '帳戶類型（僅限制帳戶操作，未選表示無帳戶權限）',
+  platforms: '平台（可多選，未選表示不限平台）',
+  accountOperations: '允許的帳戶操作',
+  groupOperations: '允許的分組運算（受上方分組與平台限制）',
+  modelAllowlistHint: '分組模型白名單會限制分組可呼叫的模型。',
+  removeRule: '刪除規則',
+  addRule: '新增資源規則',
+  globalPermissions: '全站權限（預設全部關閉）',
+  processing: '處理中…',
+  save: '儲存密鑰',
+  cancel: '取消',
+  other: '其他',
+  allGroupsSummary: '所有分組（含未來分組）',
+  noGroups: '無分組',
+  ungroupedSummary: '，含未分組',
+  noAccountTypes: '未選擇類型（無帳戶權限）',
+  anyPlatform: '不限平台',
+  operationFailed: '操作失敗，請重試',
+  nameRequired: '請輸入密鑰名稱',
+  expirationInvalid: '請輸入有效的到期時間',
+  saved: '密鑰已儲存',
+  statusUpdated: '金鑰狀態已更新',
+  rotated: '密鑰已輪換',
+  revoked: '密鑰已永久撤銷',
+  removed: '密鑰已從清單移除，歷史操作記錄仍會繼續保留',
+  copied: '密鑰已複製',
+  copyFailed: '複製失敗，請手動複製密鑰',
+  statusRevoked: '已撤銷',
+  statusDisabled: '已停用',
+  statusExpired: '已過期',
+  statusEnabled: '已啟用',
+  summary: '全站權限：{globals} 項 · 資源規則：{rules} 條',
+  ruleLine: '規則 {index}：{summary}',
+  expires: '到期：{value}',
+  lastUsed: '最近使用：{value}',
+  ruleLegend: '帳戶與分組資源規則 {index}',
+  groupFallback: '分組 #{id}',
+  ruleSummary: '{groups}；帳戶類型：{types}（僅限制帳戶操作）；平台：{platforms}；操作：{count} 項',
+  rotateConfirm: '輪換“{name}”將立即使原始密鑰失效，是否繼續？',
+  revokeConfirm: '永久撤銷「{name}」後無法恢復，是否繼續？',
+  deleteConfirm: '確定刪除「{name}」的密鑰記錄？刪除只是從清單移除，歷史操作記錄仍會繼續保留。',
+  legacy: '舊版全權密鑰相容區（建議遷移到受限密鑰）',
+  fullAccessLabel: '全權存取（相容舊版管理員 Key）',
+  fullAccessWarning: '開啟後，此金鑰可存取全部管理資源、讀取敏感資料並修改帳戶和財務配置；未來新增的管理介面也將允許存取。分組、平台、帳戶類型和操作規則不再限制此金鑰。僅限管理員登入會話及二次驗證的介面仍遵循原要求。',
+  rulesSuspended: '資源規則已暫停，關閉全權存取後恢復；有效期限、IP 限制、限流和稽核繼續生效。',
+  fullAccessConfirmTitle: '確認開啟全權訪問',
+  fullAccessPhrase: '開啟全權訪問',
+  fullAccessPhraseHint: '請輸入“{phrase}”以確認：',
+  unknownPermission: '未知權限（{id}）',
+  permissions: {
+    accounts_didentity_dread: {
+      label: '讀取帳戶信箱、套餐及建立時間（不含令牌）',
+      category: '帳戶',
+    },
+    accounts_dusage_dread: {
+      label: '讀取及主動刷新授權帳戶額度與快照',
+      category: '帳戶',
+    },
+    accounts_dstats_dread: {
+      label: '讀取帳戶用量與費用統計',
+      category: '帳戶',
+    },
+    openai_dquota_dread: {
+      label: '查詢 OpenAI 上游額度與重置次數',
+      category: 'OpenAI',
+    },
+    openai_dquota_dreset: {
+      label: '消耗 OpenAI 重置次數恢復額度',
+      category: 'OpenAI',
+    },
+    openai_dreferrals_dread: {
+      label: '查詢 OpenAI 邀請資格與次數',
+      category: 'OpenAI',
+    },
+    openai_dreferrals_dinvite: {
+      label: '發送 OpenAI 邀請郵件',
+      category: 'OpenAI',
+    },
+    accounts_doptions_dwrite: {
+      label: '寫入 OpenAI OAuth 身分與連線選項',
+      category: '帳戶',
+    },
+    accounts_drate_dwrite: {
+      label: '設定帳戶計費倍率',
+      category: '帳戶',
+    },
+    groups_dlist_dread: {
+      label: '讀取所選分組基本資訊（名稱、平台、狀態）',
+      category: '分組',
+    },
+    groups_dcapacity_dread: {
+      label: '讀取所選分組容量（整個分組，不按帳戶類型過濾）',
+      category: '分組',
+    },
+    openai_dtokens_drefresh: {
+      label: '刷新呼叫方提供的 OpenAI 令牌（返回令牌，可使用所選代理）',
+      category: 'OAuth',
+    },
+    accounts_dread: {
+      label: '查看帳戶（脫敏）',
+      category: '帳戶',
+    },
+    accounts_dcreate: {
+      label: '建立帳戶',
+      category: '帳戶',
+    },
+    accounts_dupdate: {
+      label: '編輯名稱與備註',
+      category: '帳戶',
+    },
+    accounts_dcredentials: {
+      label: '寫入憑證（不包含讀取）',
+      category: '帳戶',
+    },
+    accounts_dmodels_dwrite: {
+      label: '編輯帳戶白名單模型 ID 與映射',
+      category: '帳戶',
+    },
+    accounts_dnetwork: {
+      label: '修改存取位址、代理與連線選項',
+      category: '帳戶',
+    },
+    accounts_dstatus: {
+      label: '啟用、停用與調度開關',
+      category: '帳戶',
+    },
+    accounts_dschedule: {
+      label: '修改並發、優先順序與有效期限',
+      category: '帳戶',
+    },
+    accounts_drefresh: {
+      label: '刷新 OAuth 憑證',
+      category: '帳戶',
+    },
+    accounts_drecover: {
+      label: '清除帳戶錯誤與限流狀態',
+      category: '帳戶',
+    },
+    accounts_ddelete: {
+      label: '刪除帳戶（影響共享分組）',
+      category: '帳戶',
+    },
+    accounts_dgroups: {
+      label: '調整授權分組關聯',
+      category: '帳戶',
+    },
+    groups_dmodels_dread: {
+      label: '讀取所選分組模型白名單與候選 ID',
+      category: '分組模型',
+    },
+    groups_dmodels_dwrite: {
+      label: '編輯所選分組模型白名單（影響整個分組）',
+      category: '分組模型',
+    },
+    proxies_dread: {
+      label: '讀取代理 IP 候選（分頁，不含認證憑證）',
+      category: '代理商',
+    },
+    models_ddefaults_dread: {
+      label: '讀取預設白名單模型 ID（含預設對映）',
+      category: '模型',
+    },
+    dashboard_dread: {
+      label: '讀取全站經營報表',
+      category: '報表',
+    },
+    users_dread: {
+      label: '讀取全站使用者資料（含聯絡資訊）',
+      category: '使用者',
+    },
+    users_dbalance_dread: {
+      label: '讀取全站用戶餘額及流水',
+      category: '金融',
+    },
+    users_dbalance_dwrite: {
+      label: '增減任何用戶餘額',
+      category: '金融',
+    },
+    users_dquotas_dread: {
+      label: '讀取全站用戶平台額度',
+      category: '使用者',
+    },
+    users_dquotas_dwrite: {
+      label: '修改與重置全站用戶平台額度',
+      category: '使用者',
+    },
+    groups_dread: {
+      label: '讀取所有分組配置',
+      category: '分組',
+    },
+    usage_dread: {
+      label: '讀取全站用量明細及用戶用量',
+      category: '報表',
+    },
+    payment_dread: {
+      label: '讀取全站支付訂單與報表',
+      category: '金融',
+    },
+    payment_dcancel: {
+      label: '取消支付訂單',
+      category: '金融',
+    },
+    payment_dfulfill: {
+      label: '重新履約支付訂單',
+      category: '金融',
+    },
+    payment_drefund: {
+      label: '發起退款及確認退款結果',
+      category: '金融',
+    },
+    payment_dplans_dread: {
+      label: '讀取全部支付套餐',
+      category: '金融',
+    },
+    payment_dplans_dwrite: {
+      label: '建立、修改和刪除付款套餐',
+      category: '金融',
+    },
+    subscriptions_dread: {
+      label: '讀取全站訂閱記錄',
+      category: '訂閱',
+    },
+    subscriptions_dassign: {
+      label: '分配全站用戶訂閱',
+      category: '訂閱',
+    },
+    subscriptions_dextend: {
+      label: '延長訂閱有效期限',
+      category: '訂閱',
+    },
+    subscriptions_drevoke: {
+      label: '撤銷訂閱',
+      category: '訂閱',
+    },
+    subscriptions_drestore: {
+      label: '恢復訂閱',
+      category: '訂閱',
+    },
+    subscriptions_dreset: {
+      label: '重置訂閱額度',
+      category: '訂閱',
+    },
+    announcements_dread: {
+      label: '讀取所有公告與閱讀記錄',
+      category: '內容',
+    },
+    announcements_dwrite: {
+      label: '創建、發布與修改公告',
+      category: '內容',
+    },
+    announcements_ddelete: {
+      label: '刪除公告',
+      category: '內容',
+    },
+    promo_dread: {
+      label: '讀取優惠碼及使用記錄',
+      category: '金融',
+    },
+    promo_dwrite: {
+      label: '創建與修改優惠碼權益',
+      category: '金融',
+    },
+    promo_ddelete: {
+      label: '刪除優惠碼',
+      category: '金融',
+    },
+    ops_dread: {
+      label: '讀取全站維運指標',
+      category: '監控',
+    },
+    ops_derrors_dread: {
+      label: '讀取全站請求錯誤詳情（敏感）',
+      category: '監控',
+    },
+    ops_derrors_dresolve: {
+      label: '標記請求錯誤處理狀態',
+      category: '監控',
+    },
+    ops_dalerts_dread: {
+      label: '讀取全站警報規則與事件',
+      category: '監控',
+    },
+    ops_dalerts_dwrite: {
+      label: '修改告警規則、狀態與靜默',
+      category: '監控',
+    },
+    system_dread: {
+      label: '讀取系統版本與可更新版本',
+      category: '系統',
+    },
+  },
+  listSeparator: '、',
+}

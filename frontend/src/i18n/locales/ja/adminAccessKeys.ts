@@ -1,0 +1,323 @@
+export default {
+  title: '管理者アクセスキー',
+  authorizationHint: 'リソース スコープ内で操作を許可します。選択されていない操作は拒否されます。',
+  sharedAccountWarning: '共有アカウントの変更は、関連するすべてのグループに影響します。グローバル権限は、グループのスコープとは独立して適用されます。',
+  secretWarning: 'フルキーは 1 回だけ表示されます。閉じる前にコピーして保存します。',
+  copySecret: 'キーをコピーする',
+  dismissSecret: '保存しました、閉じます',
+  create: '管理者キーの作成',
+  refresh: '更新',
+  loading: 'キーと権限をロードしています…',
+  noDescription: '説明なし',
+  never: 'しない',
+  neverUsed: '未使用',
+  summaryLabel: '認可の概要',
+  editPermissions: '権限の編集',
+  disable: '無効にする',
+  enable: '有効にする',
+  rotate: '回転',
+  revoke: '永久に取り消す',
+  deleteRecord: 'レコードの削除',
+  editTitle: '編集キー',
+  createTitle: 'キーの作成',
+  name: '名称',
+  description: '説明',
+  expiration: '有効期限 (現地時間。有効期限を設けない場合は空のままにします)',
+  allowedIps: '許可される IP / CIDR (1 行に 1 つ、空の場合は任意の IP が許可されます)',
+  enabled: '有効化キー',
+  allGroups: '今後のグループを含むすべてのグループ',
+  groups: 'グループ (複数選択)',
+  includeUngrouped: 'グループ化されていないアカウントを含める',
+  accountTypes: 'アカウントの種類 (アカウント操作のみ。なしはアカウント アクセスがないことを意味します)',
+  platforms: 'プラットフォーム (複数選択、空の場合はすべてが許可されます)',
+  accountOperations: '許可されたアカウント操作',
+  groupOperations: '許可されるグループ操作 (上記のグループおよびプラットフォームによって制限されます)',
+  modelAllowlistHint: 'グループ モデル許可リストは、グループが使用できるモデルを制限します。',
+  removeRule: 'ルールの削除',
+  addRule: 'リソースルールの追加',
+  globalPermissions: 'グローバル権限 (デフォルトではすべて無効)',
+  processing: '処理…',
+  save: 'キーを保存',
+  cancel: 'キャンセル',
+  other: 'その他',
+  allGroupsSummary: '今後のグループを含むすべてのグループ',
+  noGroups: 'グループなし',
+  ungroupedSummary: '、グループ化されていないアカウントを含む',
+  noAccountTypes: 'アカウント タイプが選択されていません (アカウント アクセス権がありません)',
+  anyPlatform: 'あらゆるプラットフォーム',
+  operationFailed: '操作が失敗しました。再試行してください。',
+  nameRequired: 'キー名を入力してください',
+  expirationInvalid: '有効な有効期限を入力してください',
+  saved: 'キーが保存されました',
+  statusUpdated: 'キーステータスが更新されました',
+  rotated: 'キーが回転されました',
+  revoked: 'キーが永久に取り消されました',
+  removed: 'キーがリストから削除されました。過去の操作記録は保持されます。',
+  copied: 'キーがコピーされました',
+  copyFailed: 'コピーに失敗しました。キーを手動でコピーしてください。',
+  statusRevoked: '取り消されました',
+  statusDisabled: '無効',
+  statusExpired: '有効期限切れ',
+  statusEnabled: '有効',
+  summary: 'グローバル権限: {globals} · リソース ルール: {rules}',
+  ruleLine: 'ルール {index}: {summary}',
+  expires: '有効期限: {value}',
+  lastUsed: '最後に使用した場所: {value}',
+  ruleLegend: 'アカウントとグループのリソース ルール {index}',
+  groupFallback: 'グループ番号{id}',
+  ruleSummary: '{groups};アカウントの種類: {types} (アカウント操作のみ)。プラットフォーム: {platforms};操作: {count}',
+  rotateConfirm: '「{name}」を回転すると、現在のキーが即座に無効になります。続く？',
+  revokeConfirm: '「{name}」を完全に取り消すと、元に戻すことはできません。続く？',
+  deleteConfirm: 'キーレコード「{name}」を削除しますか?これにより、リストからのみ削除されます。過去の操作記録は保持されます。',
+  legacy: '従来のフルアクセス キー (スコープ付きキーへの移行を推奨)',
+  fullAccessLabel: 'フルアクセス (従来の管理者キーの互換性)',
+  fullAccessWarning: 'このキーは、すべての管理リソースにアクセスし、機密データを読み取り、将来の管理エンドポイントを含むアカウントおよび財務設定を変更できます。グループ、プラットフォーム、アカウント タイプ、および操作ルールによってこのキーが制限されなくなりました。管理者のブラウザ セッションまたはステップアップ検証を必要とするエンドポイントでは、これらの要件が維持されます。',
+  rulesSuspended: 'リソース ルールは一時停止され、フル アクセスが無効になると再開されます。有効期限、IP 制限、レート制限、監査はアクティブなままです。',
+  fullAccessConfirmTitle: 'フルアクセスを確認する',
+  fullAccessPhrase: 'フルアクセスを有効にする',
+  fullAccessPhraseHint: '「{phrase}」と入力して確認します。',
+  unknownPermission: '不明な権限 ({id})',
+  permissions: {
+    accounts_didentity_dread: {
+      label: 'アカウントの電子メール、計画、作成時刻を読み取ります (トークンなし)',
+      category: 'アカウント',
+    },
+    accounts_dusage_dread: {
+      label: '承認されたアカウントのクォータとスナップショットの読み取りと更新',
+      category: 'アカウント',
+    },
+    accounts_dstats_dread: {
+      label: 'アカウントの使用状況とコストの統計を読む',
+      category: 'アカウント',
+    },
+    openai_dquota_dread: {
+      label: 'OpenAI のアップストリーム割り当てと残りのリセットを読み取ります',
+      category: 'OpenAI',
+    },
+    openai_dquota_dreset: {
+      label: 'OpenAI リセットを使用して割り当てを復元します',
+      category: 'OpenAI',
+    },
+    openai_dreferrals_dread: {
+      label: 'OpenAI の紹介資格と残りの招待状を読む',
+      category: 'OpenAI',
+    },
+    openai_dreferrals_dinvite: {
+      label: 'OpenAI の招待メールを送信する',
+      category: 'OpenAI',
+    },
+    accounts_doptions_dwrite: {
+      label: 'OpenAI OAuth の ID と接続のオプションを記述する',
+      category: 'アカウント',
+    },
+    accounts_drate_dwrite: {
+      label: 'アカウントの請求倍率を設定する',
+      category: 'アカウント',
+    },
+    groups_dlist_dread: {
+      label: '選択したグループの詳細 (名前、プラットフォーム、ステータス) を読み取ります。',
+      category: 'グループ',
+    },
+    groups_dcapacity_dread: {
+      label: '選択したグループ容量の読み取り (アカウントの種類に関係なく、グループ全体)',
+      category: 'グループ',
+    },
+    openai_dtokens_drefresh: {
+      label: '呼び出し元が提供した OpenAI トークンを更新します (トークンを返します。選択されたプロキシは許可されます)',
+      category: 'OAuth',
+    },
+    accounts_dread: {
+      label: 'アカウントを読む (編集済み)',
+      category: 'アカウント',
+    },
+    accounts_dcreate: {
+      label: 'アカウントの作成',
+      category: 'アカウント',
+    },
+    accounts_dupdate: {
+      label: 'アカウント名とメモを編集する',
+      category: 'アカウント',
+    },
+    accounts_dcredentials: {
+      label: '書き込み資格情報 (読み取りアクセスなし)',
+      category: 'アカウント',
+    },
+    accounts_dmodels_dwrite: {
+      label: 'アカウントモデルのホワイトリストIDとマッピングを編集する',
+      category: 'アカウント',
+    },
+    accounts_dnetwork: {
+      label: 'エンドポイント、プロキシ、接続オプションを変更する',
+      category: 'アカウント',
+    },
+    accounts_dstatus: {
+      label: 'アカウントのスケジュールの有効化、無効化、切り替え',
+      category: 'アカウント',
+    },
+    accounts_dschedule: {
+      label: '同時実行性、優先度、有効期限を変更する',
+      category: 'アカウント',
+    },
+    accounts_drefresh: {
+      label: 'OAuth 認証情報を更新します',
+      category: 'アカウント',
+    },
+    accounts_drecover: {
+      label: 'アカウントエラーとレート制限状態をクリアする',
+      category: 'アカウント',
+    },
+    accounts_ddelete: {
+      label: 'アカウントの削除 (共有グループに影響します)',
+      category: 'アカウント',
+    },
+    accounts_dgroups: {
+      label: '許可されたグループの関連付けを変更する',
+      category: 'アカウント',
+    },
+    groups_dmodels_dread: {
+      label: '選択したグループ モデルのホワイトリストと候補者 ID を読み取ります',
+      category: 'グループモデル',
+    },
+    groups_dmodels_dwrite: {
+      label: '選択したグループ モデルのホワイトリストを編集します (グループ全体に影響します)',
+      category: 'グループモデル',
+    },
+    proxies_dread: {
+      label: 'プロキシ IP 候補の読み取り (ページ分割、認証情報なし)',
+      category: 'プロキシ',
+    },
+    models_ddefaults_dread: {
+      label: 'デフォルトのモデル許可リスト ID とマッピングを読み取る',
+      category: 'モデル',
+    },
+    dashboard_dread: {
+      label: 'サイト全体のビジネスレポートを読む',
+      category: 'レポート',
+    },
+    users_dread: {
+      label: 'すべてのユーザー プロフィールを読む (連絡先の詳細を含む)',
+      category: 'ユーザー',
+    },
+    users_dbalance_dread: {
+      label: 'すべてのユーザー残高と取引履歴を読み取る',
+      category: '金融',
+    },
+    users_dbalance_dwrite: {
+      label: 'ユーザー残高を加算または減算する',
+      category: '金融',
+    },
+    users_dquotas_dread: {
+      label: 'すべてのユーザー プラットフォーム クォータを読み取る',
+      category: 'ユーザー',
+    },
+    users_dquotas_dwrite: {
+      label: 'すべてのユーザー プラットフォーム クォータを変更およびリセットする',
+      category: 'ユーザー',
+    },
+    groups_dread: {
+      label: 'すべてのグループ構成を読み取る',
+      category: 'グループ',
+    },
+    usage_dread: {
+      label: 'サイト全体の使用状況の詳細とユーザーの使用状況を読む',
+      category: 'レポート',
+    },
+    payment_dread: {
+      label: 'すべての支払い命令とレポートを読む',
+      category: '金融',
+    },
+    payment_dcancel: {
+      label: '支払い注文をキャンセルする',
+      category: '金融',
+    },
+    payment_dfulfill: {
+      label: '支払い注文の履行を再試行します',
+      category: '金融',
+    },
+    payment_drefund: {
+      label: '返金の発行と返金結果の確認',
+      category: '金融',
+    },
+    payment_dplans_dread: {
+      label: 'すべての支払いプランを読む',
+      category: '金融',
+    },
+    payment_dplans_dwrite: {
+      label: '支払いプランの作成、編集、削除',
+      category: '金融',
+    },
+    subscriptions_dread: {
+      label: 'すべての購読記録を読む',
+      category: 'サブスクリプション',
+    },
+    subscriptions_dassign: {
+      label: '任意のユーザーにサブスクリプションを割り当てる',
+      category: 'サブスクリプション',
+    },
+    subscriptions_dextend: {
+      label: 'サブスクリプションの有効期限を延長する',
+      category: 'サブスクリプション',
+    },
+    subscriptions_drevoke: {
+      label: 'サブスクリプションを取り消す',
+      category: 'サブスクリプション',
+    },
+    subscriptions_drestore: {
+      label: 'サブスクリプションを復元する',
+      category: 'サブスクリプション',
+    },
+    subscriptions_dreset: {
+      label: 'サブスクリプションのクォータをリセット',
+      category: 'サブスクリプション',
+    },
+    announcements_dread: {
+      label: 'すべてのお知らせを読み、レシートを読む',
+      category: 'コンテンツ',
+    },
+    announcements_dwrite: {
+      label: 'お知らせの作成、公開、編集',
+      category: 'コンテンツ',
+    },
+    announcements_ddelete: {
+      label: 'お知らせの削除',
+      category: 'コンテンツ',
+    },
+    promo_dread: {
+      label: 'プロモーション コードと使用記録を読む',
+      category: '金融',
+    },
+    promo_dwrite: {
+      label: 'プロモーション コード特典の作成と編集',
+      category: '金融',
+    },
+    promo_ddelete: {
+      label: 'プロモーション コードを削除する',
+      category: '金融',
+    },
+    ops_dread: {
+      label: 'サイト全体の運用指標を読み取る',
+      category: '監視',
+    },
+    ops_derrors_dread: {
+      label: 'サイト全体のリクエスト エラーの詳細を読み取る (機密)',
+      category: '監視',
+    },
+    ops_derrors_dresolve: {
+      label: 'リクエストのエラー解決ステータスをマークする',
+      category: '監視',
+    },
+    ops_dalerts_dread: {
+      label: 'サイト全体のアラート ルールとイベントを読む',
+      category: '監視',
+    },
+    ops_dalerts_dwrite: {
+      label: 'アラート ルール、ステータス、サイレンスを変更する',
+      category: '監視',
+    },
+    system_dread: {
+      label: '現在および利用可能なシステム バージョンを読む',
+      category: 'システム',
+    },
+  },
+  listSeparator: ', ',
+}

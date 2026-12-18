@@ -1,0 +1,323 @@
+export default {
+  title: 'Khóa truy cập của quản trị viên',
+  authorizationHint: 'Cấp hoạt động trong phạm vi tài nguyên. Các hoạt động không được chọn sẽ bị từ chối.',
+  sharedAccountWarning: 'Những thay đổi về tài khoản được chia sẻ sẽ ảnh hưởng đến mọi nhóm được liên kết. Quyền chung áp dụng độc lập với phạm vi nhóm.',
+  secretWarning: 'Khóa đầy đủ chỉ được hiển thị một lần. Sao chép và lưu nó trước khi đóng.',
+  copySecret: 'Sao chép khóa',
+  dismissSecret: 'Đã lưu, đóng',
+  create: 'Tạo khóa quản trị viên',
+  refresh: 'Làm mới',
+  loading: 'Đang tải khóa và quyền...',
+  noDescription: 'Không có mô tả',
+  never: 'Không bao giờ',
+  neverUsed: 'Chưa từng dùng',
+  summaryLabel: 'Tóm tắt ủy quyền',
+  editPermissions: 'Chỉnh sửa quyền',
+  disable: 'Vô hiệu hóa',
+  enable: 'Bật',
+  rotate: 'Quay',
+  revoke: 'Thu hồi vĩnh viễn',
+  deleteRecord: 'Xóa bản ghi',
+  editTitle: 'Chỉnh sửa phím',
+  createTitle: 'Tạo khóa',
+  name: 'Tên',
+  description: 'Mô tả',
+  expiration: 'Hết hạn (giờ địa phương; để trống nếu không hết hạn)',
+  allowedIps: 'IP / CIDR được phép (một IP trên mỗi dòng; trống cho phép mọi IP)',
+  enabled: 'Bật phím',
+  allGroups: 'Tất cả các nhóm, kể cả các nhóm tương lai',
+  groups: 'Nhóm (nhiều lựa chọn)',
+  includeUngrouped: 'Bao gồm các tài khoản chưa được nhóm',
+  accountTypes: 'Các loại tài khoản (chỉ hoạt động tài khoản; không có nghĩa là không có quyền truy cập tài khoản)',
+  platforms: 'Nền tảng (nhiều lựa chọn; trống cho phép tất cả)',
+  accountOperations: 'Hoạt động tài khoản được phép',
+  groupOperations: 'Hoạt động nhóm được phép (bị hạn chế bởi các nhóm và nền tảng ở trên)',
+  modelAllowlistHint: 'Danh sách cho phép mô hình nhóm hạn chế những mô hình mà nhóm có thể sử dụng.',
+  removeRule: 'Xóa quy tắc',
+  addRule: 'Thêm quy tắc tài nguyên',
+  globalPermissions: 'Quyền chung (tất cả bị tắt theo mặc định)',
+  processing: 'Xử lý…',
+  save: 'Lưu khóa',
+  cancel: 'Hủy bỏ',
+  other: 'Khác',
+  allGroupsSummary: 'Tất cả các nhóm, kể cả các nhóm tương lai',
+  noGroups: 'Không có nhóm',
+  ungroupedSummary: ', bao gồm các tài khoản đã được tách nhóm',
+  noAccountTypes: 'Không có loại tài khoản nào được chọn (không có quyền truy cập tài khoản)',
+  anyPlatform: 'Bất kỳ nền tảng nào',
+  operationFailed: 'Thao tác không thành công. Vui lòng thử lại.',
+  nameRequired: 'Nhập tên khóa',
+  expirationInvalid: 'Nhập ngày hết hạn hợp lệ',
+  saved: 'Đã lưu khóa',
+  statusUpdated: 'Đã cập nhật trạng thái khóa',
+  rotated: 'Đã xoay phím',
+  revoked: 'Khóa bị thu hồi vĩnh viễn',
+  removed: 'Khóa đã bị xóa khỏi danh sách. Hồ sơ hoạt động lịch sử được giữ lại.',
+  copied: 'Đã sao chép khóa',
+  copyFailed: 'Sao chép không thành công. Vui lòng sao chép chìa khóa theo cách thủ công.',
+  statusRevoked: 'Đã thu hồi',
+  statusDisabled: 'Đã tắt',
+  statusExpired: 'Hết hạn',
+  statusEnabled: 'Đã bật',
+  summary: 'Quyền toàn cầu: {globals} · Quy tắc tài nguyên: {rules}',
+  ruleLine: 'Quy tắc {index}: {summary}',
+  expires: 'Hết hạn: {value}',
+  lastUsed: 'Lần sử dụng gần đây nhất: {value}',
+  ruleLegend: 'Quy tắc tài nguyên nhóm và tài khoản {index}',
+  groupFallback: 'Nhóm #{id}',
+  ruleSummary: '{groups}; Loại tài khoản: {types} (chỉ hoạt động tài khoản); Nền tảng: {platforms}; Hoạt động: {count}',
+  rotateConfirm: 'Việc xoay “{name}” ngay lập tức làm mất hiệu lực khóa hiện tại của nó. Tiếp tục?',
+  revokeConfirm: 'Không thể hoàn tác việc thu hồi vĩnh viễn “{name}”. Tiếp tục?',
+  deleteConfirm: 'Xóa bản ghi khóa “{name}”? Điều này chỉ loại bỏ nó khỏi danh sách. Hồ sơ hoạt động lịch sử được giữ lại.',
+  legacy: 'Khóa toàn quyền truy cập cũ (nên di chuyển sang các khóa có phạm vi)',
+  fullAccessLabel: 'Toàn quyền truy cập (khả năng tương thích khóa quản trị viên cũ)',
+  fullAccessWarning: 'Khóa này có thể truy cập tất cả các tài nguyên quản trị, đọc dữ liệu nhạy cảm cũng như thay đổi cài đặt tài khoản và tài chính, bao gồm cả các điểm cuối quản trị trong tương lai. Nhóm, nền tảng, loại tài khoản và quy tắc hoạt động không còn hạn chế khóa này nữa. Các điểm cuối yêu cầu phiên trình duyệt của quản trị viên hoặc xác minh từng bước sẽ giữ nguyên các yêu cầu đó.',
+  rulesSuspended: 'Quy tắc tài nguyên bị tạm dừng và tiếp tục lại khi quyền truy cập đầy đủ bị vô hiệu hóa. Hết hạn, IP hạn chế, giới hạn tỷ lệ và kiểm tra vẫn hoạt động.',
+  fullAccessConfirmTitle: 'Xác nhận quyền truy cập đầy đủ',
+  fullAccessPhrase: 'KÍCH HOẠT TRUY CẬP ĐẦY ĐỦ',
+  fullAccessPhraseHint: 'Nhập “{phrase}” để xác nhận:',
+  unknownPermission: 'Quyền không xác định ({id})',
+  permissions: {
+    accounts_didentity_dread: {
+      label: 'Đọc email tài khoản, kế hoạch và thời gian tạo (không có mã thông báo)',
+      category: 'Tài khoản',
+    },
+    accounts_dusage_dread: {
+      label: 'Đọc và làm mới hạn ngạch tài khoản được ủy quyền và ảnh chụp nhanh',
+      category: 'Tài khoản',
+    },
+    accounts_dstats_dread: {
+      label: 'Đọc thống kê sử dụng tài khoản và chi phí',
+      category: 'Tài khoản',
+    },
+    openai_dquota_dread: {
+      label: 'Đọc hạn ngạch ngược dòng OpenAI và số lần đặt lại còn lại',
+      category: 'OpenAI',
+    },
+    openai_dquota_dreset: {
+      label: 'Sử dụng đặt lại OpenAI để khôi phục hạn ngạch',
+      category: 'OpenAI',
+    },
+    openai_dreferrals_dread: {
+      label: 'Đọc OpenAI khả năng đủ điều kiện giới thiệu và các lời mời còn lại',
+      category: 'OpenAI',
+    },
+    openai_dreferrals_dinvite: {
+      label: 'Gửi OpenAI email mời',
+      category: 'OpenAI',
+    },
+    accounts_doptions_dwrite: {
+      label: 'Viết OpenAI OAuth tùy chọn nhận dạng và kết nối',
+      category: 'Tài khoản',
+    },
+    accounts_drate_dwrite: {
+      label: 'Đặt hệ số thanh toán của tài khoản',
+      category: 'Tài khoản',
+    },
+    groups_dlist_dread: {
+      label: 'Đọc chi tiết nhóm đã chọn (tên, nền tảng và trạng thái)',
+      category: 'Nhóm',
+    },
+    groups_dcapacity_dread: {
+      label: 'Đọc dung lượng nhóm đã chọn (toàn bộ nhóm, bất kể loại tài khoản)',
+      category: 'Nhóm',
+    },
+    openai_dtokens_drefresh: {
+      label: 'Làm mới mã thông báo OpenAI do người gọi cung cấp (trả về mã thông báo; cho phép proxy đã chọn)',
+      category: 'OAuth',
+    },
+    accounts_dread: {
+      label: 'Đọc tài khoản (đã được chỉnh sửa lại)',
+      category: 'Tài khoản',
+    },
+    accounts_dcreate: {
+      label: 'Tạo tài khoản',
+      category: 'Tài khoản',
+    },
+    accounts_dupdate: {
+      label: 'Chỉnh sửa tên tài khoản và ghi chú',
+      category: 'Tài khoản',
+    },
+    accounts_dcredentials: {
+      label: 'Viết thông tin xác thực (không có quyền truy cập đọc)',
+      category: 'Tài khoản',
+    },
+    accounts_dmodels_dwrite: {
+      label: 'Chỉnh sửa mã và mối liên kết trong danh sách cho phép của mô hình tài khoản',
+      category: 'Tài khoản',
+    },
+    accounts_dnetwork: {
+      label: 'Thay đổi điểm cuối, proxy và tùy chọn kết nối',
+      category: 'Tài khoản',
+    },
+    accounts_dstatus: {
+      label: 'Bật, tắt và chuyển đổi lập lịch tài khoản',
+      category: 'Tài khoản',
+    },
+    accounts_dschedule: {
+      label: 'Thay đổi đồng thời, mức độ ưu tiên và hết hạn',
+      category: 'Tài khoản',
+    },
+    accounts_drefresh: {
+      label: 'Làm mới thông tin xác thực OAuth',
+      category: 'Tài khoản',
+    },
+    accounts_drecover: {
+      label: 'Xóa lỗi tài khoản và trạng thái giới hạn tỷ lệ',
+      category: 'Tài khoản',
+    },
+    accounts_ddelete: {
+      label: 'Xóa tài khoản (ảnh hưởng đến nhóm chia sẻ)',
+      category: 'Tài khoản',
+    },
+    accounts_dgroups: {
+      label: 'Thay đổi liên kết nhóm được ủy quyền',
+      category: 'Tài khoản',
+    },
+    groups_dmodels_dread: {
+      label: 'Đọc danh sách cho phép của mô hình nhóm đã chọn và mã ứng viên',
+      category: 'Mô hình nhóm',
+    },
+    groups_dmodels_dwrite: {
+      label: 'Chỉnh sửa danh sách cho phép của mô hình nhóm đã chọn (ảnh hưởng đến toàn bộ nhóm)',
+      category: 'Mô hình nhóm',
+    },
+    proxies_dread: {
+      label: 'Đọc các ứng cử viên proxy IP (được phân trang, không có thông tin xác thực)',
+      category: 'Proxy',
+    },
+    models_ddefaults_dread: {
+      label: 'Đọc mã và mối liên kết trong danh sách cho phép của mô hình mặc định',
+      category: 'Mô hình',
+    },
+    dashboard_dread: {
+      label: 'Đọc báo cáo kinh doanh trên toàn trang web',
+      category: 'Báo cáo',
+    },
+    users_dread: {
+      label: 'Đọc tất cả hồ sơ người dùng (bao gồm chi tiết liên hệ)',
+      category: 'Người dùng',
+    },
+    users_dbalance_dread: {
+      label: 'Đọc tất cả số dư người dùng và lịch sử giao dịch',
+      category: 'Tài chính',
+    },
+    users_dbalance_dwrite: {
+      label: 'Cộng hoặc trừ bất kỳ số dư nào của người dùng',
+      category: 'Tài chính',
+    },
+    users_dquotas_dread: {
+      label: 'Đọc tất cả hạn ngạch nền tảng người dùng',
+      category: 'Người dùng',
+    },
+    users_dquotas_dwrite: {
+      label: 'Thay đổi và đặt lại tất cả hạn ngạch nền tảng người dùng',
+      category: 'Người dùng',
+    },
+    groups_dread: {
+      label: 'Đọc tất cả cấu hình nhóm',
+      category: 'Nhóm',
+    },
+    usage_dread: {
+      label: 'Đọc chi tiết sử dụng trên toàn trang web và cách sử dụng của người dùng',
+      category: 'Báo cáo',
+    },
+    payment_dread: {
+      label: 'Đọc tất cả các lệnh thanh toán và báo cáo',
+      category: 'Tài chính',
+    },
+    payment_dcancel: {
+      label: 'Hủy lệnh thanh toán',
+      category: 'Tài chính',
+    },
+    payment_dfulfill: {
+      label: 'Thử thực hiện lại lệnh thanh toán',
+      category: 'Tài chính',
+    },
+    payment_drefund: {
+      label: 'Hoàn tiền và xác nhận kết quả hoàn tiền',
+      category: 'Tài chính',
+    },
+    payment_dplans_dread: {
+      label: 'Đọc tất cả các gói thanh toán',
+      category: 'Tài chính',
+    },
+    payment_dplans_dwrite: {
+      label: 'Tạo, chỉnh sửa và xóa gói thanh toán',
+      category: 'Tài chính',
+    },
+    subscriptions_dread: {
+      label: 'Đọc tất cả hồ sơ đăng ký',
+      category: 'Đăng ký',
+    },
+    subscriptions_dassign: {
+      label: 'Chỉ định đăng ký cho bất kỳ người dùng nào',
+      category: 'Đăng ký',
+    },
+    subscriptions_dextend: {
+      label: 'Gia hạn thời hạn đăng ký',
+      category: 'Đăng ký',
+    },
+    subscriptions_drevoke: {
+      label: 'Thu hồi đăng ký',
+      category: 'Đăng ký',
+    },
+    subscriptions_drestore: {
+      label: 'Khôi phục đăng ký',
+      category: 'Đăng ký',
+    },
+    subscriptions_dreset: {
+      label: 'Đặt lại hạn mức gói đăng ký',
+      category: 'Đăng ký',
+    },
+    announcements_dread: {
+      label: 'Đọc tất cả các thông báo và đọc biên lai',
+      category: 'Nội dung',
+    },
+    announcements_dwrite: {
+      label: 'Tạo, xuất bản và chỉnh sửa thông báo',
+      category: 'Nội dung',
+    },
+    announcements_ddelete: {
+      label: 'Xóa thông báo',
+      category: 'Nội dung',
+    },
+    promo_dread: {
+      label: 'Đọc mã khuyến mãi và hồ sơ sử dụng',
+      category: 'Tài chính',
+    },
+    promo_dwrite: {
+      label: 'Tạo và chỉnh sửa lợi ích của mã khuyến mãi',
+      category: 'Tài chính',
+    },
+    promo_ddelete: {
+      label: 'Xóa mã khuyến mãi',
+      category: 'Tài chính',
+    },
+    ops_dread: {
+      label: 'Đọc số liệu hoạt động trên toàn trang web',
+      category: 'Giám sát',
+    },
+    ops_derrors_dread: {
+      label: 'Đọc chi tiết lỗi yêu cầu trên toàn trang web (nhạy cảm)',
+      category: 'Giám sát',
+    },
+    ops_derrors_dresolve: {
+      label: 'Đánh dấu trạng thái giải quyết lỗi yêu cầu',
+      category: 'Giám sát',
+    },
+    ops_dalerts_dread: {
+      label: 'Đọc các quy tắc và sự kiện cảnh báo trên toàn trang web',
+      category: 'Giám sát',
+    },
+    ops_dalerts_dwrite: {
+      label: 'Thay đổi quy tắc cảnh báo, trạng thái và khoảng lặng',
+      category: 'Giám sát',
+    },
+    system_dread: {
+      label: 'Đọc các phiên bản hệ thống hiện tại và có sẵn',
+      category: 'Hệ thống',
+    },
+  },
+  listSeparator: ', ',
+}
