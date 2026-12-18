@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+html.background-animations-paused *,
+html.background-animations-paused *::before,
+html.background-animations-paused *::after {
+  animation-play-state: paused !important;
+}
+
 @layer base {
   * {
     @apply border-gray-200 dark:border-dark-700;
