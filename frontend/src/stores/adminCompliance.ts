@@ -17,8 +17,9 @@ export const useAdminComplianceStore = defineStore('adminCompliance', () => {
   const required = computed(() => status.value?.required === true)
   const shouldShow = computed(() => required.value || forceVisible.value)
   const currentLocale = computed(() => getLocale())
+  const currentLanguage = computed(() => currentLocale.value.startsWith('zh') ? 'zh' : 'en')
   const expectedPhrase = computed(() => {
-    if (currentLocale.value === 'zh') {
+    if (currentLanguage.value === 'zh') {
       return status.value?.ack_phrase_zh || FALLBACK_ZH_PHRASE
     }
     return status.value?.ack_phrase_en || FALLBACK_EN_PHRASE
@@ -45,7 +46,7 @@ export const useAdminComplianceStore = defineStore('adminCompliance', () => {
     try {
       const nextStatus = await adminComplianceAPI.accept({
         phrase,
-        language: currentLocale.value
+        language: currentLanguage.value
       })
       if (version !== stateVersion) return nextStatus
       status.value = nextStatus
