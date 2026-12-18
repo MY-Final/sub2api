@@ -15,8 +15,8 @@ export default {
     getStarted: '立即开始',
     goToDashboard: '进入控制台',
     // 新增：面向用户的价值主张
-    heroSubtitle: '一个密钥，畅用多个 AI 模型',
-    heroDescription: '无需管理多个订阅账号，一站式接入 Claude、GPT、Gemini 等主流 AI 服务',
+    heroSubtitle: '一个 API，接入多种模型',
+    heroDescription: '统一管理密钥、调用记录和费用，随时切换适合你的模型。',
     tags: {
       subscriptionToApi: '订阅转 API',
       stickySession: '会话保持',
