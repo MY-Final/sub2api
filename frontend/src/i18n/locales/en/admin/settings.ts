@@ -5,6 +5,7 @@ export default {
       tabs: {
         general: 'General',
         agreement: 'Agreement',
+        affiliate: 'Referral rewards',
         features: 'Feature Switches',
         security: 'Security',
         users: 'Users',
@@ -13,6 +14,7 @@ export default {
         backup: 'Backup',
         payment: 'Payment',
         site: 'Site Customization',
+        customMenu: 'Custom menu',
       },
       features: {
         channelMonitor: {
@@ -109,6 +111,9 @@ export default {
           adminRechargeRebateHint: 'Disabled by default. When enabled, paid balance added through User Management > Deposit generates affiliate rebates. Setting a balance or withdrawing funds does not.',
           rebateRate: 'Global Rebate Rate',
           rebateRateHint: 'Default percentage given back to the inviter (0-100, e.g. 10 = 10%). The rebate base is the paid amount of recharge orders and balance redeem codes; bonus balance is excluded.',
+          minimumTransfer: 'Minimum withdrawal (USD)',
+          freezeDefault: 'Leave blank for the global hold period',
+          immediate: 'Immediate',
           freezeHours: 'Rebate Freeze Period (hours)',
           freezeHoursDesc: 'New rebates will be frozen for this period before becoming available for withdrawal. 0 = no freeze.',
           durationDays: 'Rebate Duration (days)',
@@ -760,11 +765,12 @@ export default {
         integrationDocHint: 'Covers endpoint specs, idempotency semantics, and code samples'
       },
       customMenu: {
+        empty: 'No custom pages yet',
         iconName: 'Icon',
         iconNameHint: 'Search by icon name or label. Leave empty to keep using the SVG icon.',
         externalEmbed: 'External Embed Page',
         externalEmbedHint: 'Mark this page as an external embed page for display in navigation and page views.',
-        maxItemsHint: '{current} of {max} custom pages configured. Adjust the limit in Site Settings.',
+        maxItemsHint: '{current} of {max} custom pages configured.',
         title: 'Custom Menu Pages',
         description: 'Add custom iframe pages to the sidebar navigation. Each page can be visible to regular users or administrators.',
         itemLabel: 'Menu Item #{n}',

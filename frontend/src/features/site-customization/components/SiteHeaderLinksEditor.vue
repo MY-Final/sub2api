@@ -29,7 +29,7 @@
         {{ loadError }}
       </div>
 
-      <template v-else>
+      <fieldset v-else :disabled="saving" class="min-w-0 space-y-4">
         <div
           v-if="errorMessage"
           class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-900/20 dark:text-red-300"
@@ -42,109 +42,12 @@
           {{ t('siteCustomization.headerLinks.empty') }}
         </p>
 
-        <div
-          v-for="(link, index) in links"
-          :key="link.id"
-          class="rounded-lg border border-gray-200 p-4 dark:border-dark-600"
-          :data-testid="`site-header-link-item-${index}`"
-        >
-          <div class="mb-3 flex items-center justify-between gap-3">
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">
-              {{ t('siteCustomization.headerLinks.itemLabel', { n: index + 1 }) }}
-            </span>
-            <div class="flex items-center gap-1">
-              <button
-                v-if="index > 0"
-                type="button"
-                class="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-dark-700"
-                :title="t('siteCustomization.headerLinks.moveUp')"
-                @click="moveLink(index, -1)"
-              >
-                <Icon name="arrowUp" size="sm" />
-              </button>
-              <button
-                v-if="index < links.length - 1"
-                type="button"
-                class="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-dark-700"
-                :title="t('siteCustomization.headerLinks.moveDown')"
-                @click="moveLink(index, 1)"
-              >
-                <Icon name="arrowDown" size="sm" />
-              </button>
-              <button
-                type="button"
-                class="rounded p-1 text-red-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20"
-                :title="t('siteCustomization.headerLinks.remove')"
-                :data-testid="`site-header-link-remove-${index}`"
-                @click="requestRemove(index)"
-              >
-                <Icon name="trash" size="sm" />
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
-                {{ t('siteCustomization.headerLinks.titleLabel') }}
-              </label>
-              <input
-                v-model="link.title"
-                type="text"
-                class="input text-sm"
-                :maxlength="SITE_HEADER_NAV_LINK_TITLE_MAX_LENGTH"
-                :placeholder="t('siteCustomization.headerLinks.titlePlaceholder')"
-                :data-testid="`site-header-link-title-${index}`"
-              />
-            </div>
-            <div>
-              <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
-                {{ t('siteCustomization.headerLinks.icon') }}
-              </label>
-              <SiteIconSelector v-model="link.icon" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
-                {{ t('siteCustomization.headerLinks.url') }}
-              </label>
-              <input
-                v-model="link.url"
-                type="text"
-                class="input font-mono text-sm"
-                :maxlength="SITE_HEADER_NAV_LINK_URL_MAX_LENGTH"
-                :placeholder="t('siteCustomization.headerLinks.urlPlaceholder')"
-                :data-testid="`site-header-link-url-${index}`"
-              />
-            </div>
-            <label class="flex items-center gap-3">
-              <Toggle
-                :model-value="link.open_in_new_tab"
-                @update:model-value="link.open_in_new_tab = $event"
-              />
-              <span class="text-sm text-gray-700 dark:text-dark-200">
-                {{ t('siteCustomization.headerLinks.openInNewTab') }}
-              </span>
-            </label>
-            <label class="flex items-center gap-3">
-              <Toggle
-                :model-value="link.public_visible"
-                @update:model-value="link.public_visible = $event"
-              />
-              <span class="text-sm text-gray-700 dark:text-dark-200">
-                {{ t('siteCustomization.headerLinks.publicVisible') }}
-              </span>
-            </label>
-            <label class="flex items-center gap-3 sm:col-span-2">
-              <Toggle
-                :model-value="link.enabled"
-                @update:model-value="link.enabled = $event"
-              />
-              <span class="text-sm text-gray-700 dark:text-dark-200">
-                {{ t('siteCustomization.headerLinks.enabled') }}
-              </span>
-            </label>
-          </div>
-        </div>
+        <SiteHeaderLinkList
+          v-model="links"
+          :saving="saving"
+          @reorder="reindexLinks"
+          @remove="pendingDeleteIndex = $event"
+        />
 
         <button
           type="button"
@@ -168,7 +71,7 @@
             {{ saving ? t('common.saving') : t('common.save') }}
           </button>
         </div>
-      </template>
+      </fieldset>
     </div>
 
     <ConfirmDialog
@@ -189,13 +92,10 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Icon from '@/components/icons/Icon.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
-import Toggle from '@/components/common/Toggle.vue'
-import SiteIconSelector from '@/features/site-customization/components/SiteIconSelector.vue'
+import SiteHeaderLinkList from './SiteHeaderLinkList.vue'
 import { getAdminHeaderLinks, saveAdminHeaderLinks } from '@/api/site'
 import {
   SITE_HEADER_NAV_LINK_MAX_ITEMS,
-  SITE_HEADER_NAV_LINK_TITLE_MAX_LENGTH,
-  SITE_HEADER_NAV_LINK_URL_MAX_LENGTH,
   type SiteHeaderNavLink,
 } from '@/types/site'
 import { validateHeaderNavLinks } from '@/features/site-customization/validation'
@@ -271,22 +171,6 @@ function addLink() {
     sort_order: links.value.length,
     enabled: true,
   })
-}
-
-function moveLink(index: number, direction: -1 | 1) {
-  const target = index + direction
-  if (target < 0 || target >= links.value.length) {
-    return
-  }
-  const list = links.value
-  const current = list[index]
-  list[index] = list[target]
-  list[target] = current
-  reindexLinks()
-}
-
-function requestRemove(index: number) {
-  pendingDeleteIndex.value = index
 }
 
 function confirmRemove() {

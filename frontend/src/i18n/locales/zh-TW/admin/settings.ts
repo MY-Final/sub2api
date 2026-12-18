@@ -5,6 +5,7 @@ export default {
     tabs: {
       general: '常規',
       agreement: '登入條款',
+      affiliate: '邀請返利',
       features: '功能開關',
       security: '安全',
       users: '使用者',
@@ -13,6 +14,7 @@ export default {
       backup: '資料備份',
       payment: '支付',
       site: '站點定制',
+      customMenu: '自訂選單',
     },
     features: {
       channelMonitor: {
@@ -60,10 +62,10 @@ export default {
       },
       modelPlaza: {
         title: '模型廣場',
-        description: '以分組為單位向訪客展示可用模式與價格的公開頁面。預設關閉。',
+        description: '按分組向訪客展示可用模型與價格的公開頁面。預設關閉。',
         enabled: '啟用模型廣場',
-        enabledHint: '開啟後頂欄顯示入口，頁面可透過 /model-plaza 獨立存取。',
-        requireAuth: '需要登入才可訪問',
+        enabledHint: '開啟後頂欄顯示入口，可透過 /model-plaza 獨立存取頁面。',
+        requireAuth: '需要登入才可存取',
         requireAuthHint: '開啟後未登入存取將跳轉登入頁；關閉則公開可見，匿名訪客僅顯示非專屬分組。',
         priceDescription: '價格說明（Markdown）',
         priceDescriptionHint: '展示在模型廣場頁面頂部，可用於說明計費規則、匯率、優惠活動等。',
@@ -106,6 +108,9 @@ export default {
         adminRechargeRebateHint: '預設關閉。開啟後，透過「使用者管理 > 儲值」增加的實際預付餘額會產生邀請回饋；設定餘額和扣款不參與回饋金。',
         rebateRate: '全域返利比例',
         rebateRateHint: '回饋邀請人的預設比例（0-100%，例如填寫 10 表示回饋 10%）。計傭基數為支付訂單實付金額與餘額兌換碼實付金額，贈送餘額不參與回饋金。',
+        minimumTransfer: '最低提取金額（USD）',
+        freezeDefault: '留空使用全域凍結期',
+        immediate: '立即發放',
         freezeHours: '返利凍結期（小時）',
         freezeHoursDesc: '新產生的返利將在凍結期內無法提領。 0 = 不凍結。',
         durationDays: '返利有效期限（天）',
@@ -736,11 +741,12 @@ export default {
       integrationDocHint: '包含介面說明、冪等語意及範例程式碼',
     },
     customMenu: {
+      empty: '尚未新增自訂頁面',
       iconName: '圖標',
       iconNameHint: '支援按圖示名稱或中文名稱搜尋；留空時繼續使用 SVG 圖示。',
       externalEmbed: '外部嵌入頁面',
       externalEmbedHint: '標記該頁面為外部嵌入頁面，用於在導覽與頁面中展示該標記。',
-      maxItemsHint: '目前已配置 {current} / {max} 個自訂頁面，可在網站設定中調整上限。',
+      maxItemsHint: '目前已配置 {current} / {max} 個自訂頁面。',
       title: '自訂選單頁面',
       description: '新增自訂 iframe 頁面到側邊欄導覽。每個頁面可以設定為普通使用者或管理員可見。',
       itemLabel: '選單項目 #{n}',

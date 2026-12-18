@@ -5,6 +5,7 @@ export default {
     tabs: {
       general: '一般',
       agreement: '合意',
+      affiliate: '紹介報酬',
       features: '機能スイッチ',
       security: 'セキュリティ',
       users: 'ユーザー',
@@ -13,6 +14,7 @@ export default {
       backup: 'バックアップ',
       payment: '支払い',
       site: 'サイトのカスタマイズ',
+      customMenu: 'カスタムメニュー',
     },
     features: {
       channelMonitor: {
@@ -60,13 +62,13 @@ export default {
       },
       modelPlaza: {
         title: 'モデルプラザ',
-        description: '利用可能なモデルとグループごとの価格を示す公開ページ。デフォルトでは無効になっています。',
+        description: '利用可能なモデルとグループごとの価格を紹介する公開ページです。デフォルトでは無効です。',
         enabled: 'モデルプラザを有効にする',
-        enabledHint: '有効にすると、ヘッダーにエントリが表示され、/model-plaza. でページにアクセスできるようになります。',
-        requireAuth: 'アクセスするにはサインインが必要です',
+        enabledHint: '有効にするとヘッダーに項目が表示され、/model-plaza からページにアクセスできます。',
+        requireAuth: 'アクセスにログインを必須にする',
         requireAuthHint: 'オンにすると、匿名の訪問者はログイン ページにリダイレクトされます。オフの場合、ページは公開され、匿​​名の訪問者には非独占的なグループのみが表示されます。',
-        priceDescription: '価格設定メモ (マークダウン)',
-        priceDescriptionHint: 'プラザページの上部に表示されます。請求ルール、為替レート、プロモーションなどに使用します。',
+        priceDescription: '料金に関する注記（Markdown）',
+        priceDescriptionHint: 'モデルプラザページの上部に表示されます。請求ルール、為替レート、キャンペーンなどに使用できます。',
       },
       pluginManagement: {
         title: 'プラグイン管理',
@@ -106,6 +108,9 @@ export default {
         adminRechargeRebateHint: 'デフォルトでは無効になっています。有効にすると、[ユーザー管理] > [デポジット] で追加された支払残高によってアフィリエイト リベートが生成されます。残高の設定や資金の引き出しは行われません。',
         rebateRate: 'グローバル リベート率',
         rebateRateHint: '招待者に返されるデフォルトのパーセンテージ (0 ～ 100、例: 10 = 10%)。リベートベースは、リチャージ注文と残高引き換えコードの支払額です。ボーナス残高は除きます。',
+        minimumTransfer: '最低引出額（USD）',
+        freezeDefault: '空欄で全体設定を使用',
+        immediate: '即時',
         freezeHours: 'リベート凍結期間 (時間)',
         freezeHoursDesc: '新しいリベートは、引き出しが可能になるまで、この期間凍結されます。 0 = フリーズなし。',
         durationDays: 'リベート期間 (日)',
@@ -736,11 +741,12 @@ export default {
       integrationDocHint: 'エンドポイントの仕様、冪等性のセマンティクス、およびコード サンプルをカバーします。',
     },
     customMenu: {
+      empty: 'カスタムページはまだありません',
       iconName: 'アイコン',
       iconNameHint: 'アイコン名またはラベルで検索します。 SVG アイコンを引き続き使用するには、空のままにしておきます。',
       externalEmbed: '外部埋め込みページ',
       externalEmbedHint: 'このページを、ナビゲーションおよびページ ビューに表示するための外部埋め込みページとしてマークします。',
-      maxItemsHint: '{current}/{max} 個のカスタム ページが設定されました。サイト設定で制限を調整します。',
+      maxItemsHint: '{current}/{max} 個のカスタム ページが設定されました。',
       title: 'カスタムメニューページ',
       description: 'カスタム iframe ページをサイドバー ナビゲーションに追加します。各ページは通常のユーザーまたは管理者に表示されます。',
       itemLabel: 'メニュー項目番号{n}',
