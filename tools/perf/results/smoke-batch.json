@@ -1,0 +1,277 @@
+{
+  "meta": {
+    "timestamp": "2026-12-17T10:28:06.330Z",
+    "label": "baseline",
+    "baseUrl": "http://127.0.0.1:43174",
+    "backendUrl": "http://127.0.0.1:18080",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "name": "desktop"
+    },
+    "cpuSlowdown": 4,
+    "durationMs": 1500,
+    "settleMs": 500,
+    "traceMode": false,
+    "browser": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "platform": "win32",
+    "node": "v25.2.1",
+    "host": "WIN-UNVLNRTJIDO"
+  },
+  "runs": [
+    {
+      "route": "/dashboard",
+      "routeName": "用户仪表盘",
+      "scenario": "idle",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 1510,
+        "observedIntervalMs": 1506.7,
+        "frameCount": 114,
+        "intervalCount": 113,
+        "averageFrameMs": 13.334,
+        "averageFps": 75,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.4,
+        "p99FrameMs": 13.5,
+        "maxFrameMs": 14,
+        "framesOver33ms": 0,
+        "framesOver50ms": 0,
+        "framesOver100ms": 0,
+        "longTaskCount": 0,
+        "longTaskMaxMs": 0,
+        "longTaskTotalMs": 0,
+        "longAnimationFrameCount": 0,
+        "longAnimationFrameMaxMs": 0,
+        "longAnimationFrameBlockingMaxMs": 0,
+        "cls": 0,
+        "visibilityChanges": 0
+      },
+      "metrics": {
+        "layoutCount": 0,
+        "recalcStyleCount": 114,
+        "layoutDurationMs": 0,
+        "recalcStyleDurationMs": 44.3,
+        "scriptDurationMs": 9,
+        "taskDurationMs": 126.2,
+        "jsHeapUsedSize": 11991316,
+        "jsHeapTotalSize": 17825792,
+        "nodes": 1111,
+        "jsEventListeners": 195,
+        "documents": 9,
+        "frames": 6
+      },
+      "extra": {
+        "requestCount": 0,
+        "apiRequests": []
+      },
+      "pageErrors": [],
+      "traceSummary": null
+    },
+    {
+      "route": "/dashboard",
+      "routeName": "用户仪表盘",
+      "scenario": "sidebar",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 1512.3,
+        "observedIntervalMs": 1493.3,
+        "frameCount": 93,
+        "intervalCount": 92,
+        "averageFrameMs": 16.232,
+        "averageFps": 61.61,
+        "windowFps": null,
+        "p50FrameMs": 13.4,
+        "p95FrameMs": 26.7,
+        "p99FrameMs": 40,
+        "maxFrameMs": 40,
+        "framesOver33ms": 1,
+        "framesOver50ms": 0,
+        "framesOver100ms": 0,
+        "longTaskCount": 0,
+        "longTaskMaxMs": 0,
+        "longTaskTotalMs": 0,
+        "longAnimationFrameCount": 0,
+        "longAnimationFrameMaxMs": 0,
+        "longAnimationFrameBlockingMaxMs": 0,
+        "cls": 0.222824,
+        "visibilityChanges": 0
+      },
+      "metrics": {
+        "layoutCount": 57,
+        "recalcStyleCount": 120,
+        "layoutDurationMs": 87.3,
+        "recalcStyleDurationMs": 99.5,
+        "scriptDurationMs": 281.9,
+        "taskDurationMs": 761.5,
+        "jsHeapUsedSize": 12152496,
+        "jsHeapTotalSize": 25165824,
+        "nodes": 1115,
+        "jsEventListeners": 195,
+        "documents": 9,
+        "frames": 6
+      },
+      "extra": {
+        "action": {
+          "clicked": true
+        },
+        "requestCount": 0,
+        "apiRequests": []
+      },
+      "pageErrors": [],
+      "traceSummary": null
+    },
+    {
+      "route": "/dashboard",
+      "routeName": "用户仪表盘",
+      "scenario": "dropdown",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 1501,
+        "observedIntervalMs": 1493.3,
+        "frameCount": 113,
+        "intervalCount": 112,
+        "averageFrameMs": 13.333,
+        "averageFps": 75,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.5,
+        "p99FrameMs": 13.5,
+        "maxFrameMs": 13.6,
+        "framesOver33ms": 0,
+        "framesOver50ms": 0,
+        "framesOver100ms": 0,
+        "longTaskCount": 0,
+        "longTaskMaxMs": 0,
+        "longTaskTotalMs": 0,
+        "longAnimationFrameCount": 0,
+        "longAnimationFrameMaxMs": 0,
+        "longAnimationFrameBlockingMaxMs": 0,
+        "cls": 0,
+        "visibilityChanges": 0
+      },
+      "metrics": {
+        "layoutCount": 2,
+        "recalcStyleCount": 114,
+        "layoutDurationMs": 7.8,
+        "recalcStyleDurationMs": 53.7,
+        "scriptDurationMs": 14,
+        "taskDurationMs": 192,
+        "jsHeapUsedSize": 12335616,
+        "jsHeapTotalSize": 25165824,
+        "nodes": 1159,
+        "jsEventListeners": 204,
+        "documents": 9,
+        "frames": 6
+      },
+      "extra": {
+        "action": {
+          "clicked": true
+        },
+        "requestCount": 0,
+        "apiRequests": []
+      },
+      "pageErrors": [],
+      "traceSummary": null
+    },
+    {
+      "route": "/dashboard",
+      "routeName": "用户仪表盘",
+      "scenario": "route-switch",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 1656.3,
+        "observedIntervalMs": 1466.7,
+        "frameCount": 85,
+        "intervalCount": 84,
+        "averageFrameMs": 17.461,
+        "averageFps": 57.27,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.7,
+        "p99FrameMs": 160.1,
+        "maxFrameMs": 160.1,
+        "framesOver33ms": 4,
+        "framesOver50ms": 3,
+        "framesOver100ms": 2,
+        "longTaskCount": 3,
+        "longTaskMaxMs": 155,
+        "longTaskTotalMs": 349,
+        "longAnimationFrameCount": 4,
+        "longAnimationFrameMaxMs": 159.8,
+        "longAnimationFrameBlockingMaxMs": 108.7,
+        "cls": 0.040644,
+        "visibilityChanges": 0
+      },
+      "metrics": {
+        "layoutCount": 13,
+        "recalcStyleCount": 98,
+        "layoutDurationMs": 125.5,
+        "recalcStyleDurationMs": 257.1,
+        "scriptDurationMs": 24,
+        "taskDurationMs": 1022.3,
+        "jsHeapUsedSize": 19121548,
+        "jsHeapTotalSize": 30408704,
+        "nodes": 6144,
+        "jsEventListeners": 649,
+        "documents": 9,
+        "frames": 6
+      },
+      "extra": {
+        "action": {
+          "visited": [
+            "/keys",
+            "/usage"
+          ]
+        },
+        "requestCount": 15,
+        "apiRequests": [
+          "/api/v1/keys",
+          "/api/v1/groups/available",
+          "/api/v1/groups/rates",
+          "/api/v1/settings/public",
+          "/api/v1/usage/dashboard/api-keys-usage",
+          "/api/v1/usage/stream",
+          "/api/v1/keys",
+          "/api/v1/groups/available",
+          "/api/v1/usage",
+          "/api/v1/usage/stats",
+          "/api/v1/usage/dashboard/models",
+          "/api/v1/usage/dashboard/snapshot-v2"
+        ]
+      },
+      "pageErrors": [],
+      "traceSummary": null
+    }
+  ]
+}

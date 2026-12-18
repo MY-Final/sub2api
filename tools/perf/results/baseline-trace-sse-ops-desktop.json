@@ -1,0 +1,314 @@
+{
+  "meta": {
+    "timestamp": "2026-12-17T11:31:23.537Z",
+    "label": "baseline-trace-sse-ops",
+    "baseUrl": "http://127.0.0.1:43174",
+    "backendUrl": "http://127.0.0.1:18080",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "name": "desktop"
+    },
+    "cpuSlowdown": 4,
+    "durationMs": 4000,
+    "settleMs": 1200,
+    "traceMode": true,
+    "browser": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "platform": "win32",
+    "node": "v25.2.1",
+    "host": "WIN-UNVLNRTJIDO",
+    "fixture": {
+      "popupAnnouncementIdsMarkedRead": []
+    }
+  },
+  "runs": [
+    {
+      "route": "/admin/ops",
+      "routeName": "Ops 仪表盘",
+      "scenario": "sse",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 11891.2,
+        "observedIntervalMs": 11880,
+        "frameCount": 892,
+        "intervalCount": 891,
+        "averageFrameMs": 13.333,
+        "averageFps": 75,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.4,
+        "p99FrameMs": 13.5,
+        "maxFrameMs": 13.6,
+        "framesOver33ms": 0,
+        "framesOver50ms": 0,
+        "framesOver100ms": 0,
+        "longTaskCount": 0,
+        "longTaskMaxMs": 0,
+        "longTaskTotalMs": 0,
+        "longAnimationFrameCount": 0,
+        "longAnimationFrameMaxMs": 0,
+        "longAnimationFrameBlockingMaxMs": 0,
+        "cls": 0,
+        "visibilityChanges": 0,
+        "runtime": {
+          "rafCallbackCount": 0,
+          "rafCallbackTotalMs": 0,
+          "rafWhileHiddenCount": 0,
+          "timerCallbackCount": 0,
+          "timerCallbackTotalMs": 0,
+          "timerWhileHiddenCount": 0,
+          "intervalCallbackCount": 0,
+          "intervalWhileHiddenCount": 0,
+          "timeoutCallbackCount": 0,
+          "timeoutWhileHiddenCount": 0,
+          "activeIntervalCount": 2,
+          "activeTimeoutCount": 1,
+          "activeIntervals": [
+            {
+              "kind": "interval",
+              "delay": 60000,
+              "callback": "(anonymous)"
+            },
+            {
+              "kind": "interval",
+              "delay": 300000,
+              "callback": "(anonymous)"
+            }
+          ],
+          "runningAnimationCount": 2,
+          "runningAnimations": [
+            {
+              "name": "ping",
+              "currentTime": 26453.390000003856
+            },
+            {
+              "name": "ping",
+              "currentTime": 25146.697000041604
+            }
+          ],
+          "overlays": {
+            "driver": false,
+            "announcement": false,
+            "dialog": 0
+          },
+          "callbacks": []
+        }
+      },
+      "metrics": {
+        "layoutCount": 1645,
+        "recalcStyleCount": 1645,
+        "layoutDurationMs": 423.2,
+        "recalcStyleDurationMs": 1865.8,
+        "scriptDurationMs": 61.6,
+        "taskDurationMs": 8601.7,
+        "jsHeapUsedSize": 8888364,
+        "jsHeapTotalSize": 11534336,
+        "nodes": 2156,
+        "jsEventListeners": 377,
+        "documents": 4,
+        "frames": 3
+      },
+      "extra": {
+        "sse": {
+          "updateCount": 6,
+          "applied": 6,
+          "restoredKey": "table_default_page_size"
+        },
+        "requestCount": 6,
+        "apiRequests": [
+          "/api/v1/settings/public",
+          "/api/v1/settings/public",
+          "/api/v1/settings/public",
+          "/api/v1/settings/public",
+          "/api/v1/settings/public",
+          "/api/v1/settings/public"
+        ]
+      },
+      "pageErrors": [],
+      "traceSummary": {
+        "mainThreadEventCount": 34778,
+        "topMainThreadEvents": [
+          {
+            "name": "RunTask",
+            "count": 8460,
+            "totalMs": 7968.395,
+            "maxMs": 10.574
+          },
+          {
+            "name": "PrePaint",
+            "count": 1513,
+            "totalMs": 2189.489,
+            "maxMs": 4.677
+          },
+          {
+            "name": "UpdateLayoutTree",
+            "count": 1517,
+            "totalMs": 1703.629,
+            "maxMs": 4.673
+          },
+          {
+            "name": "Layerize",
+            "count": 1513,
+            "totalMs": 956.703,
+            "maxMs": 3.447
+          },
+          {
+            "name": "Paint",
+            "count": 3026,
+            "totalMs": 680.669,
+            "maxMs": 2.417
+          },
+          {
+            "name": "Commit",
+            "count": 1513,
+            "totalMs": 442.849,
+            "maxMs": 2.054
+          },
+          {
+            "name": "Layout",
+            "count": 1517,
+            "totalMs": 309.559,
+            "maxMs": 1.581
+          },
+          {
+            "name": "FireAnimationFrame",
+            "count": 762,
+            "totalMs": 143.569,
+            "maxMs": 1.192
+          },
+          {
+            "name": "FunctionCall",
+            "count": 774,
+            "totalMs": 85.273,
+            "maxMs": 0.98
+          },
+          {
+            "name": "UpdateLayer",
+            "count": 13760,
+            "totalMs": 70.554,
+            "maxMs": 0.384
+          },
+          {
+            "name": "RunMicrotasks",
+            "count": 12,
+            "totalMs": 35.859,
+            "maxMs": 5.056
+          },
+          {
+            "name": "XHRLoad",
+            "count": 6,
+            "totalMs": 26.387,
+            "maxMs": 5.456
+          },
+          {
+            "name": "DocumentLoader::CommitNavigation",
+            "count": 7,
+            "totalMs": 11.869,
+            "maxMs": 2.651
+          },
+          {
+            "name": "DocumentLoader::StartLoadingResponse",
+            "count": 7,
+            "totalMs": 9.104,
+            "maxMs": 2.203
+          },
+          {
+            "name": "HitTest",
+            "count": 20,
+            "totalMs": 8.607,
+            "maxMs": 1.424
+          },
+          {
+            "name": "MajorGC",
+            "count": 1,
+            "totalMs": 7.126,
+            "maxMs": 7.126
+          },
+          {
+            "name": "V8.GC_MARK_COMPACTOR",
+            "count": 1,
+            "totalMs": 6.88,
+            "maxMs": 6.88
+          },
+          {
+            "name": "DocumentLoader::CreateParserPostCommit",
+            "count": 7,
+            "totalMs": 4.666,
+            "maxMs": 1.091
+          },
+          {
+            "name": "DocumentLoader::FinishedLoading",
+            "count": 7,
+            "totalMs": 4.395,
+            "maxMs": 1.106
+          },
+          {
+            "name": "V8.GC_MC_EVACUATE",
+            "count": 2,
+            "totalMs": 3.269,
+            "maxMs": 3.252
+          },
+          {
+            "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS",
+            "count": 1,
+            "totalMs": 2.474,
+            "maxMs": 2.474
+          },
+          {
+            "name": "V8.GC_MC_INCREMENTAL",
+            "count": 7,
+            "totalMs": 2.368,
+            "maxMs": 1.041
+          },
+          {
+            "name": "V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING",
+            "count": 7,
+            "totalMs": 2.161,
+            "maxMs": 1.029
+          },
+          {
+            "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS_TO_NEW_ROOTS",
+            "count": 1,
+            "totalMs": 1.427,
+            "maxMs": 1.427
+          },
+          {
+            "name": "PageTimingMetricsSender::SendNow",
+            "count": 18,
+            "totalMs": 1.103,
+            "maxMs": 0.368
+          }
+        ],
+        "topScripts": [
+          {
+            "name": "frame @ (anonymous)",
+            "count": 762,
+            "totalMs": 80.061,
+            "maxMs": 0.98
+          },
+          {
+            "name": "l @ http://127.0.0.1:43174/assets/index-D98DNWyS.js",
+            "count": 6,
+            "totalMs": 3.591,
+            "maxMs": 0.616
+          },
+          {
+            "name": "w @ http://127.0.0.1:43174/assets/vendor-misc-tVGTHpjP.js",
+            "count": 6,
+            "totalMs": 1.621,
+            "maxMs": 0.394
+          }
+        ],
+        "longTasks": []
+      }
+    }
+  ]
+}

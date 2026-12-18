@@ -1,0 +1,293 @@
+{
+  "meta": {
+    "timestamp": "2026-12-17T13:02:28.039Z",
+    "label": "visual-after",
+    "baseUrl": "http://127.0.0.1:43174",
+    "backendUrl": "http://127.0.0.1:18080",
+    "browser": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "settleMs": 1000
+  },
+  "captures": [
+    {
+      "route": "/home",
+      "viewport": "1440x900",
+      "theme": "light",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\1440x900-light-home.png",
+      "appliedTheme": "light",
+      "nodes": 158,
+      "title": "Home - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/login",
+      "viewport": "1440x900",
+      "theme": "light",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\1440x900-light-login.png",
+      "appliedTheme": "light",
+      "nodes": 83,
+      "title": "登录 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/dashboard",
+      "viewport": "1440x900",
+      "theme": "light",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\1440x900-light-dashboard.png",
+      "appliedTheme": "light",
+      "nodes": 580,
+      "title": "仪表盘 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/usage",
+      "viewport": "1440x900",
+      "theme": "light",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\1440x900-light-usage.png",
+      "appliedTheme": "light",
+      "nodes": 2160,
+      "title": "使用记录 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/admin/dashboard",
+      "viewport": "1440x900",
+      "theme": "light",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\1440x900-light-admin_dashboard.png",
+      "appliedTheme": "light",
+      "nodes": 479,
+      "title": "管理控制台 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/admin/ops",
+      "viewport": "1440x900",
+      "theme": "light",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\1440x900-light-admin_ops.png",
+      "appliedTheme": "light",
+      "nodes": 1096,
+      "title": "运维监控 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/admin/settings",
+      "viewport": "1440x900",
+      "theme": "light",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\1440x900-light-admin_settings.png",
+      "appliedTheme": "light",
+      "nodes": 429,
+      "title": "系统设置 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/home",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\1440x900-dark-home.png",
+      "appliedTheme": "dark",
+      "nodes": 166,
+      "title": "Home - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/login",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\1440x900-dark-login.png",
+      "appliedTheme": "dark",
+      "nodes": 83,
+      "title": "登录 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/dashboard",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\1440x900-dark-dashboard.png",
+      "appliedTheme": "dark",
+      "nodes": 580,
+      "title": "仪表盘 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/usage",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\1440x900-dark-usage.png",
+      "appliedTheme": "dark",
+      "nodes": 2160,
+      "title": "使用记录 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/admin/dashboard",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\1440x900-dark-admin_dashboard.png",
+      "appliedTheme": "dark",
+      "nodes": 479,
+      "title": "管理控制台 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/admin/ops",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\1440x900-dark-admin_ops.png",
+      "appliedTheme": "dark",
+      "nodes": 1096,
+      "title": "运维监控 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/admin/settings",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\1440x900-dark-admin_settings.png",
+      "appliedTheme": "dark",
+      "nodes": 429,
+      "title": "系统设置 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/home",
+      "viewport": "390x844",
+      "theme": "light",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\390x844-light-home.png",
+      "appliedTheme": "light",
+      "nodes": 158,
+      "title": "Home - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/login",
+      "viewport": "390x844",
+      "theme": "light",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\390x844-light-login.png",
+      "appliedTheme": "light",
+      "nodes": 83,
+      "title": "登录 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/dashboard",
+      "viewport": "390x844",
+      "theme": "light",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\390x844-light-dashboard.png",
+      "appliedTheme": "light",
+      "nodes": 580,
+      "title": "仪表盘 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/usage",
+      "viewport": "390x844",
+      "theme": "light",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\390x844-light-usage.png",
+      "appliedTheme": "light",
+      "nodes": 2647,
+      "title": "使用记录 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/admin/dashboard",
+      "viewport": "390x844",
+      "theme": "light",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\390x844-light-admin_dashboard.png",
+      "appliedTheme": "light",
+      "nodes": 479,
+      "title": "管理控制台 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/admin/ops",
+      "viewport": "390x844",
+      "theme": "light",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\390x844-light-admin_ops.png",
+      "appliedTheme": "light",
+      "nodes": 1068,
+      "title": "运维监控 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/admin/settings",
+      "viewport": "390x844",
+      "theme": "light",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\390x844-light-admin_settings.png",
+      "appliedTheme": "light",
+      "nodes": 429,
+      "title": "系统设置 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/home",
+      "viewport": "390x844",
+      "theme": "dark",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\390x844-dark-home.png",
+      "appliedTheme": "dark",
+      "nodes": 166,
+      "title": "Home - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/login",
+      "viewport": "390x844",
+      "theme": "dark",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\390x844-dark-login.png",
+      "appliedTheme": "dark",
+      "nodes": 83,
+      "title": "登录 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/dashboard",
+      "viewport": "390x844",
+      "theme": "dark",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\390x844-dark-dashboard.png",
+      "appliedTheme": "dark",
+      "nodes": 580,
+      "title": "仪表盘 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/usage",
+      "viewport": "390x844",
+      "theme": "dark",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\390x844-dark-usage.png",
+      "appliedTheme": "dark",
+      "nodes": 2647,
+      "title": "使用记录 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/admin/dashboard",
+      "viewport": "390x844",
+      "theme": "dark",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\390x844-dark-admin_dashboard.png",
+      "appliedTheme": "dark",
+      "nodes": 479,
+      "title": "管理控制台 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/admin/ops",
+      "viewport": "390x844",
+      "theme": "dark",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\390x844-dark-admin_ops.png",
+      "appliedTheme": "dark",
+      "nodes": 1068,
+      "title": "运维监控 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/admin/settings",
+      "viewport": "390x844",
+      "theme": "dark",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\visual-after\\390x844-dark-admin_settings.png",
+      "appliedTheme": "dark",
+      "nodes": 429,
+      "title": "系统设置 - Sub2API",
+      "pageErrors": []
+    }
+  ]
+}

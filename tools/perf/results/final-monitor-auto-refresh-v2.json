@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "timestamp": "2026-12-17T14:48:40.639Z",
+    "label": "baseline",
+    "baseUrl": "http://127.0.0.1:43174",
+    "backendUrl": "http://127.0.0.1:18080",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "name": "desktop"
+    },
+    "cpuSlowdown": 4,
+    "durationMs": 4000,
+    "settleMs": 1200,
+    "traceMode": false,
+    "browser": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "platform": "win32",
+    "node": "v25.2.1",
+    "host": "WIN-UNVLNRTJIDO",
+    "fixture": {
+      "popupAnnouncementIdsMarkedRead": []
+    }
+  },
+  "runs": [
+    {
+      "route": "/monitor",
+      "routeName": "渠道监控",
+      "scenario": "auto-refresh",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 32201.3,
+        "observedIntervalMs": 32186.6,
+        "frameCount": 2415,
+        "intervalCount": 2414,
+        "averageFrameMs": 13.333,
+        "averageFps": 75,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.4,
+        "p99FrameMs": 13.5,
+        "maxFrameMs": 13.9,
+        "framesOver33ms": 0,
+        "framesOver50ms": 0,
+        "framesOver100ms": 0,
+        "longTaskCount": 0,
+        "longTaskMaxMs": 0,
+        "longTaskTotalMs": 0,
+        "longAnimationFrameCount": 0,
+        "longAnimationFrameMaxMs": 0,
+        "longAnimationFrameBlockingMaxMs": 0,
+        "cls": 0.000114,
+        "visibilityChanges": 0,
+        "hiddenAnimationSnapshots": [],
+        "runtime": {
+          "rafCallbackCount": 0,
+          "rafCallbackTotalMs": 0,
+          "rafWhileHiddenCount": 0,
+          "timerCallbackCount": 32,
+          "timerCallbackTotalMs": 6.9,
+          "timerWhileHiddenCount": 0,
+          "intervalCallbackCount": 32,
+          "intervalWhileHiddenCount": 0,
+          "timeoutCallbackCount": 0,
+          "timeoutWhileHiddenCount": 0,
+          "activeIntervalCount": 3,
+          "activeTimeoutCount": 1,
+          "activeIntervals": [
+            {
+              "kind": "interval",
+              "delay": 60000,
+              "callback": "(anonymous)"
+            },
+            {
+              "kind": "interval",
+              "delay": 300000,
+              "callback": "(anonymous)"
+            },
+            {
+              "kind": "interval",
+              "delay": 1000,
+              "callback": "(anonymous)"
+            }
+          ],
+          "runningAnimationCount": 3,
+          "runningAnimations": [
+            {
+              "name": "ping",
+              "currentTime": 33013.35800001091
+            },
+            {
+              "name": "pulse",
+              "currentTime": 33333.35600000266
+            },
+            {
+              "name": "spin",
+              "currentTime": 33333.35600000266
+            }
+          ],
+          "overlays": {
+            "driver": false,
+            "announcement": false,
+            "dialog": 0
+          },
+          "callbacks": [
+            {
+              "name": "interval:(anonymous)",
+              "count": 32,
+              "totalMs": 6.9,
+              "maxMs": 1,
+              "sampleStack": "at wrapped (<anonymous>:145:11)",
+              "sampleSource": "()=>{W()}"
+            }
+          ]
+        }
+      },
+      "metrics": {
+        "layoutCount": 32,
+        "recalcStyleCount": 2416,
+        "layoutDurationMs": 40.7,
+        "recalcStyleDurationMs": 1473.9,
+        "scriptDurationMs": 196.5,
+        "taskDurationMs": 4465,
+        "jsHeapUsedSize": 7334792,
+        "jsHeapTotalSize": 7864320,
+        "nodes": 705,
+        "jsEventListeners": 79,
+        "documents": 3,
+        "frames": 2
+      },
+      "extra": {
+        "requestCount": 1,
+        "apiRequests": [
+          "/api/v1/channel-monitors"
+        ]
+      },
+      "pageErrors": [],
+      "traceSummary": null
+    }
+  ]
+}

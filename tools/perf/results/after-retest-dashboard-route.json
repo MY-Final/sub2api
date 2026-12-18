@@ -1,0 +1,159 @@
+{
+  "meta": {
+    "timestamp": "2026-12-17T13:38:52.132Z",
+    "label": "baseline",
+    "baseUrl": "http://127.0.0.1:43174",
+    "backendUrl": "http://127.0.0.1:18080",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "name": "desktop"
+    },
+    "cpuSlowdown": 4,
+    "durationMs": 4000,
+    "settleMs": 1200,
+    "traceMode": false,
+    "browser": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "platform": "win32",
+    "node": "v25.2.1",
+    "host": "WIN-UNVLNRTJIDO",
+    "fixture": {
+      "popupAnnouncementIdsMarkedRead": []
+    }
+  },
+  "runs": [
+    {
+      "route": "/dashboard",
+      "routeName": "用户仪表盘",
+      "scenario": "route-switch",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 4007.7,
+        "observedIntervalMs": 3986.6,
+        "frameCount": 261,
+        "intervalCount": 260,
+        "averageFrameMs": 15.333,
+        "averageFps": 65.22,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.5,
+        "p99FrameMs": 120,
+        "maxFrameMs": 159.9,
+        "framesOver33ms": 6,
+        "framesOver50ms": 5,
+        "framesOver100ms": 3,
+        "longTaskCount": 4,
+        "longTaskMaxMs": 154,
+        "longTaskTotalMs": 488,
+        "longAnimationFrameCount": 4,
+        "longAnimationFrameMaxMs": 165.7,
+        "longAnimationFrameBlockingMaxMs": 115.3,
+        "cls": 0.040644,
+        "visibilityChanges": 0,
+        "runtime": {
+          "rafCallbackCount": 99,
+          "rafCallbackTotalMs": 245.6,
+          "rafWhileHiddenCount": 0,
+          "timerCallbackCount": 0,
+          "timerCallbackTotalMs": 0,
+          "timerWhileHiddenCount": 0,
+          "intervalCallbackCount": 0,
+          "intervalWhileHiddenCount": 0,
+          "timeoutCallbackCount": 0,
+          "timeoutWhileHiddenCount": 0,
+          "activeIntervalCount": 2,
+          "activeTimeoutCount": 1,
+          "activeIntervals": [
+            {
+              "kind": "interval",
+              "delay": 60000,
+              "callback": "(anonymous)"
+            },
+            {
+              "kind": "interval",
+              "delay": 300000,
+              "callback": "(anonymous)"
+            }
+          ],
+          "runningAnimationCount": 1,
+          "runningAnimations": [
+            {
+              "name": "ping",
+              "currentTime": 3173.284999976586
+            }
+          ],
+          "overlays": {
+            "driver": false,
+            "announcement": false,
+            "dialog": 0
+          },
+          "callbacks": [
+            {
+              "name": "raf:(anonymous)",
+              "count": 94,
+              "totalMs": 244.9,
+              "maxMs": 4.9,
+              "sampleStack": "at wrapped (<anonymous>:110:11)",
+              "sampleSource": "()=>{this._update(),this._request=null,this._running&&this._refresh()}"
+            },
+            {
+              "name": "raf:a",
+              "count": 5,
+              "totalMs": 0.7,
+              "maxMs": 0.3,
+              "sampleStack": "at wrapped (<anonymous>:110:11)",
+              "sampleSource": "()=>{const l=s[0];if(l!=null&&l.borderBoxSize){const c=l.borderBoxSize[0];if(c){o({width:c.inlineSize,height:c.blockSize});return}}o($l(n))}"
+            }
+          ]
+        }
+      },
+      "metrics": {
+        "layoutCount": 22,
+        "recalcStyleCount": 284,
+        "layoutDurationMs": 125.6,
+        "recalcStyleDurationMs": 329.2,
+        "scriptDurationMs": 271.2,
+        "taskDurationMs": 1606.4,
+        "jsHeapUsedSize": 19274316,
+        "jsHeapTotalSize": 28049408,
+        "nodes": 6107,
+        "jsEventListeners": 642,
+        "documents": 9,
+        "frames": 6
+      },
+      "extra": {
+        "action": {
+          "visited": [
+            "/keys",
+            "/usage"
+          ]
+        },
+        "requestCount": 15,
+        "apiRequests": [
+          "/api/v1/keys",
+          "/api/v1/groups/available",
+          "/api/v1/groups/rates",
+          "/api/v1/settings/public",
+          "/api/v1/usage/dashboard/api-keys-usage",
+          "/api/v1/usage/stream",
+          "/api/v1/keys",
+          "/api/v1/groups/available",
+          "/api/v1/usage",
+          "/api/v1/usage/stats",
+          "/api/v1/usage/dashboard/models",
+          "/api/v1/usage/dashboard/snapshot-v2"
+        ]
+      },
+      "pageErrors": [],
+      "traceSummary": null
+    }
+  ]
+}

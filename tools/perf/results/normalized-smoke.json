@@ -1,0 +1,228 @@
+{
+  "meta": {
+    "timestamp": "2026-12-17T10:53:24.229Z",
+    "label": "normalized-smoke",
+    "baseUrl": "http://127.0.0.1:43174",
+    "backendUrl": "http://127.0.0.1:18080",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "name": "desktop"
+    },
+    "cpuSlowdown": 4,
+    "durationMs": 3000,
+    "settleMs": 800,
+    "traceMode": false,
+    "browser": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "platform": "win32",
+    "node": "v25.2.1",
+    "host": "WIN-UNVLNRTJIDO",
+    "fixture": {
+      "popupAnnouncementIdsMarkedRead": []
+    }
+  },
+  "runs": [
+    {
+      "route": "/dashboard",
+      "routeName": "用户仪表盘",
+      "scenario": "idle",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 3009,
+        "observedIntervalMs": 2999.9,
+        "frameCount": 226,
+        "intervalCount": 225,
+        "averageFrameMs": 13.333,
+        "averageFps": 75,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.5,
+        "p99FrameMs": 13.5,
+        "maxFrameMs": 13.6,
+        "framesOver33ms": 0,
+        "framesOver50ms": 0,
+        "framesOver100ms": 0,
+        "longTaskCount": 0,
+        "longTaskMaxMs": 0,
+        "longTaskTotalMs": 0,
+        "longAnimationFrameCount": 0,
+        "longAnimationFrameMaxMs": 0,
+        "longAnimationFrameBlockingMaxMs": 0,
+        "cls": 0,
+        "visibilityChanges": 0,
+        "runtime": {
+          "rafCallbackCount": 8,
+          "rafCallbackTotalMs": 14.4,
+          "rafWhileHiddenCount": 0,
+          "timerCallbackCount": 0,
+          "timerCallbackTotalMs": 0,
+          "timerWhileHiddenCount": 0,
+          "intervalCallbackCount": 0,
+          "intervalWhileHiddenCount": 0,
+          "timeoutCallbackCount": 0,
+          "timeoutWhileHiddenCount": 0,
+          "activeIntervalCount": 2,
+          "activeTimeoutCount": 1,
+          "activeIntervals": [
+            {
+              "kind": "interval",
+              "delay": 60000,
+              "callback": "(anonymous)"
+            },
+            {
+              "kind": "interval",
+              "delay": 300000,
+              "callback": "(anonymous)"
+            }
+          ],
+          "runningAnimationCount": 1,
+          "runningAnimations": [
+            {
+              "name": "ping",
+              "currentTime": 5319.986999976728
+            }
+          ],
+          "callbacks": [
+            {
+              "name": "raf:(anonymous)",
+              "count": 8,
+              "totalMs": 14.4,
+              "maxMs": 2.8
+            }
+          ]
+        }
+      },
+      "metrics": {
+        "layoutCount": 0,
+        "recalcStyleCount": 226,
+        "layoutDurationMs": 0,
+        "recalcStyleDurationMs": 82,
+        "scriptDurationMs": 32,
+        "taskDurationMs": 262.4,
+        "jsHeapUsedSize": 11035104,
+        "jsHeapTotalSize": 18350080,
+        "nodes": 1038,
+        "jsEventListeners": 172,
+        "documents": 9,
+        "frames": 6
+      },
+      "extra": {
+        "requestCount": 0,
+        "apiRequests": []
+      },
+      "pageErrors": [],
+      "traceSummary": null
+    },
+    {
+      "route": "/dashboard",
+      "routeName": "用户仪表盘",
+      "scenario": "background",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 3537.9,
+        "observedIntervalMs": 253.3,
+        "frameCount": 20,
+        "intervalCount": 19,
+        "averageFrameMs": 13.332,
+        "averageFps": 75.01,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.5,
+        "p99FrameMs": 13.5,
+        "maxFrameMs": 13.5,
+        "framesOver33ms": 0,
+        "framesOver50ms": 0,
+        "framesOver100ms": 0,
+        "longTaskCount": 0,
+        "longTaskMaxMs": 0,
+        "longTaskTotalMs": 0,
+        "longAnimationFrameCount": 0,
+        "longAnimationFrameMaxMs": 0,
+        "longAnimationFrameBlockingMaxMs": 0,
+        "cls": 0,
+        "visibilityChanges": 2,
+        "runtime": {
+          "rafCallbackCount": 2,
+          "rafCallbackTotalMs": 2.4,
+          "rafWhileHiddenCount": 0,
+          "timerCallbackCount": 0,
+          "timerCallbackTotalMs": 0,
+          "timerWhileHiddenCount": 0,
+          "intervalCallbackCount": 0,
+          "intervalWhileHiddenCount": 0,
+          "timeoutCallbackCount": 0,
+          "timeoutWhileHiddenCount": 0,
+          "activeIntervalCount": 2,
+          "activeTimeoutCount": 1,
+          "activeIntervals": [
+            {
+              "kind": "interval",
+              "delay": 60000,
+              "callback": "(anonymous)"
+            },
+            {
+              "kind": "interval",
+              "delay": 300000,
+              "callback": "(anonymous)"
+            }
+          ],
+          "runningAnimationCount": 1,
+          "runningAnimations": [
+            {
+              "name": "ping",
+              "currentTime": 5679.984000023268
+            }
+          ],
+          "callbacks": [
+            {
+              "name": "raf:(anonymous)",
+              "count": 2,
+              "totalMs": 2.4,
+              "maxMs": 2
+            }
+          ]
+        }
+      },
+      "metrics": {
+        "layoutCount": 0,
+        "recalcStyleCount": 21,
+        "layoutDurationMs": 0,
+        "recalcStyleDurationMs": 8.7,
+        "scriptDurationMs": 5.6,
+        "taskDurationMs": 47.1,
+        "jsHeapUsedSize": 10102440,
+        "jsHeapTotalSize": 17301504,
+        "nodes": 979,
+        "jsEventListeners": 172,
+        "documents": 7,
+        "frames": 5
+      },
+      "extra": {
+        "hidden": true,
+        "visibilityAtEnd": "hidden",
+        "backgroundDurationMs": 3000,
+        "hiddenRequests": [],
+        "hiddenRequestCount": 0,
+        "requestCount": 0,
+        "apiRequests": []
+      },
+      "pageErrors": [],
+      "traceSummary": null
+    }
+  ]
+}

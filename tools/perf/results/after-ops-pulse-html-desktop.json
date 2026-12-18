@@ -1,0 +1,294 @@
+{
+  "meta": {
+    "timestamp": "2026-12-17T11:55:34.427Z",
+    "label": "baseline",
+    "baseUrl": "http://127.0.0.1:43174",
+    "backendUrl": "http://127.0.0.1:18080",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "name": "desktop"
+    },
+    "cpuSlowdown": 4,
+    "durationMs": 4000,
+    "settleMs": 1200,
+    "traceMode": true,
+    "browser": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "platform": "win32",
+    "node": "v25.2.1",
+    "host": "WIN-UNVLNRTJIDO",
+    "fixture": {
+      "popupAnnouncementIdsMarkedRead": []
+    }
+  },
+  "runs": [
+    {
+      "route": "/admin/ops",
+      "routeName": "Ops 仪表盘",
+      "scenario": "idle",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 4211.8,
+        "observedIntervalMs": 4186.7,
+        "frameCount": 315,
+        "intervalCount": 314,
+        "averageFrameMs": 13.333,
+        "averageFps": 75,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.4,
+        "p99FrameMs": 13.5,
+        "maxFrameMs": 13.5,
+        "framesOver33ms": 0,
+        "framesOver50ms": 0,
+        "framesOver100ms": 0,
+        "longTaskCount": 0,
+        "longTaskMaxMs": 0,
+        "longTaskTotalMs": 0,
+        "longAnimationFrameCount": 0,
+        "longAnimationFrameMaxMs": 0,
+        "longAnimationFrameBlockingMaxMs": 0,
+        "cls": 0,
+        "visibilityChanges": 0,
+        "runtime": {
+          "rafCallbackCount": 0,
+          "rafCallbackTotalMs": 0,
+          "rafWhileHiddenCount": 0,
+          "timerCallbackCount": 0,
+          "timerCallbackTotalMs": 0,
+          "timerWhileHiddenCount": 0,
+          "intervalCallbackCount": 0,
+          "intervalWhileHiddenCount": 0,
+          "timeoutCallbackCount": 0,
+          "timeoutWhileHiddenCount": 0,
+          "activeIntervalCount": 2,
+          "activeTimeoutCount": 1,
+          "activeIntervals": [
+            {
+              "kind": "interval",
+              "delay": 60000,
+              "callback": "(anonymous)"
+            },
+            {
+              "kind": "interval",
+              "delay": 300000,
+              "callback": "(anonymous)"
+            }
+          ],
+          "runningAnimationCount": 3,
+          "runningAnimations": [
+            {
+              "name": "ping",
+              "currentTime": 8200.030000003613
+            },
+            {
+              "name": "ping",
+              "currentTime": 6880.01200003419
+            },
+            {
+              "name": "ops-pulse-line-c4950976",
+              "currentTime": 6880.01200003419
+            }
+          ],
+          "overlays": {
+            "driver": false,
+            "announcement": false,
+            "dialog": 0
+          },
+          "callbacks": []
+        }
+      },
+      "metrics": {
+        "layoutCount": 0,
+        "recalcStyleCount": 316,
+        "layoutDurationMs": 0,
+        "recalcStyleDurationMs": 249,
+        "scriptDurationMs": 28,
+        "taskDurationMs": 1168.9,
+        "jsHeapUsedSize": 10138024,
+        "jsHeapTotalSize": 15728640,
+        "nodes": 2382,
+        "jsEventListeners": 507,
+        "documents": 11,
+        "frames": 7
+      },
+      "extra": {
+        "requestCount": 0,
+        "apiRequests": []
+      },
+      "pageErrors": [],
+      "traceSummary": {
+        "mainThreadEventCount": 3834,
+        "topMainThreadEvents": [
+          {
+            "name": "RunTask",
+            "count": 1372,
+            "totalMs": 1123.497,
+            "maxMs": 6.299
+          },
+          {
+            "name": "PrePaint",
+            "count": 297,
+            "totalMs": 505.369,
+            "maxMs": 3.835
+          },
+          {
+            "name": "UpdateLayoutTree",
+            "count": 299,
+            "totalMs": 233.245,
+            "maxMs": 2.21
+          },
+          {
+            "name": "Commit",
+            "count": 297,
+            "totalMs": 85.767,
+            "maxMs": 1.238
+          },
+          {
+            "name": "FireAnimationFrame",
+            "count": 297,
+            "totalMs": 67.78,
+            "maxMs": 0.994
+          },
+          {
+            "name": "FunctionCall",
+            "count": 297,
+            "totalMs": 40.302,
+            "maxMs": 0.785
+          },
+          {
+            "name": "IntersectionObserverController::computeIntersections",
+            "count": 594,
+            "totalMs": 8.105,
+            "maxMs": 0.184
+          },
+          {
+            "name": "DocumentLoader::CommitNavigation",
+            "count": 4,
+            "totalMs": 7.024,
+            "maxMs": 2.751
+          },
+          {
+            "name": "Layerize",
+            "count": 297,
+            "totalMs": 4.818,
+            "maxMs": 0.184
+          },
+          {
+            "name": "DocumentLoader::StartLoadingResponse",
+            "count": 4,
+            "totalMs": 4.762,
+            "maxMs": 2.008
+          },
+          {
+            "name": "DocumentLoader::CreateParserPostCommit",
+            "count": 4,
+            "totalMs": 2.584,
+            "maxMs": 1.125
+          },
+          {
+            "name": "DocumentLoader::FinishedLoading",
+            "count": 4,
+            "totalMs": 2.153,
+            "maxMs": 0.877
+          },
+          {
+            "name": "HitTest",
+            "count": 4,
+            "totalMs": 1.999,
+            "maxMs": 0.783
+          },
+          {
+            "name": "EvaluateScript",
+            "count": 1,
+            "totalMs": 1.036,
+            "maxMs": 1.036
+          },
+          {
+            "name": "DocumentLoader::InitializeWindow",
+            "count": 4,
+            "totalMs": 0.435,
+            "maxMs": 0.16
+          },
+          {
+            "name": "ParseHTML",
+            "count": 4,
+            "totalMs": 0.315,
+            "maxMs": 0.126
+          },
+          {
+            "name": "Layout",
+            "count": 2,
+            "totalMs": 0.249,
+            "maxMs": 0.137
+          },
+          {
+            "name": "DocumentLoader::DidCommitNavigation",
+            "count": 4,
+            "totalMs": 0.102,
+            "maxMs": 0.059
+          },
+          {
+            "name": "DocumentLoader::DocumentLoader",
+            "count": 4,
+            "totalMs": 0.097,
+            "maxMs": 0.033
+          },
+          {
+            "name": "PageTimingMetricsSender::SendNow",
+            "count": 4,
+            "totalMs": 0.056,
+            "maxMs": 0.015
+          },
+          {
+            "name": "CommitLoad",
+            "count": 2,
+            "totalMs": 0.045,
+            "maxMs": 0.031
+          },
+          {
+            "name": "EventDispatch",
+            "count": 21,
+            "totalMs": 0.042,
+            "maxMs": 0.007
+          },
+          {
+            "name": "DocumentLoader::DidInstallNewDocument",
+            "count": 4,
+            "totalMs": 0.038,
+            "maxMs": 0.017
+          },
+          {
+            "name": "HTMLDocumentParser::DocumentElementAvailable",
+            "count": 4,
+            "totalMs": 0.025,
+            "maxMs": 0.015
+          },
+          {
+            "name": "DocumentLoader::RecordUseCountersForCommit",
+            "count": 4,
+            "totalMs": 0.022,
+            "maxMs": 0.009
+          }
+        ],
+        "topScripts": [
+          {
+            "name": "frame @ (anonymous)",
+            "count": 297,
+            "totalMs": 40.302,
+            "maxMs": 0.785
+          }
+        ],
+        "longTasks": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,1061 @@
+{
+  "meta": {
+    "timestamp": "2026-12-17T13:07:05.874Z",
+    "label": "probe-theme-transition-80",
+    "baseUrl": "http://127.0.0.1:43174",
+    "backendUrl": "http://127.0.0.1:18080",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "name": "desktop"
+    },
+    "cpuSlowdown": 4,
+    "durationMs": 4000,
+    "settleMs": 1200,
+    "traceMode": true,
+    "browser": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "platform": "win32",
+    "node": "v25.2.1",
+    "host": "WIN-UNVLNRTJIDO",
+    "fixture": {
+      "popupAnnouncementIdsMarkedRead": []
+    }
+  },
+  "runs": [
+    {
+      "route": "/usage",
+      "routeName": "用量记录",
+      "scenario": "theme-toggle",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 5938.1,
+        "observedIntervalMs": 5919.9,
+        "frameCount": 191,
+        "intervalCount": 190,
+        "averageFrameMs": 31.157,
+        "averageFps": 32.1,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.5,
+        "p99FrameMs": 1319.9,
+        "maxFrameMs": 1666.7,
+        "framesOver33ms": 4,
+        "framesOver50ms": 3,
+        "framesOver100ms": 3,
+        "longTaskCount": 3,
+        "longTaskMaxMs": 1645,
+        "longTaskTotalMs": 3372,
+        "longAnimationFrameCount": 3,
+        "longAnimationFrameMaxMs": 1472.3,
+        "longAnimationFrameBlockingMaxMs": 1414.8,
+        "cls": 0,
+        "visibilityChanges": 0,
+        "runtime": {
+          "rafCallbackCount": 0,
+          "rafCallbackTotalMs": 0,
+          "rafWhileHiddenCount": 0,
+          "timerCallbackCount": 0,
+          "timerCallbackTotalMs": 0,
+          "timerWhileHiddenCount": 0,
+          "intervalCallbackCount": 0,
+          "intervalWhileHiddenCount": 0,
+          "timeoutCallbackCount": 0,
+          "timeoutWhileHiddenCount": 0,
+          "activeIntervalCount": 2,
+          "activeTimeoutCount": 1,
+          "activeIntervals": [
+            {
+              "kind": "interval",
+              "delay": 60000,
+              "callback": "(anonymous)"
+            },
+            {
+              "kind": "interval",
+              "delay": 300000,
+              "callback": "(anonymous)"
+            }
+          ],
+          "runningAnimationCount": 1,
+          "runningAnimations": [
+            {
+              "name": "ping",
+              "currentTime": 15946.654000012575
+            }
+          ],
+          "overlays": {
+            "driver": false,
+            "announcement": false,
+            "dialog": 0
+          },
+          "callbacks": []
+        }
+      },
+      "metrics": {
+        "layoutCount": 3,
+        "recalcStyleCount": 192,
+        "layoutDurationMs": 9.1,
+        "recalcStyleDurationMs": 2380,
+        "scriptDurationMs": 38.6,
+        "taskDurationMs": 4688,
+        "jsHeapUsedSize": 11054016,
+        "jsHeapTotalSize": 12845056,
+        "nodes": 4003,
+        "jsEventListeners": 295,
+        "documents": 3,
+        "frames": 2
+      },
+      "extra": {
+        "action": {
+          "clicked": true,
+          "theme": "light"
+        },
+        "requestCount": 0,
+        "apiRequests": []
+      },
+      "pageErrors": [],
+      "traceSummary": {
+        "mainThreadEventCount": 1486,
+        "topMainThreadEvents": [
+          {
+            "name": "RunTask",
+            "count": 400,
+            "totalMs": 3710.382,
+            "maxMs": 1645.863
+          },
+          {
+            "name": "UpdateLayoutTree",
+            "count": 45,
+            "totalMs": 2307.447,
+            "maxMs": 1089.099
+          },
+          {
+            "name": "Paint",
+            "count": 77,
+            "totalMs": 96.963,
+            "maxMs": 22.307
+          },
+          {
+            "name": "FireAnimationFrame",
+            "count": 43,
+            "totalMs": 29.503,
+            "maxMs": 18.325
+          },
+          {
+            "name": "PrePaint",
+            "count": 48,
+            "totalMs": 28.144,
+            "maxMs": 7.268
+          },
+          {
+            "name": "FunctionCall",
+            "count": 78,
+            "totalMs": 27.12,
+            "maxMs": 17.71
+          },
+          {
+            "name": "MajorGC",
+            "count": 2,
+            "totalMs": 24.559,
+            "maxMs": 13.659
+          },
+          {
+            "name": "V8.GC_MC_INCREMENTAL",
+            "count": 164,
+            "totalMs": 23.841,
+            "maxMs": 5.112
+          },
+          {
+            "name": "V8.GC_MARK_COMPACTOR",
+            "count": 2,
+            "totalMs": 23.821,
+            "maxMs": 13.318
+          },
+          {
+            "name": "RunMicrotasks",
+            "count": 5,
+            "totalMs": 19.818,
+            "maxMs": 9.671
+          },
+          {
+            "name": "V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING",
+            "count": 164,
+            "totalMs": 19.053,
+            "maxMs": 3.029
+          },
+          {
+            "name": "V8.StackGuard",
+            "count": 8,
+            "totalMs": 17.171,
+            "maxMs": 17.122
+          },
+          {
+            "name": "V8.HandleInterrupts",
+            "count": 8,
+            "totalMs": 17.153,
+            "maxMs": 17.116
+          },
+          {
+            "name": "Commit",
+            "count": 43,
+            "totalMs": 14.923,
+            "maxMs": 1.43
+          },
+          {
+            "name": "Layerize",
+            "count": 43,
+            "totalMs": 12.991,
+            "maxMs": 4.272
+          },
+          {
+            "name": "Layout",
+            "count": 3,
+            "totalMs": 8.712,
+            "maxMs": 4.045
+          },
+          {
+            "name": "TimerFire",
+            "count": 2,
+            "totalMs": 7.043,
+            "maxMs": 6.619
+          },
+          {
+            "name": "EvaluateScript",
+            "count": 2,
+            "totalMs": 6.836,
+            "maxMs": 6.039
+          },
+          {
+            "name": "V8.GC_MC_INCREMENTAL_START",
+            "count": 2,
+            "totalMs": 6.254,
+            "maxMs": 3.837
+          },
+          {
+            "name": "V8.GC_HEAP_ENSURE_SWEEPING_COMPLETED",
+            "count": 2,
+            "totalMs": 6.24,
+            "maxMs": 6.077
+          },
+          {
+            "name": "V8.GC_MC_MARK",
+            "count": 2,
+            "totalMs": 5.839,
+            "maxMs": 3.414
+          },
+          {
+            "name": "V8.GC_MC_EVACUATE",
+            "count": 4,
+            "totalMs": 5.835,
+            "maxMs": 3.011
+          },
+          {
+            "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS",
+            "count": 2,
+            "totalMs": 4.635,
+            "maxMs": 2.419
+          },
+          {
+            "name": "PaintImage",
+            "count": 120,
+            "totalMs": 4.147,
+            "maxMs": 0.991
+          },
+          {
+            "name": "V8.GC_HEAP_EXTERNAL_PROLOGUE",
+            "count": 2,
+            "totalMs": 3.447,
+            "maxMs": 3.431
+          }
+        ],
+        "topScripts": [
+          {
+            "name": "frame @ (anonymous)",
+            "count": 43,
+            "totalMs": 24.676,
+            "maxMs": 17.71
+          },
+          {
+            "name": "(anonymous) @ (anonymous)",
+            "count": 8,
+            "totalMs": 1.227,
+            "maxMs": 0.411
+          },
+          {
+            "name": "(anonymous) @ http://127.0.0.1:43174/assets/vendor-chart-CBStZKH3.js",
+            "count": 8,
+            "totalMs": 0.563,
+            "maxMs": 0.206
+          },
+          {
+            "name": "n @ http://127.0.0.1:43174/assets/vendor-vue-DTyjv6rq.js",
+            "count": 1,
+            "totalMs": 0.388,
+            "maxMs": 0.388
+          },
+          {
+            "name": "ee @ http://127.0.0.1:43174/assets/Select-vSZjyytA.js",
+            "count": 10,
+            "totalMs": 0.189,
+            "maxMs": 0.156
+          },
+          {
+            "name": "Be @ http://127.0.0.1:43174/assets/UsageView-DSUYkgeX.js",
+            "count": 1,
+            "totalMs": 0.02,
+            "maxMs": 0.02
+          },
+          {
+            "name": "v @ http://127.0.0.1:43174/assets/LocaleSwitcher-DudqOwMM.js",
+            "count": 1,
+            "totalMs": 0.015,
+            "maxMs": 0.015
+          },
+          {
+            "name": "(anonymous) @ http://127.0.0.1:43174/assets/vendor-misc-C58b77nX.js",
+            "count": 1,
+            "totalMs": 0.011,
+            "maxMs": 0.011
+          },
+          {
+            "name": "x @ http://127.0.0.1:43174/assets/HelpTooltip.vue_vue_type_script_setup_true_lang-BZgC0gEj.js",
+            "count": 1,
+            "totalMs": 0.011,
+            "maxMs": 0.011
+          },
+          {
+            "name": "ve @ http://127.0.0.1:43174/assets/AppLayout-DkIDpDuj.js",
+            "count": 1,
+            "totalMs": 0.008,
+            "maxMs": 0.008
+          },
+          {
+            "name": "K @ http://127.0.0.1:43174/assets/TokenUsageTrend.vue_vue_type_script_setup_true_lang-DA13EEzG.js",
+            "count": 1,
+            "totalMs": 0.005,
+            "maxMs": 0.005
+          },
+          {
+            "name": "_e @ http://127.0.0.1:43174/assets/AppLayout-DkIDpDuj.js",
+            "count": 1,
+            "totalMs": 0.004,
+            "maxMs": 0.004
+          },
+          {
+            "name": "I @ http://127.0.0.1:43174/assets/AppLayout-DkIDpDuj.js",
+            "count": 1,
+            "totalMs": 0.003,
+            "maxMs": 0.003
+          }
+        ],
+        "longTasks": [
+          {
+            "startMs": 1393.095,
+            "durationMs": 1645.863,
+            "events": [
+              {
+                "name": "UpdateLayoutTree",
+                "count": 2,
+                "totalMs": 1089.515,
+                "maxMs": 1089.099
+              },
+              {
+                "name": "Paint",
+                "count": 25,
+                "totalMs": 32.466,
+                "maxMs": 18.148
+              },
+              {
+                "name": "PrePaint",
+                "count": 2,
+                "totalMs": 7.444,
+                "maxMs": 7.268
+              },
+              {
+                "name": "Layout",
+                "count": 1,
+                "totalMs": 4.045,
+                "maxMs": 4.045
+              },
+              {
+                "name": "Layerize",
+                "count": 1,
+                "totalMs": 3.846,
+                "maxMs": 3.846
+              },
+              {
+                "name": "Commit",
+                "count": 1,
+                "totalMs": 1.43,
+                "maxMs": 1.43
+              },
+              {
+                "name": "FireAnimationFrame",
+                "count": 1,
+                "totalMs": 0.984,
+                "maxMs": 0.984
+              },
+              {
+                "name": "FunctionCall",
+                "count": 1,
+                "totalMs": 0.596,
+                "maxMs": 0.596
+              }
+            ],
+            "scripts": [
+              {
+                "name": "frame @ (anonymous)",
+                "count": 1,
+                "totalMs": 0.596,
+                "maxMs": 0.596
+              }
+            ]
+          },
+          {
+            "startMs": 14.26,
+            "durationMs": 1323.772,
+            "events": [
+              {
+                "name": "UpdateLayoutTree",
+                "count": 2,
+                "totalMs": 937.06,
+                "maxMs": 936.656
+              },
+              {
+                "name": "Paint",
+                "count": 25,
+                "totalMs": 39.444,
+                "maxMs": 22.307
+              },
+              {
+                "name": "MajorGC",
+                "count": 1,
+                "totalMs": 10.9,
+                "maxMs": 10.9
+              },
+              {
+                "name": "PrePaint",
+                "count": 2,
+                "totalMs": 5.666,
+                "maxMs": 5.642
+              },
+              {
+                "name": "Layerize",
+                "count": 1,
+                "totalMs": 4.272,
+                "maxMs": 4.272
+              },
+              {
+                "name": "Layout",
+                "count": 1,
+                "totalMs": 1.65,
+                "maxMs": 1.65
+              },
+              {
+                "name": "Commit",
+                "count": 1,
+                "totalMs": 1.212,
+                "maxMs": 1.212
+              },
+              {
+                "name": "FireAnimationFrame",
+                "count": 1,
+                "totalMs": 0.214,
+                "maxMs": 0.214
+              }
+            ],
+            "scripts": [
+              {
+                "name": "frame @ (anonymous)",
+                "count": 1,
+                "totalMs": 0.204,
+                "maxMs": 0.204
+              }
+            ]
+          },
+          {
+            "startMs": 3041.797,
+            "durationMs": 404.239,
+            "events": [
+              {
+                "name": "UpdateLayoutTree",
+                "count": 1,
+                "totalMs": 259.732,
+                "maxMs": 259.732
+              },
+              {
+                "name": "Paint",
+                "count": 25,
+                "totalMs": 23.475,
+                "maxMs": 14.084
+              },
+              {
+                "name": "RunMicrotasks",
+                "count": 1,
+                "totalMs": 9.671,
+                "maxMs": 9.671
+              },
+              {
+                "name": "PrePaint",
+                "count": 2,
+                "totalMs": 6.108,
+                "maxMs": 6.104
+              },
+              {
+                "name": "Layerize",
+                "count": 1,
+                "totalMs": 4.245,
+                "maxMs": 4.245
+              },
+              {
+                "name": "Layout",
+                "count": 1,
+                "totalMs": 3.017,
+                "maxMs": 3.017
+              },
+              {
+                "name": "Commit",
+                "count": 1,
+                "totalMs": 0.609,
+                "maxMs": 0.609
+              },
+              {
+                "name": "FireAnimationFrame",
+                "count": 1,
+                "totalMs": 0.204,
+                "maxMs": 0.204
+              }
+            ],
+            "scripts": [
+              {
+                "name": "frame @ (anonymous)",
+                "count": 1,
+                "totalMs": 0.18,
+                "maxMs": 0.18
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "route": "/admin/ops",
+      "routeName": "Ops 仪表盘",
+      "scenario": "theme-toggle",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 5504.4,
+        "observedIntervalMs": 5479.9,
+        "frameCount": 271,
+        "intervalCount": 270,
+        "averageFrameMs": 20.296,
+        "averageFps": 49.27,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.4,
+        "p99FrameMs": 333.4,
+        "maxFrameMs": 960,
+        "framesOver33ms": 3,
+        "framesOver50ms": 3,
+        "framesOver100ms": 3,
+        "longTaskCount": 3,
+        "longTaskMaxMs": 947,
+        "longTaskTotalMs": 1880,
+        "longAnimationFrameCount": 3,
+        "longAnimationFrameMaxMs": 903.2,
+        "longAnimationFrameBlockingMaxMs": 847.2,
+        "cls": 0,
+        "visibilityChanges": 0,
+        "runtime": {
+          "rafCallbackCount": 0,
+          "rafCallbackTotalMs": 0,
+          "rafWhileHiddenCount": 0,
+          "timerCallbackCount": 0,
+          "timerCallbackTotalMs": 0,
+          "timerWhileHiddenCount": 0,
+          "intervalCallbackCount": 0,
+          "intervalWhileHiddenCount": 0,
+          "timeoutCallbackCount": 0,
+          "timeoutWhileHiddenCount": 0,
+          "activeIntervalCount": 2,
+          "activeTimeoutCount": 1,
+          "activeIntervals": [
+            {
+              "kind": "interval",
+              "delay": 60000,
+              "callback": "(anonymous)"
+            },
+            {
+              "kind": "interval",
+              "delay": 300000,
+              "callback": "(anonymous)"
+            }
+          ],
+          "runningAnimationCount": 3,
+          "runningAnimations": [
+            {
+              "name": "ping",
+              "currentTime": 9773.299000011291
+            },
+            {
+              "name": "ping",
+              "currentTime": 8199.894000037573
+            },
+            {
+              "name": "ops-pulse-line-c4950976",
+              "currentTime": 8199.894000037573
+            }
+          ],
+          "overlays": {
+            "driver": false,
+            "announcement": false,
+            "dialog": 0
+          },
+          "callbacks": []
+        }
+      },
+      "metrics": {
+        "layoutCount": 3,
+        "recalcStyleCount": 272,
+        "layoutDurationMs": 5.3,
+        "recalcStyleDurationMs": 1729.1,
+        "scriptDurationMs": 44.8,
+        "taskDurationMs": 3739,
+        "jsHeapUsedSize": 8890628,
+        "jsHeapTotalSize": 11272192,
+        "nodes": 2172,
+        "jsEventListeners": 382,
+        "documents": 5,
+        "frames": 4
+      },
+      "extra": {
+        "action": {
+          "clicked": true,
+          "theme": "light"
+        },
+        "requestCount": 1,
+        "apiRequests": []
+      },
+      "pageErrors": [],
+      "traceSummary": {
+        "mainThreadEventCount": 2462,
+        "topMainThreadEvents": [
+          {
+            "name": "RunTask",
+            "count": 792,
+            "totalMs": 2864.705,
+            "maxMs": 947.805
+          },
+          {
+            "name": "UpdateLayoutTree",
+            "count": 163,
+            "totalMs": 1593.685,
+            "maxMs": 709.293
+          },
+          {
+            "name": "PrePaint",
+            "count": 169,
+            "totalMs": 262.384,
+            "maxMs": 5.687
+          },
+          {
+            "name": "FireAnimationFrame",
+            "count": 159,
+            "totalMs": 46.155,
+            "maxMs": 2.446
+          },
+          {
+            "name": "FunctionCall",
+            "count": 207,
+            "totalMs": 35.467,
+            "maxMs": 2.414
+          },
+          {
+            "name": "Commit",
+            "count": 158,
+            "totalMs": 35.367,
+            "maxMs": 1.213
+          },
+          {
+            "name": "V8.GC_MC_INCREMENTAL",
+            "count": 151,
+            "totalMs": 26.848,
+            "maxMs": 4.517
+          },
+          {
+            "name": "V8.GC_MC_INCREMENTAL_EMBEDDER_TRACING",
+            "count": 151,
+            "totalMs": 23.787,
+            "maxMs": 4.434
+          },
+          {
+            "name": "Paint",
+            "count": 17,
+            "totalMs": 17.915,
+            "maxMs": 8.099
+          },
+          {
+            "name": "RunMicrotasks",
+            "count": 5,
+            "totalMs": 12.049,
+            "maxMs": 5.65
+          },
+          {
+            "name": "Layerize",
+            "count": 159,
+            "totalMs": 7.99,
+            "maxMs": 3.161
+          },
+          {
+            "name": "MajorGC",
+            "count": 1,
+            "totalMs": 5.641,
+            "maxMs": 5.641
+          },
+          {
+            "name": "V8.GC_MARK_COMPACTOR",
+            "count": 1,
+            "totalMs": 5.521,
+            "maxMs": 5.521
+          },
+          {
+            "name": "Layout",
+            "count": 5,
+            "totalMs": 5.175,
+            "maxMs": 3.36
+          },
+          {
+            "name": "TimerFire",
+            "count": 2,
+            "totalMs": 4.999,
+            "maxMs": 4.89
+          },
+          {
+            "name": "EvaluateScript",
+            "count": 2,
+            "totalMs": 4.632,
+            "maxMs": 4
+          },
+          {
+            "name": "EventDispatch",
+            "count": 11,
+            "totalMs": 3.283,
+            "maxMs": 1.921
+          },
+          {
+            "name": "V8.GC_MC_INCREMENTAL_START",
+            "count": 1,
+            "totalMs": 2.833,
+            "maxMs": 2.833
+          },
+          {
+            "name": "V8.GC_MC_INCREMENTAL_EXTERNAL_PROLOGUE",
+            "count": 1,
+            "totalMs": 2.622,
+            "maxMs": 2.622
+          },
+          {
+            "name": "V8.GC_MC_EVACUATE",
+            "count": 2,
+            "totalMs": 2.423,
+            "maxMs": 2.412
+          },
+          {
+            "name": "PaintImage",
+            "count": 31,
+            "totalMs": 1.919,
+            "maxMs": 0.396
+          },
+          {
+            "name": "V8.GC_MC_EVACUATE_COPY",
+            "count": 1,
+            "totalMs": 1.254,
+            "maxMs": 1.254
+          },
+          {
+            "name": "V8.GC_MC_EVACUATE_UPDATE_POINTERS",
+            "count": 1,
+            "totalMs": 1.117,
+            "maxMs": 1.117
+          },
+          {
+            "name": "V8.GC_HEAP_EXTERNAL_PROLOGUE",
+            "count": 1,
+            "totalMs": 1.109,
+            "maxMs": 1.109
+          },
+          {
+            "name": "DocumentLoader::CommitNavigation",
+            "count": 1,
+            "totalMs": 0.935,
+            "maxMs": 0.935
+          }
+        ],
+        "topScripts": [
+          {
+            "name": "frame @ (anonymous)",
+            "count": 159,
+            "totalMs": 31.624,
+            "maxMs": 2.414
+          },
+          {
+            "name": "(anonymous) @ (anonymous)",
+            "count": 8,
+            "totalMs": 2.718,
+            "maxMs": 1.228
+          },
+          {
+            "name": "n @ http://127.0.0.1:43174/assets/vendor-vue-DTyjv6rq.js",
+            "count": 1,
+            "totalMs": 0.418,
+            "maxMs": 0.418
+          },
+          {
+            "name": "x @ http://127.0.0.1:43174/assets/HelpTooltip.vue_vue_type_script_setup_true_lang-BZgC0gEj.js",
+            "count": 20,
+            "totalMs": 0.405,
+            "maxMs": 0.169
+          },
+          {
+            "name": "ee @ http://127.0.0.1:43174/assets/Select-vSZjyytA.js",
+            "count": 14,
+            "totalMs": 0.249,
+            "maxMs": 0.169
+          },
+          {
+            "name": "ve @ http://127.0.0.1:43174/assets/AppLayout-DkIDpDuj.js",
+            "count": 1,
+            "totalMs": 0.018,
+            "maxMs": 0.018
+          },
+          {
+            "name": "v @ http://127.0.0.1:43174/assets/LocaleSwitcher-DudqOwMM.js",
+            "count": 1,
+            "totalMs": 0.017,
+            "maxMs": 0.017
+          },
+          {
+            "name": "(anonymous) @ http://127.0.0.1:43174/assets/vendor-misc-C58b77nX.js",
+            "count": 1,
+            "totalMs": 0.008,
+            "maxMs": 0.008
+          },
+          {
+            "name": "_e @ http://127.0.0.1:43174/assets/AppLayout-DkIDpDuj.js",
+            "count": 1,
+            "totalMs": 0.006,
+            "maxMs": 0.006
+          },
+          {
+            "name": "I @ http://127.0.0.1:43174/assets/AppLayout-DkIDpDuj.js",
+            "count": 1,
+            "totalMs": 0.004,
+            "maxMs": 0.004
+          }
+        ],
+        "longTasks": [
+          {
+            "startMs": 658.55,
+            "durationMs": 947.805,
+            "events": [
+              {
+                "name": "UpdateLayoutTree",
+                "count": 2,
+                "totalMs": 709.416,
+                "maxMs": 709.293
+              },
+              {
+                "name": "MajorGC",
+                "count": 1,
+                "totalMs": 5.641,
+                "maxMs": 5.641
+              },
+              {
+                "name": "Paint",
+                "count": 5,
+                "totalMs": 4.102,
+                "maxMs": 3.948
+              },
+              {
+                "name": "PrePaint",
+                "count": 4,
+                "totalMs": 3.805,
+                "maxMs": 3.78
+              },
+              {
+                "name": "Layerize",
+                "count": 1,
+                "totalMs": 1.352,
+                "maxMs": 1.352
+              },
+              {
+                "name": "Layout",
+                "count": 1,
+                "totalMs": 0.825,
+                "maxMs": 0.825
+              },
+              {
+                "name": "Commit",
+                "count": 1,
+                "totalMs": 0.6,
+                "maxMs": 0.6
+              },
+              {
+                "name": "FireAnimationFrame",
+                "count": 1,
+                "totalMs": 0.062,
+                "maxMs": 0.062
+              }
+            ],
+            "scripts": [
+              {
+                "name": "frame @ (anonymous)",
+                "count": 1,
+                "totalMs": 0.033,
+                "maxMs": 0.033
+              }
+            ]
+          },
+          {
+            "startMs": 15.527,
+            "durationMs": 617.738,
+            "events": [
+              {
+                "name": "UpdateLayoutTree",
+                "count": 4,
+                "totalMs": 493.544,
+                "maxMs": 493.085
+              },
+              {
+                "name": "Paint",
+                "count": 5,
+                "totalMs": 8.276,
+                "maxMs": 8.099
+              },
+              {
+                "name": "Layout",
+                "count": 3,
+                "totalMs": 3.435,
+                "maxMs": 3.36
+              },
+              {
+                "name": "PrePaint",
+                "count": 4,
+                "totalMs": 3.268,
+                "maxMs": 3.211
+              },
+              {
+                "name": "Layerize",
+                "count": 1,
+                "totalMs": 1.175,
+                "maxMs": 1.175
+              },
+              {
+                "name": "FireAnimationFrame",
+                "count": 1,
+                "totalMs": 0.383,
+                "maxMs": 0.383
+              },
+              {
+                "name": "Commit",
+                "count": 1,
+                "totalMs": 0.367,
+                "maxMs": 0.367
+              },
+              {
+                "name": "FunctionCall",
+                "count": 1,
+                "totalMs": 0.349,
+                "maxMs": 0.349
+              }
+            ],
+            "scripts": [
+              {
+                "name": "frame @ (anonymous)",
+                "count": 1,
+                "totalMs": 0.349,
+                "maxMs": 0.349
+              }
+            ]
+          },
+          {
+            "startMs": 1620.161,
+            "durationMs": 317.117,
+            "events": [
+              {
+                "name": "UpdateLayoutTree",
+                "count": 1,
+                "totalMs": 238.244,
+                "maxMs": 238.244
+              },
+              {
+                "name": "RunMicrotasks",
+                "count": 1,
+                "totalMs": 5.65,
+                "maxMs": 5.65
+              },
+              {
+                "name": "Paint",
+                "count": 5,
+                "totalMs": 3.472,
+                "maxMs": 3.131
+              },
+              {
+                "name": "Layerize",
+                "count": 1,
+                "totalMs": 3.161,
+                "maxMs": 3.161
+              },
+              {
+                "name": "PrePaint",
+                "count": 2,
+                "totalMs": 2.258,
+                "maxMs": 2.254
+              },
+              {
+                "name": "Commit",
+                "count": 1,
+                "totalMs": 1.213,
+                "maxMs": 1.213
+              },
+              {
+                "name": "Layout",
+                "count": 1,
+                "totalMs": 0.915,
+                "maxMs": 0.915
+              },
+              {
+                "name": "FireAnimationFrame",
+                "count": 1,
+                "totalMs": 0.211,
+                "maxMs": 0.211
+              }
+            ],
+            "scripts": [
+              {
+                "name": "frame @ (anonymous)",
+                "count": 1,
+                "totalMs": 0.032,
+                "maxMs": 0.032
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

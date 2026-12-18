@@ -1,0 +1,5 @@
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+
+> sub2api-frontend@1.0.0 typecheck D:\clawWorkSpeace\sub2api\frontend
+> vue-tsc --noEmit
+

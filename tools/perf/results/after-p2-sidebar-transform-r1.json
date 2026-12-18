@@ -1,0 +1,1552 @@
+{
+  "meta": {
+    "timestamp": "2026-12-17T12:47:43.853Z",
+    "label": "after-p2-sidebar-transform-r1",
+    "baseUrl": "http://127.0.0.1:43174",
+    "backendUrl": "http://127.0.0.1:18080",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "name": "desktop"
+    },
+    "cpuSlowdown": 4,
+    "durationMs": 4000,
+    "settleMs": 1200,
+    "traceMode": true,
+    "browser": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "platform": "win32",
+    "node": "v25.2.1",
+    "host": "WIN-UNVLNRTJIDO",
+    "fixture": {
+      "popupAnnouncementIdsMarkedRead": []
+    }
+  },
+  "runs": [
+    {
+      "route": "/usage",
+      "routeName": "用量记录",
+      "scenario": "sidebar",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 4319.2,
+        "observedIntervalMs": 4306.7,
+        "frameCount": 322,
+        "intervalCount": 321,
+        "averageFrameMs": 13.417,
+        "averageFps": 74.54,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.4,
+        "p99FrameMs": 13.5,
+        "maxFrameMs": 26.6,
+        "framesOver33ms": 0,
+        "framesOver50ms": 0,
+        "framesOver100ms": 0,
+        "longTaskCount": 0,
+        "longTaskMaxMs": 0,
+        "longTaskTotalMs": 0,
+        "longAnimationFrameCount": 0,
+        "longAnimationFrameMaxMs": 0,
+        "longAnimationFrameBlockingMaxMs": 0,
+        "cls": 0.036232,
+        "visibilityChanges": 0,
+        "runtime": {
+          "rafCallbackCount": 6,
+          "rafCallbackTotalMs": 10.5,
+          "rafWhileHiddenCount": 0,
+          "timerCallbackCount": 4,
+          "timerCallbackTotalMs": 32,
+          "timerWhileHiddenCount": 0,
+          "intervalCallbackCount": 0,
+          "intervalWhileHiddenCount": 0,
+          "timeoutCallbackCount": 4,
+          "timeoutWhileHiddenCount": 0,
+          "activeIntervalCount": 2,
+          "activeTimeoutCount": 1,
+          "activeIntervals": [
+            {
+              "kind": "interval",
+              "delay": 60000,
+              "callback": "(anonymous)"
+            },
+            {
+              "kind": "interval",
+              "delay": 300000,
+              "callback": "(anonymous)"
+            }
+          ],
+          "runningAnimationCount": 1,
+          "runningAnimations": [
+            {
+              "name": "ping",
+              "currentTime": 7573.39500000514
+            }
+          ],
+          "overlays": {
+            "driver": false,
+            "announcement": false,
+            "dialog": 0
+          },
+          "callbacks": [
+            {
+              "name": "timeout:(anonymous)",
+              "count": 2,
+              "totalMs": 31.5,
+              "maxMs": 18.8,
+              "sampleStack": "at <anonymous>:124:11",
+              "sampleSource": "d=>this.update(d)"
+            },
+            {
+              "name": "raf:(anonymous)",
+              "count": 4,
+              "totalMs": 10.2,
+              "maxMs": 5.1,
+              "sampleStack": "at wrapped (<anonymous>:110:11)",
+              "sampleSource": "async()=>{var h;await Qe(),(h=_.value)==null||h.offsetWidth,i.value=!0,V.value=0,X=window.setTimeout(p,340)}"
+            },
+            {
+              "name": "timeout:p",
+              "count": 2,
+              "totalMs": 0.5,
+              "maxMs": 0.5,
+              "sampleStack": "at <anonymous>:124:11",
+              "sampleSource": "()=>{cancelAnimationFrame(C),window.clearTimeout(X),C=0,X=0,i.value=!1,V.value=0}"
+            },
+            {
+              "name": "raf:a",
+              "count": 2,
+              "totalMs": 0.3,
+              "maxMs": 0.2,
+              "sampleStack": "at wrapped (<anonymous>:110:11)",
+              "sampleSource": "()=>{const l=s[0];if(l!=null&&l.borderBoxSize){const c=l.borderBoxSize[0];if(c){o({width:c.inlineSize,height:c.blockSize});return}}o($l(n))}"
+            }
+          ]
+        }
+      },
+      "metrics": {
+        "layoutCount": 52,
+        "recalcStyleCount": 327,
+        "layoutDurationMs": 88.4,
+        "recalcStyleDurationMs": 232.9,
+        "scriptDurationMs": 69.4,
+        "taskDurationMs": 1133.6,
+        "jsHeapUsedSize": 14387024,
+        "jsHeapTotalSize": 25690112,
+        "nodes": 4318,
+        "jsEventListeners": 382,
+        "documents": 9,
+        "frames": 6
+      },
+      "extra": {
+        "action": {
+          "clicked": true
+        },
+        "requestCount": 0,
+        "apiRequests": []
+      },
+      "pageErrors": [],
+      "traceSummary": {
+        "mainThreadEventCount": 5622,
+        "topMainThreadEvents": [
+          {
+            "name": "RunTask",
+            "count": 2004,
+            "totalMs": 1140.388,
+            "maxMs": 31.24
+          },
+          {
+            "name": "UpdateLayoutTree",
+            "count": 308,
+            "totalMs": 219.428,
+            "maxMs": 8.463
+          },
+          {
+            "name": "Layerize",
+            "count": 282,
+            "totalMs": 181.414,
+            "maxMs": 4.05
+          },
+          {
+            "name": "PrePaint",
+            "count": 327,
+            "totalMs": 118.56,
+            "maxMs": 5.677
+          },
+          {
+            "name": "Paint",
+            "count": 546,
+            "totalMs": 116.068,
+            "maxMs": 2.639
+          },
+          {
+            "name": "FireAnimationFrame",
+            "count": 302,
+            "totalMs": 87.517,
+            "maxMs": 15.913
+          },
+          {
+            "name": "Layout",
+            "count": 59,
+            "totalMs": 87.084,
+            "maxMs": 3.108
+          },
+          {
+            "name": "FunctionCall",
+            "count": 353,
+            "totalMs": 80.46,
+            "maxMs": 19.354
+          },
+          {
+            "name": "Commit",
+            "count": 296,
+            "totalMs": 79.439,
+            "maxMs": 1.221
+          },
+          {
+            "name": "TimerFire",
+            "count": 6,
+            "totalMs": 40.256,
+            "maxMs": 19.528
+          },
+          {
+            "name": "RunMicrotasks",
+            "count": 21,
+            "totalMs": 37.968,
+            "maxMs": 14.923
+          },
+          {
+            "name": "DocumentLoader::CommitNavigation",
+            "count": 14,
+            "totalMs": 20.963,
+            "maxMs": 2.385
+          },
+          {
+            "name": "DocumentLoader::StartLoadingResponse",
+            "count": 14,
+            "totalMs": 15.452,
+            "maxMs": 1.901
+          },
+          {
+            "name": "DocumentLoader::CreateParserPostCommit",
+            "count": 14,
+            "totalMs": 8.368,
+            "maxMs": 1.046
+          },
+          {
+            "name": "EvaluateScript",
+            "count": 2,
+            "totalMs": 7.876,
+            "maxMs": 7.069
+          },
+          {
+            "name": "DocumentLoader::FinishedLoading",
+            "count": 14,
+            "totalMs": 7.004,
+            "maxMs": 0.849
+          },
+          {
+            "name": "PaintImage",
+            "count": 37,
+            "totalMs": 6.42,
+            "maxMs": 0.42
+          },
+          {
+            "name": "UpdateLayer",
+            "count": 586,
+            "totalMs": 4.338,
+            "maxMs": 0.172
+          },
+          {
+            "name": "EventDispatch",
+            "count": 81,
+            "totalMs": 1.986,
+            "maxMs": 1.252
+          },
+          {
+            "name": "HitTest",
+            "count": 4,
+            "totalMs": 1.862,
+            "maxMs": 0.633
+          },
+          {
+            "name": "V8.BytecodeBudgetInterrupt",
+            "count": 98,
+            "totalMs": 1.477,
+            "maxMs": 0.17
+          },
+          {
+            "name": "V8.StackGuard",
+            "count": 50,
+            "totalMs": 1.323,
+            "maxMs": 0.414
+          },
+          {
+            "name": "MinorGC",
+            "count": 1,
+            "totalMs": 1.13,
+            "maxMs": 1.13
+          },
+          {
+            "name": "V8.HandleInterrupts",
+            "count": 50,
+            "totalMs": 1.096,
+            "maxMs": 0.412
+          },
+          {
+            "name": "DocumentLoader::InitializeWindow",
+            "count": 14,
+            "totalMs": 1.007,
+            "maxMs": 0.12
+          }
+        ],
+        "topScripts": [
+          {
+            "name": "(anonymous) @ (anonymous)",
+            "count": 18,
+            "totalMs": 34.701,
+            "maxMs": 19.354
+          },
+          {
+            "name": "frame @ (anonymous)",
+            "count": 296,
+            "totalMs": 32.659,
+            "maxMs": 0.604
+          },
+          {
+            "name": "wrapped @ (anonymous)",
+            "count": 6,
+            "totalMs": 11.535,
+            "maxMs": 5.09
+          },
+          {
+            "name": "(anonymous) @ http://127.0.0.1:43174/assets/vendor-chart-CBStZKH3.js",
+            "count": 10,
+            "totalMs": 0.578,
+            "maxMs": 0.362
+          },
+          {
+            "name": "(anonymous) @ http://127.0.0.1:43174/assets/vendor-misc-C58b77nX.js",
+            "count": 3,
+            "totalMs": 0.365,
+            "maxMs": 0.191
+          },
+          {
+            "name": "(anonymous) @ http://127.0.0.1:43174/assets/DataTable-DYrfdzE7.js",
+            "count": 2,
+            "totalMs": 0.208,
+            "maxMs": 0.184
+          },
+          {
+            "name": "n @ http://127.0.0.1:43174/assets/vendor-vue-DTyjv6rq.js",
+            "count": 1,
+            "totalMs": 0.202,
+            "maxMs": 0.202
+          },
+          {
+            "name": "ee @ http://127.0.0.1:43174/assets/Select-JkpuGPRO.js",
+            "count": 10,
+            "totalMs": 0.177,
+            "maxMs": 0.162
+          },
+          {
+            "name": "x @ http://127.0.0.1:43174/assets/HelpTooltip.vue_vue_type_script_setup_true_lang-BZgC0gEj.js",
+            "count": 1,
+            "totalMs": 0.008,
+            "maxMs": 0.008
+          },
+          {
+            "name": "ve @ http://127.0.0.1:43174/assets/AppLayout-BeP6OeXa.js",
+            "count": 1,
+            "totalMs": 0.008,
+            "maxMs": 0.008
+          },
+          {
+            "name": "K @ http://127.0.0.1:43174/assets/TokenUsageTrend.vue_vue_type_script_setup_true_lang-lB4E9Hac.js",
+            "count": 1,
+            "totalMs": 0.007,
+            "maxMs": 0.007
+          },
+          {
+            "name": "v @ http://127.0.0.1:43174/assets/LocaleSwitcher-B4sCA2fs.js",
+            "count": 1,
+            "totalMs": 0.004,
+            "maxMs": 0.004
+          },
+          {
+            "name": "_e @ http://127.0.0.1:43174/assets/AppLayout-BeP6OeXa.js",
+            "count": 1,
+            "totalMs": 0.003,
+            "maxMs": 0.003
+          },
+          {
+            "name": "Be @ http://127.0.0.1:43174/assets/UsageView-BTrj88BC.js",
+            "count": 1,
+            "totalMs": 0.003,
+            "maxMs": 0.003
+          },
+          {
+            "name": "I @ http://127.0.0.1:43174/assets/AppLayout-BeP6OeXa.js",
+            "count": 1,
+            "totalMs": 0.002,
+            "maxMs": 0.002
+          }
+        ],
+        "longTasks": []
+      }
+    },
+    {
+      "route": "/admin/users",
+      "routeName": "用户管理",
+      "scenario": "sidebar",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 4314.4,
+        "observedIntervalMs": 4293.4,
+        "frameCount": 318,
+        "intervalCount": 317,
+        "averageFrameMs": 13.544,
+        "averageFps": 73.83,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.4,
+        "p99FrameMs": 13.5,
+        "maxFrameMs": 53.3,
+        "framesOver33ms": 2,
+        "framesOver50ms": 1,
+        "framesOver100ms": 0,
+        "longTaskCount": 1,
+        "longTaskMaxMs": 61,
+        "longTaskTotalMs": 61,
+        "longAnimationFrameCount": 2,
+        "longAnimationFrameMaxMs": 64.1,
+        "longAnimationFrameBlockingMaxMs": 11.8,
+        "cls": 0.037207,
+        "visibilityChanges": 0,
+        "runtime": {
+          "rafCallbackCount": 4,
+          "rafCallbackTotalMs": 0.6,
+          "rafWhileHiddenCount": 0,
+          "timerCallbackCount": 2,
+          "timerCallbackTotalMs": 0.4,
+          "timerWhileHiddenCount": 0,
+          "intervalCallbackCount": 0,
+          "intervalWhileHiddenCount": 0,
+          "timeoutCallbackCount": 2,
+          "timeoutWhileHiddenCount": 0,
+          "activeIntervalCount": 2,
+          "activeTimeoutCount": 1,
+          "activeIntervals": [
+            {
+              "kind": "interval",
+              "delay": 60000,
+              "callback": "(anonymous)"
+            },
+            {
+              "kind": "interval",
+              "delay": 300000,
+              "callback": "(anonymous)"
+            }
+          ],
+          "runningAnimationCount": 1,
+          "runningAnimations": [
+            {
+              "name": "ping",
+              "currentTime": 7320.028999996652
+            }
+          ],
+          "overlays": {
+            "driver": false,
+            "announcement": false,
+            "dialog": 0
+          },
+          "callbacks": [
+            {
+              "name": "raf:(anonymous)",
+              "count": 2,
+              "totalMs": 0.5,
+              "maxMs": 0.3,
+              "sampleStack": "at wrapped (<anonymous>:110:11)",
+              "sampleSource": "async()=>{var h;await Qe(),(h=_.value)==null||h.offsetWidth,i.value=!0,V.value=0,X=window.setTimeout(p,340)}"
+            },
+            {
+              "name": "timeout:p",
+              "count": 2,
+              "totalMs": 0.4,
+              "maxMs": 0.2,
+              "sampleStack": "at <anonymous>:124:11",
+              "sampleSource": "()=>{cancelAnimationFrame(C),window.clearTimeout(X),C=0,X=0,i.value=!1,V.value=0}"
+            },
+            {
+              "name": "raf:a",
+              "count": 2,
+              "totalMs": 0.1,
+              "maxMs": 0.1,
+              "sampleStack": "at wrapped (<anonymous>:110:11)",
+              "sampleSource": "()=>{const l=s[0];if(l!=null&&l.borderBoxSize){const c=l.borderBoxSize[0];if(c){o({width:c.inlineSize,height:c.blockSize});return}}o($l(n))}"
+            }
+          ]
+        }
+      },
+      "metrics": {
+        "layoutCount": 49,
+        "recalcStyleCount": 326,
+        "layoutDurationMs": 83.2,
+        "recalcStyleDurationMs": 238.7,
+        "scriptDurationMs": 27.6,
+        "taskDurationMs": 1054.8,
+        "jsHeapUsedSize": 9436296,
+        "jsHeapTotalSize": 18612224,
+        "nodes": 2602,
+        "jsEventListeners": 344,
+        "documents": 7,
+        "frames": 5
+      },
+      "extra": {
+        "action": {
+          "clicked": true
+        },
+        "requestCount": 0,
+        "apiRequests": []
+      },
+      "pageErrors": [],
+      "traceSummary": {
+        "mainThreadEventCount": 4670,
+        "topMainThreadEvents": [
+          {
+            "name": "RunTask",
+            "count": 1009,
+            "totalMs": 1022.414,
+            "maxMs": 61.514
+          },
+          {
+            "name": "UpdateLayoutTree",
+            "count": 302,
+            "totalMs": 226.992,
+            "maxMs": 10.264
+          },
+          {
+            "name": "Layerize",
+            "count": 286,
+            "totalMs": 119.058,
+            "maxMs": 2.833
+          },
+          {
+            "name": "PrePaint",
+            "count": 326,
+            "totalMs": 118.204,
+            "maxMs": 3.326
+          },
+          {
+            "name": "Paint",
+            "count": 524,
+            "totalMs": 111.693,
+            "maxMs": 2.209
+          },
+          {
+            "name": "RunMicrotasks",
+            "count": 23,
+            "totalMs": 100.634,
+            "maxMs": 33.643
+          },
+          {
+            "name": "FireAnimationFrame",
+            "count": 299,
+            "totalMs": 80.98,
+            "maxMs": 16.137
+          },
+          {
+            "name": "Commit",
+            "count": 295,
+            "totalMs": 80.928,
+            "maxMs": 1.059
+          },
+          {
+            "name": "Layout",
+            "count": 49,
+            "totalMs": 80.798,
+            "maxMs": 3.48
+          },
+          {
+            "name": "FunctionCall",
+            "count": 332,
+            "totalMs": 35.218,
+            "maxMs": 0.829
+          },
+          {
+            "name": "TimerFire",
+            "count": 4,
+            "totalMs": 10.62,
+            "maxMs": 7.437
+          },
+          {
+            "name": "EvaluateScript",
+            "count": 2,
+            "totalMs": 8.711,
+            "maxMs": 8.081
+          },
+          {
+            "name": "PaintImage",
+            "count": 37,
+            "totalMs": 7.383,
+            "maxMs": 0.402
+          },
+          {
+            "name": "UpdateLayer",
+            "count": 1067,
+            "totalMs": 6.549,
+            "maxMs": 0.178
+          },
+          {
+            "name": "HitTest",
+            "count": 4,
+            "totalMs": 3.045,
+            "maxMs": 1.006
+          },
+          {
+            "name": "EventDispatch",
+            "count": 4,
+            "totalMs": 1.648,
+            "maxMs": 1.227
+          },
+          {
+            "name": "MinorGC",
+            "count": 1,
+            "totalMs": 1.647,
+            "maxMs": 1.647
+          },
+          {
+            "name": "V8.GC_SCAVENGER",
+            "count": 1,
+            "totalMs": 1.452,
+            "maxMs": 1.452
+          },
+          {
+            "name": "V8.GC_SCAVENGER_SCAVENGE",
+            "count": 1,
+            "totalMs": 1.438,
+            "maxMs": 1.438
+          },
+          {
+            "name": "V8.StackGuard",
+            "count": 23,
+            "totalMs": 0.935,
+            "maxMs": 0.206
+          },
+          {
+            "name": "V8.HandleInterrupts",
+            "count": 23,
+            "totalMs": 0.726,
+            "maxMs": 0.203
+          },
+          {
+            "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE",
+            "count": 1,
+            "totalMs": 0.663,
+            "maxMs": 0.663
+          },
+          {
+            "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL",
+            "count": 1,
+            "totalMs": 0.443,
+            "maxMs": 0.443
+          },
+          {
+            "name": "PageTimingMetricsSender::SendNow",
+            "count": 5,
+            "totalMs": 0.416,
+            "maxMs": 0.214
+          },
+          {
+            "name": "V8.GC_SCAVENGER_SCAVENGE_ROOTS",
+            "count": 1,
+            "totalMs": 0.205,
+            "maxMs": 0.205
+          }
+        ],
+        "topScripts": [
+          {
+            "name": "frame @ (anonymous)",
+            "count": 295,
+            "totalMs": 29.248,
+            "maxMs": 0.364
+          },
+          {
+            "name": "(anonymous) @ (anonymous)",
+            "count": 20,
+            "totalMs": 3.727,
+            "maxMs": 0.607
+          },
+          {
+            "name": "wrapped @ (anonymous)",
+            "count": 4,
+            "totalMs": 1.447,
+            "maxMs": 0.829
+          },
+          {
+            "name": "(anonymous) @ http://127.0.0.1:43174/assets/DataTable-DYrfdzE7.js",
+            "count": 2,
+            "totalMs": 0.366,
+            "maxMs": 0.183
+          },
+          {
+            "name": "n @ http://127.0.0.1:43174/assets/vendor-vue-DTyjv6rq.js",
+            "count": 1,
+            "totalMs": 0.203,
+            "maxMs": 0.203
+          },
+          {
+            "name": "ve @ http://127.0.0.1:43174/assets/AppLayout-BeP6OeXa.js",
+            "count": 1,
+            "totalMs": 0.162,
+            "maxMs": 0.162
+          },
+          {
+            "name": "(anonymous) @ http://127.0.0.1:43174/assets/vendor-misc-C58b77nX.js",
+            "count": 3,
+            "totalMs": 0.04,
+            "maxMs": 0.02
+          },
+          {
+            "name": "ee @ http://127.0.0.1:43174/assets/Select-JkpuGPRO.js",
+            "count": 1,
+            "totalMs": 0.008,
+            "maxMs": 0.008
+          },
+          {
+            "name": "v @ http://127.0.0.1:43174/assets/LocaleSwitcher-B4sCA2fs.js",
+            "count": 1,
+            "totalMs": 0.005,
+            "maxMs": 0.005
+          },
+          {
+            "name": "It @ http://127.0.0.1:43174/assets/UsersView-CGDb10gO.js",
+            "count": 1,
+            "totalMs": 0.005,
+            "maxMs": 0.005
+          },
+          {
+            "name": "_e @ http://127.0.0.1:43174/assets/AppLayout-BeP6OeXa.js",
+            "count": 1,
+            "totalMs": 0.003,
+            "maxMs": 0.003
+          },
+          {
+            "name": "k @ http://127.0.0.1:43174/assets/UsersView-CGDb10gO.js",
+            "count": 1,
+            "totalMs": 0.003,
+            "maxMs": 0.003
+          },
+          {
+            "name": "I @ http://127.0.0.1:43174/assets/AppLayout-BeP6OeXa.js",
+            "count": 1,
+            "totalMs": 0.001,
+            "maxMs": 0.001
+          }
+        ],
+        "longTasks": [
+          {
+            "startMs": 509.287,
+            "durationMs": 61.514,
+            "events": [
+              {
+                "name": "RunMicrotasks",
+                "count": 2,
+                "totalMs": 49.588,
+                "maxMs": 33.643
+              },
+              {
+                "name": "FireAnimationFrame",
+                "count": 2,
+                "totalMs": 16.168,
+                "maxMs": 16.137
+              },
+              {
+                "name": "UpdateLayoutTree",
+                "count": 4,
+                "totalMs": 12.079,
+                "maxMs": 10.264
+              },
+              {
+                "name": "Paint",
+                "count": 27,
+                "totalMs": 5.893,
+                "maxMs": 2.182
+              },
+              {
+                "name": "PrePaint",
+                "count": 2,
+                "totalMs": 3.199,
+                "maxMs": 3.194
+              },
+              {
+                "name": "Layerize",
+                "count": 1,
+                "totalMs": 2.23,
+                "maxMs": 2.23
+              },
+              {
+                "name": "Layout",
+                "count": 1,
+                "totalMs": 1.814,
+                "maxMs": 1.814
+              },
+              {
+                "name": "MinorGC",
+                "count": 1,
+                "totalMs": 1.647,
+                "maxMs": 1.647
+              }
+            ],
+            "scripts": [
+              {
+                "name": "(anonymous) @ http://127.0.0.1:43174/assets/DataTable-DYrfdzE7.js",
+                "count": 1,
+                "totalMs": 0.183,
+                "maxMs": 0.183
+              },
+              {
+                "name": "wrapped @ (anonymous)",
+                "count": 1,
+                "totalMs": 0.18,
+                "maxMs": 0.18
+              },
+              {
+                "name": "(anonymous) @ http://127.0.0.1:43174/assets/vendor-misc-C58b77nX.js",
+                "count": 1,
+                "totalMs": 0.02,
+                "maxMs": 0.02
+              },
+              {
+                "name": "frame @ (anonymous)",
+                "count": 1,
+                "totalMs": 0.019,
+                "maxMs": 0.019
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "route": "/dashboard",
+      "routeName": "用户仪表盘",
+      "scenario": "sidebar",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 4257.5,
+        "observedIntervalMs": 4240.1,
+        "frameCount": 319,
+        "intervalCount": 318,
+        "averageFrameMs": 13.334,
+        "averageFps": 75,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.4,
+        "p99FrameMs": 13.5,
+        "maxFrameMs": 13.5,
+        "framesOver33ms": 0,
+        "framesOver50ms": 0,
+        "framesOver100ms": 0,
+        "longTaskCount": 0,
+        "longTaskMaxMs": 0,
+        "longTaskTotalMs": 0,
+        "longAnimationFrameCount": 0,
+        "longAnimationFrameMaxMs": 0,
+        "longAnimationFrameBlockingMaxMs": 0,
+        "cls": 0.06247,
+        "visibilityChanges": 0,
+        "runtime": {
+          "rafCallbackCount": 4,
+          "rafCallbackTotalMs": 7.8,
+          "rafWhileHiddenCount": 0,
+          "timerCallbackCount": 4,
+          "timerCallbackTotalMs": 28.1,
+          "timerWhileHiddenCount": 0,
+          "intervalCallbackCount": 0,
+          "intervalWhileHiddenCount": 0,
+          "timeoutCallbackCount": 4,
+          "timeoutWhileHiddenCount": 0,
+          "activeIntervalCount": 2,
+          "activeTimeoutCount": 1,
+          "activeIntervals": [
+            {
+              "kind": "interval",
+              "delay": 60000,
+              "callback": "(anonymous)"
+            },
+            {
+              "kind": "interval",
+              "delay": 300000,
+              "callback": "(anonymous)"
+            }
+          ],
+          "runningAnimationCount": 1,
+          "runningAnimations": [
+            {
+              "name": "ping",
+              "currentTime": 7946.73400001498
+            }
+          ],
+          "overlays": {
+            "driver": false,
+            "announcement": false,
+            "dialog": 0
+          },
+          "callbacks": [
+            {
+              "name": "timeout:(anonymous)",
+              "count": 2,
+              "totalMs": 28,
+              "maxMs": 14.4,
+              "sampleStack": "at <anonymous>:124:11",
+              "sampleSource": "d=>this.update(d)"
+            },
+            {
+              "name": "raf:(anonymous)",
+              "count": 4,
+              "totalMs": 7.8,
+              "maxMs": 4.4,
+              "sampleStack": "at wrapped (<anonymous>:110:11)",
+              "sampleSource": "async()=>{var h;await Qe(),(h=_.value)==null||h.offsetWidth,i.value=!0,V.value=0,X=window.setTimeout(p,340)}"
+            },
+            {
+              "name": "timeout:p",
+              "count": 2,
+              "totalMs": 0.1,
+              "maxMs": 0.1,
+              "sampleStack": "at <anonymous>:124:11",
+              "sampleSource": "()=>{cancelAnimationFrame(C),window.clearTimeout(X),C=0,X=0,i.value=!1,V.value=0}"
+            }
+          ]
+        }
+      },
+      "metrics": {
+        "layoutCount": 52,
+        "recalcStyleCount": 324,
+        "layoutDurationMs": 70.5,
+        "recalcStyleDurationMs": 216.8,
+        "scriptDurationMs": 59.5,
+        "taskDurationMs": 870.5,
+        "jsHeapUsedSize": 10305052,
+        "jsHeapTotalSize": 18350080,
+        "nodes": 983,
+        "jsEventListeners": 178,
+        "documents": 7,
+        "frames": 5
+      },
+      "extra": {
+        "action": {
+          "clicked": true
+        },
+        "requestCount": 0,
+        "apiRequests": []
+      },
+      "pageErrors": [],
+      "traceSummary": {
+        "mainThreadEventCount": 4210,
+        "topMainThreadEvents": [
+          {
+            "name": "RunTask",
+            "count": 1031,
+            "totalMs": 849.792,
+            "maxMs": 22.568
+          },
+          {
+            "name": "UpdateLayoutTree",
+            "count": 305,
+            "totalMs": 207.733,
+            "maxMs": 7.009
+          },
+          {
+            "name": "PrePaint",
+            "count": 331,
+            "totalMs": 112.661,
+            "maxMs": 2.823
+          },
+          {
+            "name": "Paint",
+            "count": 504,
+            "totalMs": 97.262,
+            "maxMs": 2.819
+          },
+          {
+            "name": "FireAnimationFrame",
+            "count": 305,
+            "totalMs": 83.366,
+            "maxMs": 12.457
+          },
+          {
+            "name": "Commit",
+            "count": 300,
+            "totalMs": 71.381,
+            "maxMs": 1.206
+          },
+          {
+            "name": "FunctionCall",
+            "count": 336,
+            "totalMs": 70.059,
+            "maxMs": 15.091
+          },
+          {
+            "name": "Layout",
+            "count": 52,
+            "totalMs": 68.466,
+            "maxMs": 2.862
+          },
+          {
+            "name": "Layerize",
+            "count": 288,
+            "totalMs": 55.603,
+            "maxMs": 2.08
+          },
+          {
+            "name": "TimerFire",
+            "count": 6,
+            "totalMs": 35.316,
+            "maxMs": 15.11
+          },
+          {
+            "name": "RunMicrotasks",
+            "count": 21,
+            "totalMs": 33.287,
+            "maxMs": 11.451
+          },
+          {
+            "name": "EvaluateScript",
+            "count": 2,
+            "totalMs": 6.889,
+            "maxMs": 6.26
+          },
+          {
+            "name": "PaintImage",
+            "count": 33,
+            "totalMs": 5.575,
+            "maxMs": 0.204
+          },
+          {
+            "name": "UpdateLayer",
+            "count": 475,
+            "totalMs": 3.696,
+            "maxMs": 0.187
+          },
+          {
+            "name": "EventDispatch",
+            "count": 4,
+            "totalMs": 1.78,
+            "maxMs": 1.201
+          },
+          {
+            "name": "MinorGC",
+            "count": 1,
+            "totalMs": 1.226,
+            "maxMs": 1.226
+          },
+          {
+            "name": "V8.GC_SCAVENGER",
+            "count": 1,
+            "totalMs": 1.182,
+            "maxMs": 1.182
+          },
+          {
+            "name": "V8.GC_SCAVENGER_SCAVENGE",
+            "count": 1,
+            "totalMs": 1.174,
+            "maxMs": 1.174
+          },
+          {
+            "name": "V8.BytecodeBudgetInterrupt",
+            "count": 95,
+            "totalMs": 0.978,
+            "maxMs": 0.16
+          },
+          {
+            "name": "V8.StackGuard",
+            "count": 39,
+            "totalMs": 0.851,
+            "maxMs": 0.19
+          },
+          {
+            "name": "HitTest",
+            "count": 4,
+            "totalMs": 0.784,
+            "maxMs": 0.365
+          },
+          {
+            "name": "V8.HandleInterrupts",
+            "count": 39,
+            "totalMs": 0.658,
+            "maxMs": 0.18
+          },
+          {
+            "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE",
+            "count": 1,
+            "totalMs": 0.408,
+            "maxMs": 0.408
+          },
+          {
+            "name": "V8.GC_SCAVENGER_SCAVENGE_ROOTS",
+            "count": 1,
+            "totalMs": 0.219,
+            "maxMs": 0.219
+          },
+          {
+            "name": "PageTimingMetricsSender::SendNow",
+            "count": 4,
+            "totalMs": 0.216,
+            "maxMs": 0.168
+          }
+        ],
+        "topScripts": [
+          {
+            "name": "(anonymous) @ (anonymous)",
+            "count": 17,
+            "totalMs": 30.847,
+            "maxMs": 15.091
+          },
+          {
+            "name": "frame @ (anonymous)",
+            "count": 301,
+            "totalMs": 29.736,
+            "maxMs": 0.569
+          },
+          {
+            "name": "wrapped @ (anonymous)",
+            "count": 4,
+            "totalMs": 8.674,
+            "maxMs": 4.384
+          },
+          {
+            "name": "(anonymous) @ http://127.0.0.1:43174/assets/vendor-chart-CBStZKH3.js",
+            "count": 6,
+            "totalMs": 0.406,
+            "maxMs": 0.183
+          },
+          {
+            "name": "n @ http://127.0.0.1:43174/assets/vendor-vue-DTyjv6rq.js",
+            "count": 1,
+            "totalMs": 0.206,
+            "maxMs": 0.206
+          },
+          {
+            "name": "ve @ http://127.0.0.1:43174/assets/AppLayout-BeP6OeXa.js",
+            "count": 1,
+            "totalMs": 0.167,
+            "maxMs": 0.167
+          },
+          {
+            "name": "v @ http://127.0.0.1:43174/assets/LocaleSwitcher-B4sCA2fs.js",
+            "count": 1,
+            "totalMs": 0.006,
+            "maxMs": 0.006
+          },
+          {
+            "name": "(anonymous) @ http://127.0.0.1:43174/assets/vendor-misc-C58b77nX.js",
+            "count": 1,
+            "totalMs": 0.005,
+            "maxMs": 0.005
+          },
+          {
+            "name": "ee @ http://127.0.0.1:43174/assets/Select-JkpuGPRO.js",
+            "count": 1,
+            "totalMs": 0.004,
+            "maxMs": 0.004
+          },
+          {
+            "name": "_e @ http://127.0.0.1:43174/assets/AppLayout-BeP6OeXa.js",
+            "count": 1,
+            "totalMs": 0.003,
+            "maxMs": 0.003
+          },
+          {
+            "name": "K @ http://127.0.0.1:43174/assets/TokenUsageTrend.vue_vue_type_script_setup_true_lang-lB4E9Hac.js",
+            "count": 1,
+            "totalMs": 0.003,
+            "maxMs": 0.003
+          },
+          {
+            "name": "I @ http://127.0.0.1:43174/assets/AppLayout-BeP6OeXa.js",
+            "count": 1,
+            "totalMs": 0.002,
+            "maxMs": 0.002
+          }
+        ],
+        "longTasks": []
+      }
+    },
+    {
+      "route": "/admin/dashboard",
+      "routeName": "管理仪表盘",
+      "scenario": "sidebar",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 4261.7,
+        "observedIntervalMs": 4253.3,
+        "frameCount": 318,
+        "intervalCount": 317,
+        "averageFrameMs": 13.417,
+        "averageFps": 74.53,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.5,
+        "p99FrameMs": 13.5,
+        "maxFrameMs": 26.8,
+        "framesOver33ms": 0,
+        "framesOver50ms": 0,
+        "framesOver100ms": 0,
+        "longTaskCount": 0,
+        "longTaskMaxMs": 0,
+        "longTaskTotalMs": 0,
+        "longAnimationFrameCount": 0,
+        "longAnimationFrameMaxMs": 0,
+        "longAnimationFrameBlockingMaxMs": 0,
+        "cls": 0.028049,
+        "visibilityChanges": 0,
+        "runtime": {
+          "rafCallbackCount": 6,
+          "rafCallbackTotalMs": 13.7,
+          "rafWhileHiddenCount": 0,
+          "timerCallbackCount": 6,
+          "timerCallbackTotalMs": 38.3,
+          "timerWhileHiddenCount": 0,
+          "intervalCallbackCount": 0,
+          "intervalWhileHiddenCount": 0,
+          "timeoutCallbackCount": 6,
+          "timeoutWhileHiddenCount": 0,
+          "activeIntervalCount": 2,
+          "activeTimeoutCount": 1,
+          "activeIntervals": [
+            {
+              "kind": "interval",
+              "delay": 60000,
+              "callback": "(anonymous)"
+            },
+            {
+              "kind": "interval",
+              "delay": 300000,
+              "callback": "(anonymous)"
+            }
+          ],
+          "runningAnimationCount": 1,
+          "runningAnimations": [
+            {
+              "name": "ping",
+              "currentTime": 7333.3509999701755
+            }
+          ],
+          "overlays": {
+            "driver": false,
+            "announcement": false,
+            "dialog": 0
+          },
+          "callbacks": [
+            {
+              "name": "timeout:(anonymous)",
+              "count": 4,
+              "totalMs": 37.7,
+              "maxMs": 15.4,
+              "sampleStack": "at <anonymous>:124:11",
+              "sampleSource": "d=>this.update(d)"
+            },
+            {
+              "name": "raf:(anonymous)",
+              "count": 6,
+              "totalMs": 13.7,
+              "maxMs": 5.4,
+              "sampleStack": "at wrapped (<anonymous>:110:11)",
+              "sampleSource": "async()=>{var h;await Qe(),(h=_.value)==null||h.offsetWidth,i.value=!0,V.value=0,X=window.setTimeout(p,340)}"
+            },
+            {
+              "name": "timeout:p",
+              "count": 2,
+              "totalMs": 0.6,
+              "maxMs": 0.4,
+              "sampleStack": "at <anonymous>:124:11",
+              "sampleSource": "()=>{cancelAnimationFrame(C),window.clearTimeout(X),C=0,X=0,i.value=!1,V.value=0}"
+            }
+          ]
+        }
+      },
+      "metrics": {
+        "layoutCount": 54,
+        "recalcStyleCount": 325,
+        "layoutDurationMs": 66.2,
+        "recalcStyleDurationMs": 239,
+        "scriptDurationMs": 78.3,
+        "taskDurationMs": 923.5,
+        "jsHeapUsedSize": 13275732,
+        "jsHeapTotalSize": 19398656,
+        "nodes": 848,
+        "jsEventListeners": 184,
+        "documents": 7,
+        "frames": 5
+      },
+      "extra": {
+        "action": {
+          "clicked": true
+        },
+        "requestCount": 0,
+        "apiRequests": []
+      },
+      "pageErrors": [],
+      "traceSummary": {
+        "mainThreadEventCount": 4261,
+        "topMainThreadEvents": [
+          {
+            "name": "RunTask",
+            "count": 1001,
+            "totalMs": 895.207,
+            "maxMs": 27.665
+          },
+          {
+            "name": "UpdateLayoutTree",
+            "count": 306,
+            "totalMs": 229.031,
+            "maxMs": 10.911
+          },
+          {
+            "name": "PrePaint",
+            "count": 330,
+            "totalMs": 107.971,
+            "maxMs": 2.196
+          },
+          {
+            "name": "FireAnimationFrame",
+            "count": 305,
+            "totalMs": 103.531,
+            "maxMs": 19.004
+          },
+          {
+            "name": "Paint",
+            "count": 510,
+            "totalMs": 97.061,
+            "maxMs": 1.987
+          },
+          {
+            "name": "FunctionCall",
+            "count": 342,
+            "totalMs": 91.546,
+            "maxMs": 15.932
+          },
+          {
+            "name": "Commit",
+            "count": 299,
+            "totalMs": 73.146,
+            "maxMs": 1.026
+          },
+          {
+            "name": "Layout",
+            "count": 54,
+            "totalMs": 64.925,
+            "maxMs": 2.416
+          },
+          {
+            "name": "RunMicrotasks",
+            "count": 21,
+            "totalMs": 52.767,
+            "maxMs": 18.005
+          },
+          {
+            "name": "TimerFire",
+            "count": 8,
+            "totalMs": 50.652,
+            "maxMs": 16.106
+          },
+          {
+            "name": "Layerize",
+            "count": 288,
+            "totalMs": 50.577,
+            "maxMs": 1.583
+          },
+          {
+            "name": "EvaluateScript",
+            "count": 2,
+            "totalMs": 11.965,
+            "maxMs": 11.346
+          },
+          {
+            "name": "PaintImage",
+            "count": 33,
+            "totalMs": 5.478,
+            "maxMs": 0.219
+          },
+          {
+            "name": "UpdateLayer",
+            "count": 489,
+            "totalMs": 4.068,
+            "maxMs": 0.388
+          },
+          {
+            "name": "EventDispatch",
+            "count": 4,
+            "totalMs": 1.835,
+            "maxMs": 1.413
+          },
+          {
+            "name": "HitTest",
+            "count": 4,
+            "totalMs": 1.218,
+            "maxMs": 0.634
+          },
+          {
+            "name": "MinorGC",
+            "count": 1,
+            "totalMs": 1.212,
+            "maxMs": 1.212
+          },
+          {
+            "name": "V8.GC_SCAVENGER",
+            "count": 1,
+            "totalMs": 1.172,
+            "maxMs": 1.172
+          },
+          {
+            "name": "V8.GC_SCAVENGER_SCAVENGE",
+            "count": 1,
+            "totalMs": 1.008,
+            "maxMs": 1.008
+          },
+          {
+            "name": "V8.BytecodeBudgetInterrupt",
+            "count": 116,
+            "totalMs": 0.884,
+            "maxMs": 0.167
+          },
+          {
+            "name": "V8.StackGuard",
+            "count": 55,
+            "totalMs": 0.775,
+            "maxMs": 0.184
+          },
+          {
+            "name": "V8.HandleInterrupts",
+            "count": 55,
+            "totalMs": 0.697,
+            "maxMs": 0.183
+          },
+          {
+            "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE",
+            "count": 1,
+            "totalMs": 0.391,
+            "maxMs": 0.391
+          },
+          {
+            "name": "PageTimingMetricsSender::SendNow",
+            "count": 5,
+            "totalMs": 0.39,
+            "maxMs": 0.173
+          },
+          {
+            "name": "V8.GC_SCAVENGER_SCAVENGE_FINALIZE",
+            "count": 1,
+            "totalMs": 0.205,
+            "maxMs": 0.205
+          }
+        ],
+        "topScripts": [
+          {
+            "name": "(anonymous) @ (anonymous)",
+            "count": 19,
+            "totalMs": 41.069,
+            "maxMs": 15.932
+          },
+          {
+            "name": "frame @ (anonymous)",
+            "count": 299,
+            "totalMs": 34.353,
+            "maxMs": 0.806
+          },
+          {
+            "name": "wrapped @ (anonymous)",
+            "count": 6,
+            "totalMs": 14.789,
+            "maxMs": 5.601
+          },
+          {
+            "name": "(anonymous) @ http://127.0.0.1:43174/assets/vendor-chart-CBStZKH3.js",
+            "count": 10,
+            "totalMs": 0.941,
+            "maxMs": 0.391
+          },
+          {
+            "name": "n @ http://127.0.0.1:43174/assets/vendor-vue-DTyjv6rq.js",
+            "count": 1,
+            "totalMs": 0.204,
+            "maxMs": 0.204
+          },
+          {
+            "name": "I @ http://127.0.0.1:43174/assets/AppLayout-BeP6OeXa.js",
+            "count": 1,
+            "totalMs": 0.156,
+            "maxMs": 0.156
+          },
+          {
+            "name": "v @ http://127.0.0.1:43174/assets/LocaleSwitcher-B4sCA2fs.js",
+            "count": 1,
+            "totalMs": 0.011,
+            "maxMs": 0.011
+          },
+          {
+            "name": "ve @ http://127.0.0.1:43174/assets/AppLayout-BeP6OeXa.js",
+            "count": 1,
+            "totalMs": 0.007,
+            "maxMs": 0.007
+          },
+          {
+            "name": "(anonymous) @ http://127.0.0.1:43174/assets/vendor-misc-C58b77nX.js",
+            "count": 1,
+            "totalMs": 0.006,
+            "maxMs": 0.006
+          },
+          {
+            "name": "ee @ http://127.0.0.1:43174/assets/Select-JkpuGPRO.js",
+            "count": 1,
+            "totalMs": 0.005,
+            "maxMs": 0.005
+          },
+          {
+            "name": "_e @ http://127.0.0.1:43174/assets/AppLayout-BeP6OeXa.js",
+            "count": 1,
+            "totalMs": 0.003,
+            "maxMs": 0.003
+          },
+          {
+            "name": "K @ http://127.0.0.1:43174/assets/TokenUsageTrend.vue_vue_type_script_setup_true_lang-lB4E9Hac.js",
+            "count": 1,
+            "totalMs": 0.002,
+            "maxMs": 0.002
+          }
+        ],
+        "longTasks": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+{
+  "meta": {
+    "timestamp": "2026-12-17T10:20:34.426Z",
+    "label": "baseline",
+    "baseUrl": "http://127.0.0.1:43173",
+    "backendUrl": "http://127.0.0.1:18080",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "name": "desktop"
+    },
+    "cpuSlowdown": 4,
+    "durationMs": 2500,
+    "settleMs": 800,
+    "traceMode": true,
+    "browser": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "platform": "win32",
+    "node": "v25.2.1",
+    "host": "WIN-UNVLNRTJIDO"
+  },
+  "runs": [
+    {
+      "route": "/home",
+      "routeName": "首页",
+      "scenario": "idle",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 2655.3,
+        "observedIntervalMs": 2653.3,
+        "frameCount": 200,
+        "intervalCount": 199,
+        "averageFrameMs": 13.333,
+        "averageFps": 75,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.5,
+        "p99FrameMs": 13.5,
+        "maxFrameMs": 13.5,
+        "framesOver33ms": 0,
+        "framesOver50ms": 0,
+        "framesOver100ms": 0,
+        "longTaskCount": 0,
+        "longTaskMaxMs": 0,
+        "longTaskTotalMs": 0,
+        "longAnimationFrameCount": 0,
+        "longAnimationFrameMaxMs": 0,
+        "longAnimationFrameBlockingMaxMs": 0,
+        "cls": 0,
+        "visibilityChanges": 0
+      },
+      "metrics": {
+        "layoutCount": 0,
+        "recalcStyleCount": 200,
+        "layoutDurationMs": 0,
+        "recalcStyleDurationMs": 76.4,
+        "scriptDurationMs": 18.5,
+        "taskDurationMs": 261.6,
+        "jsHeapUsedSize": 10605592,
+        "jsHeapTotalSize": 14692352,
+        "nodes": 441,
+        "jsEventListeners": 39,
+        "documents": 9,
+        "frames": 6
+      },
+      "extra": {
+        "requestCount": 0,
+        "apiRequests": []
+      },
+      "pageErrors": [],
+      "traceSummary": {
+        "mainThreadEventCount": 2911,
+        "topMainThreadEvents": [
+          {
+            "name": "RunTask",
+            "count": 1520,
+            "totalMs": 307.57,
+            "maxMs": 4.424
+          },
+          {
+            "name": "UpdateLayoutTree",
+            "count": 193,
+            "totalMs": 73.551,
+            "maxMs": 2.196
+          },
+          {
+            "name": "FireAnimationFrame",
+            "count": 186,
+            "totalMs": 33.702,
+            "maxMs": 1.207
+          },
+          {
+            "name": "Commit",
+            "count": 186,
+            "totalMs": 30.602,
+            "maxMs": 0.621
+          },
+          {
+            "name": "PrePaint",
+            "count": 186,
+            "totalMs": 23.709,
+            "maxMs": 1.503
+          },
+          {
+            "name": "FunctionCall",
+            "count": 188,
+            "totalMs": 22.492,
+            "maxMs": 0.82
+          },
+          {
+            "name": "DocumentLoader::CommitNavigation",
+            "count": 14,
+            "totalMs": 22.235,
+            "maxMs": 2.358
+          },
+          {
+            "name": "DocumentLoader::StartLoadingResponse",
+            "count": 14,
+            "totalMs": 16.32,
+            "maxMs": 1.94
+          },
+          {
+            "name": "DocumentLoader::CreateParserPostCommit",
+            "count": 14,
+            "totalMs": 8.719,
+            "maxMs": 1.089
+          },
+          {
+            "name": "DocumentLoader::FinishedLoading",
+            "count": 14,
+            "totalMs": 7.506,
+            "maxMs": 0.904
+          },
+          {
+            "name": "Layerize",
+            "count": 173,
+            "totalMs": 1.212,
+            "maxMs": 0.158
+          },
+          {
+            "name": "ParseHTML",
+            "count": 14,
+            "totalMs": 1.123,
+            "maxMs": 0.189
+          },
+          {
+            "name": "DocumentLoader::InitializeWindow",
+            "count": 14,
+            "totalMs": 1.035,
+            "maxMs": 0.124
+          },
+          {
+            "name": "EvaluateScript",
+            "count": 1,
+            "totalMs": 0.987,
+            "maxMs": 0.987
+          },
+          {
+            "name": "Layout",
+            "count": 7,
+            "totalMs": 0.816,
+            "maxMs": 0.149
+          },
+          {
+            "name": "TimerFire",
+            "count": 2,
+            "totalMs": 0.602,
+            "maxMs": 0.388
+          },
+          {
+            "name": "DocumentLoader::DidCommitNavigation",
+            "count": 14,
+            "totalMs": 0.258,
+            "maxMs": 0.034
+          },
+          {
+            "name": "DocumentLoader::DocumentLoader",
+            "count": 14,
+            "totalMs": 0.252,
+            "maxMs": 0.027
+          },
+          {
+            "name": "HitTest",
+            "count": 2,
+            "totalMs": 0.213,
+            "maxMs": 0.183
+          },
+          {
+            "name": "RunMicrotasks",
+            "count": 2,
+            "totalMs": 0.169,
+            "maxMs": 0.16
+          },
+          {
+            "name": "EventDispatch",
+            "count": 77,
+            "totalMs": 0.137,
+            "maxMs": 0.006
+          },
+          {
+            "name": "DocumentLoader::DidInstallNewDocument",
+            "count": 14,
+            "totalMs": 0.115,
+            "maxMs": 0.017
+          },
+          {
+            "name": "PageTimingMetricsSender::SendNow",
+            "count": 8,
+            "totalMs": 0.111,
+            "maxMs": 0.016
+          },
+          {
+            "name": "CommitLoad",
+            "count": 7,
+            "totalMs": 0.104,
+            "maxMs": 0.017
+          },
+          {
+            "name": "HTMLDocumentParser::DocumentElementAvailable",
+            "count": 14,
+            "totalMs": 0.095,
+            "maxMs": 0.033
+          }
+        ],
+        "topScripts": [
+          {
+            "name": "frame @ (anonymous)",
+            "count": 186,
+            "totalMs": 22.077,
+            "maxMs": 0.82
+          },
+          {
+            "name": "(anonymous) @ http://127.0.0.1:43173/@vite-plugin-checker-runtime",
+            "count": 1,
+            "totalMs": 0.214,
+            "maxMs": 0.214
+          },
+          {
+            "name": "(anonymous) @ http://127.0.0.1:43173/node_modules/.vite/deps/chunk-D2VA3AZL.js?v=859c0d2f",
+            "count": 1,
+            "totalMs": 0.201,
+            "maxMs": 0.201
+          }
+        ]
+      }
+    }
+  ]
+}

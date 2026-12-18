@@ -1,0 +1,154 @@
+{
+  "meta": {
+    "timestamp": "2026-12-17T14:48:56.628Z",
+    "label": "baseline",
+    "baseUrl": "http://127.0.0.1:43174",
+    "backendUrl": "http://127.0.0.1:18080",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "name": "desktop"
+    },
+    "cpuSlowdown": 4,
+    "durationMs": 9000,
+    "settleMs": 1200,
+    "traceMode": false,
+    "browser": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "platform": "win32",
+    "node": "v25.2.1",
+    "host": "WIN-UNVLNRTJIDO",
+    "fixture": {
+      "popupAnnouncementIdsMarkedRead": []
+    }
+  },
+  "runs": [
+    {
+      "route": "/admin/ops",
+      "routeName": "Ops 仪表盘",
+      "scenario": "sse",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "name": "desktop"
+      },
+      "cpuSlowdown": 4,
+      "cacheState": "warm-interaction",
+      "frame": {
+        "running": false,
+        "durationMs": 10389.2,
+        "observedIntervalMs": 10373.3,
+        "frameCount": 752,
+        "intervalCount": 751,
+        "averageFrameMs": 13.813,
+        "averageFps": 72.4,
+        "windowFps": null,
+        "p50FrameMs": 13.3,
+        "p95FrameMs": 13.4,
+        "p99FrameMs": 13.5,
+        "maxFrameMs": 346.6,
+        "framesOver33ms": 1,
+        "framesOver50ms": 1,
+        "framesOver100ms": 1,
+        "longTaskCount": 2,
+        "longTaskMaxMs": 227,
+        "longTaskTotalMs": 353,
+        "longAnimationFrameCount": 1,
+        "longAnimationFrameMaxMs": 344,
+        "longAnimationFrameBlockingMaxMs": 292.9,
+        "cls": 0.00002,
+        "visibilityChanges": 0,
+        "hiddenAnimationSnapshots": [],
+        "runtime": {
+          "rafCallbackCount": 0,
+          "rafCallbackTotalMs": 0,
+          "rafWhileHiddenCount": 0,
+          "timerCallbackCount": 0,
+          "timerCallbackTotalMs": 0,
+          "timerWhileHiddenCount": 0,
+          "intervalCallbackCount": 0,
+          "intervalWhileHiddenCount": 0,
+          "timeoutCallbackCount": 0,
+          "timeoutWhileHiddenCount": 0,
+          "activeIntervalCount": 2,
+          "activeTimeoutCount": 1,
+          "activeIntervals": [
+            {
+              "kind": "interval",
+              "delay": 60000,
+              "callback": "(anonymous)"
+            },
+            {
+              "kind": "interval",
+              "delay": 300000,
+              "callback": "(anonymous)"
+            }
+          ],
+          "runningAnimationCount": 3,
+          "runningAnimations": [
+            {
+              "name": "ping",
+              "currentTime": 11226.658000001777
+            },
+            {
+              "name": "ping",
+              "currentTime": 9693.34400000153
+            },
+            {
+              "name": "ops-pulse-line-c4950976",
+              "currentTime": 9693.34400000153
+            }
+          ],
+          "overlays": {
+            "driver": false,
+            "announcement": false,
+            "dialog": 0
+          },
+          "callbacks": []
+        }
+      },
+      "metrics": {
+        "layoutCount": 10,
+        "recalcStyleCount": 753,
+        "layoutDurationMs": 216.3,
+        "recalcStyleDurationMs": 692.8,
+        "scriptDurationMs": 64.9,
+        "taskDurationMs": 3033,
+        "jsHeapUsedSize": 11501252,
+        "jsHeapTotalSize": 16515072,
+        "nodes": 2388,
+        "jsEventListeners": 532,
+        "documents": 11,
+        "frames": 7
+      },
+      "extra": {
+        "sse": {
+          "updateCount": 6,
+          "applied": 6,
+          "restoredKey": "table_default_page_size"
+        },
+        "requestCount": 17,
+        "apiRequests": [
+          "/api/v1/admin/ops/dashboard/latency-histogram",
+          "/api/v1/admin/ops/dashboard/error-distribution",
+          "/api/v1/admin/ops/realtime-traffic",
+          "/api/v1/admin/ops/concurrency",
+          "/api/v1/admin/ops/account-availability",
+          "/api/v1/admin/groups/all",
+          "/api/v1/admin/ops/alert-events",
+          "/api/v1/admin/ops/system-logs",
+          "/api/v1/admin/ops/system-logs/health",
+          "/api/v1/admin/ops/runtime/logging",
+          "/api/v1/settings/public",
+          "/api/v1/settings/public",
+          "/api/v1/settings/public",
+          "/api/v1/settings/public",
+          "/api/v1/settings/public",
+          "/api/v1/settings/public"
+        ]
+      },
+      "pageErrors": [],
+      "traceSummary": null
+    }
+  ]
+}
