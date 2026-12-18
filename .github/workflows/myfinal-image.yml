@@ -38,15 +38,20 @@ jobs:
       - name: Resolve image tags
         id: meta
         run: |
-          version="$(tr -d '\r\n' < backend/cmd/server/VERSION)"
-          version_tag="${version}-myfinal.${GITHUB_RUN_NUMBER}"
-          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          fork_version="$(tr -d '\r\n' < FORK_VERSION)"
+          if [[ ! "${fork_version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid FORK_VERSION: ${fork_version}" >&2
+            exit 1
+          fi
+          upstream_version="$(tr -d '\r\n' < backend/cmd/server/VERSION)"
+          version_tag="${fork_version}-build.${GITHUB_RUN_NUMBER}"
+          echo "upstream_version=${upstream_version}" >> "$GITHUB_OUTPUT"
           echo "version_tag=${version_tag}" >> "$GITHUB_OUTPUT"
           echo "commit_tag=${version_tag}-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
       - name: Build and push
         env:
-          VERSION: ${{ steps.meta.outputs.version }}
+          VERSION: ${{ steps.meta.outputs.upstream_version }}
           VERSION_TAG: ${{ steps.meta.outputs.version_tag }}
           COMMIT_TAG: ${{ steps.meta.outputs.commit_tag }}
         run: |
