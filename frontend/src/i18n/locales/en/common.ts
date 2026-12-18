@@ -197,6 +197,8 @@ export default {
     promoCodes: 'Promo Codes',
     inviteCodes: 'Invite Codes',
     settings: 'Settings',
+    apiServices: 'API services',
+    subscriptionsBilling: 'Subscriptions & billing',
     myAccount: 'My Account',
     lightMode: 'Light Mode',
     darkMode: 'Dark Mode',

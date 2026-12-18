@@ -193,6 +193,8 @@ export default {
     promoCodes: 'Промокоды',
     inviteCodes: 'Пригласительные коды',
     settings: 'Настройки',
+    apiServices: 'Сервисы API',
+    subscriptionsBilling: 'Подписки и платежи',
     myAccount: 'Мой счет',
     lightMode: 'Светлая тема',
     darkMode: 'Тёмная тема',

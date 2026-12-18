@@ -197,6 +197,8 @@ export default {
     promoCodes: '优惠码',
     inviteCodes: '活动邀请码',
     settings: '系统设置',
+    apiServices: 'API 服务',
+    subscriptionsBilling: '订阅与账单',
     myAccount: '我的账户',
     lightMode: '浅色模式',
     darkMode: '深色模式',

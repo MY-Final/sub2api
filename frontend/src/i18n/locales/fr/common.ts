@@ -193,6 +193,8 @@ export default {
     promoCodes: 'Codes promotionnels',
     inviteCodes: 'Codes d\'invitation',
     settings: 'Paramètres',
+    apiServices: 'Services API',
+    subscriptionsBilling: 'Abonnements et facturation',
     myAccount: 'Mon compte',
     lightMode: 'Mode clair',
     darkMode: 'Mode sombre',

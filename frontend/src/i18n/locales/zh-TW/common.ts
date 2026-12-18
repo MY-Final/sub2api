@@ -193,6 +193,8 @@ export default {
     promoCodes: '優惠碼',
     inviteCodes: '活動邀請碼',
     settings: '設定',
+    apiServices: 'API 服務',
+    subscriptionsBilling: '訂閱與帳單',
     myAccount: '我的帳戶',
     lightMode: '淺色模式',
     darkMode: '深色模式',

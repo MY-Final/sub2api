@@ -193,6 +193,8 @@ export default {
     promoCodes: 'プロモーションコード',
     inviteCodes: '招待コード',
     settings: '設定',
+    apiServices: 'API サービス',
+    subscriptionsBilling: 'サブスクと請求',
     myAccount: '私のアカウント',
     lightMode: 'ライトモード',
     darkMode: 'ダークモード',

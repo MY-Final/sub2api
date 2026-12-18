@@ -193,6 +193,8 @@ export default {
     promoCodes: 'Mã khuyến mãi',
     inviteCodes: 'Mã mời',
     settings: 'Cài đặt',
+    apiServices: 'Dịch vụ API',
+    subscriptionsBilling: 'Gói và thanh toán',
     myAccount: 'Tài khoản của tôi',
     lightMode: 'Chế độ sáng',
     darkMode: 'Chế độ tối',
