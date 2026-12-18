@@ -45,7 +45,7 @@
         </div>
 
         <!-- Tab: Security — Admin API Key -->
-        <div v-show="activeTab === 'security'" class="space-y-6">
+        <div v-if="visitedTabs.has('security')" v-show="activeTab === 'security'" class="space-y-6">
           <AdminAccessKeysSettings />
           <!-- 已有全权密钥只提供轮换和删除入口。 -->
           <details v-if="adminApiKeyExists" class="card">
@@ -162,7 +162,7 @@
         <!-- /Tab: Security — Admin API Key -->
 
         <!-- Tab: Gateway -->
-        <div v-show="activeTab === 'gateway'" class="space-y-6">
+        <div v-if="visitedTabs.has('gateway')" v-show="activeTab === 'gateway'" class="space-y-6">
           <!-- Overload Cooldown (529) Settings -->
           <div class="card">
             <div
@@ -1382,7 +1382,7 @@
         <!-- /Tab: Gateway -->
 
         <!-- Tab: Security — Registration, Turnstile, LinuxDo -->
-        <div v-show="activeTab === 'security'" class="space-y-6">
+        <div v-if="visitedTabs.has('security')" v-show="activeTab === 'security'" class="space-y-6">
           <!-- Registration Settings -->
           <div class="card">
             <div
@@ -3815,7 +3815,7 @@
         <!-- /Tab: Security — Registration, Turnstile, LinuxDo, OIDC -->
 
         <!-- Tab: Users -->
-        <div v-show="activeTab === 'users'" class="space-y-6">
+        <div v-if="visitedTabs.has('users')" v-show="activeTab === 'users'" class="space-y-6">
           <!-- Default Settings -->
           <div class="card">
             <div
@@ -4431,7 +4431,7 @@
         <!-- /Tab: Users -->
 
         <!-- Tab: Gateway — Claude Code, Scheduling -->
-        <div v-show="activeTab === 'gateway'" class="space-y-6">
+        <div v-if="visitedTabs.has('gateway')" v-show="activeTab === 'gateway'" class="space-y-6">
           <!-- Claude Code Settings -->
           <div class="card">
             <div
@@ -6378,7 +6378,7 @@
         <!-- /Tab: Gateway — Claude Code, Scheduling -->
 
         <!-- Tab: General -->
-        <div v-show="activeTab === 'general'" class="space-y-6">
+        <div v-if="visitedTabs.has('general')" v-show="activeTab === 'general'" class="space-y-6">
           <!-- Site Settings -->
           <div class="card">
             <div
@@ -7022,7 +7022,7 @@
 	        <!-- /Tab: General -->
 
 	        <div
-	          v-if="activeTab === 'site'"
+	          v-if="visitedTabs.has('site') && activeTab === 'site'"
 	          class="space-y-6"
 	          data-testid="site-customization-tab"
 	        >
@@ -7030,7 +7030,7 @@
 	        </div>
 
 	        <!-- Tab: Login Agreement -->
-	        <div v-show="activeTab === 'agreement'" class="space-y-6">
+	        <div v-if="visitedTabs.has('agreement')" v-show="activeTab === 'agreement'" class="space-y-6">
 	          <div class="card">
 	            <div class="border-b border-gray-100 px-6 py-4 dark:border-dark-700">
 	              <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -7232,7 +7232,7 @@
         <!-- /Tab: Login Agreement -->
 
 	        <!-- Tab: Features (功能开关) -->
-        <div v-show="activeTab === 'features'" class="space-y-6">
+        <div v-if="visitedTabs.has('features')" v-show="activeTab === 'features'" class="space-y-6">
 
         <div class="card">
           <div class="border-b border-gray-100 px-6 py-4 dark:border-dark-700">
@@ -8058,7 +8058,7 @@
 
         <!-- Tab: Email -->
         <!-- Tab: Payment -->
-        <div v-show="activeTab === 'payment'" class="space-y-6">
+        <div v-if="visitedTabs.has('payment')" v-show="activeTab === 'payment'" class="space-y-6">
           <!-- Payment System Settings -->
           <div class="card">
             <div
@@ -8617,7 +8617,7 @@
           />
         </div>
 
-        <div v-show="activeTab === 'email'" class="space-y-6">
+        <div v-if="visitedTabs.has('email')" v-show="activeTab === 'email'" class="space-y-6">
           <div class="card">
             <div class="p-6">
               <div class="flex flex-wrap items-start justify-between gap-4">
@@ -8811,7 +8811,7 @@
         <!-- /Tab: Email -->
 
         <!-- Tab: Backup -->
-        <div v-show="activeTab === 'backup'">
+        <div v-if="visitedTabs.has('backup')" v-show="activeTab === 'backup'">
           <BackupSettings />
         </div>
 
@@ -9029,6 +9029,8 @@ type SettingsTab =
   | "email"
   | "backup";
 const activeTab = ref<SettingsTab>("general");
+const visitedTabs = ref(new Set<SettingsTab>(["general"]));
+const initializedTabs = new Set<SettingsTab>();
 const settingsTabs = [
   { key: "general" as SettingsTab, icon: "home" as const },
   { key: "site" as SettingsTab, icon: "globe" as const },
@@ -9041,6 +9043,21 @@ const settingsTabs = [
   { key: "email" as SettingsTab, icon: "mail" as const },
   { key: "backup" as SettingsTab, icon: "database" as const },
 ];
+const tabLoaders: Partial<Record<SettingsTab, Array<() => void | Promise<void>>>> = {
+  security: [loadAdminApiKey, loadPanelRateLimitSettings],
+  users: [loadSubscriptionGroups],
+  gateway: [
+    loadUpstreamBillingProbeSettings,
+    loadOllamaCloudUsageSettings,
+    loadOpenCodeGoUsageSettings,
+    loadOverloadCooldownSettings,
+    loadRateLimit429CooldownSettings,
+    loadStreamTimeoutSettings,
+    loadRectifierSettings,
+    loadBetaPolicySettings,
+  ],
+  payment: [loadProviders],
+};
 
 const settingsTabKeyboardActions = {
   ArrowLeft: -1,
@@ -9052,7 +9069,17 @@ const settingsTabKeyboardActions = {
 } as const;
 
 function selectSettingsTab(tab: SettingsTab): void {
+  visitedTabs.value.add(tab);
+  initializeTab(tab);
   activeTab.value = tab;
+}
+
+function initializeTab(tab: SettingsTab): void {
+  if (initializedTabs.has(tab)) return;
+  initializedTabs.add(tab);
+  tabLoaders[tab]?.forEach((load) => {
+    void load();
+  });
 }
 
 function focusSettingsTab(tab: SettingsTab): void {
@@ -12901,18 +12928,6 @@ async function handleDeleteProvider() {
 
 onMounted(() => {
   loadSettings();
-  loadSubscriptionGroups();
-  loadAdminApiKey();
-  loadUpstreamBillingProbeSettings();
-  loadOllamaCloudUsageSettings();
-  loadOpenCodeGoUsageSettings();
-  loadOverloadCooldownSettings();
-  loadRateLimit429CooldownSettings();
-  loadPanelRateLimitSettings();
-  loadStreamTimeoutSettings();
-  loadRectifierSettings();
-  loadBetaPolicySettings();
-  loadProviders();
 });
 
 // =========================
