@@ -1,5 +1,23 @@
 <template>
-  <div class="relative flex min-h-screen items-center justify-center overflow-hidden p-4">
+  <div v-if="login" class="relative flex min-h-screen items-center justify-center bg-gray-50 px-5 py-12 text-gray-950 dark:bg-dark-950 dark:text-white">
+    <GatewayBackdrop />
+    <main class="relative w-full min-w-0 max-w-md rounded-3xl border border-gray-200/80 bg-white p-7 shadow-[0_18px_65px_-28px_rgba(47,69,143,0.28)] dark:border-dark-700 dark:bg-dark-900 sm:p-10">
+      <header class="mb-8 flex justify-center">
+        <component
+          :is="appStore.cachedPublicSettings?.backend_mode_enabled ? 'div' : RouterLink"
+          to="/home"
+          class="flex min-w-0 items-center gap-2.5 text-xl font-semibold tracking-tight hover:opacity-80"
+        >
+          <img :src="siteLogo || '/logo.svg'" alt="" class="h-10 w-10 rounded-xl object-contain" />
+          <span class="truncate">{{ siteName }}</span>
+        </component>
+      </header>
+      <slot />
+      <div v-if="$slots.footer" class="mt-6 text-center text-sm"><slot name="footer" /></div>
+      <SiteFooter class="text-center text-xs text-gray-500" contact-class="mt-2 flex justify-center" />
+    </main>
+  </div>
+  <div v-else class="relative flex min-h-screen items-center justify-center overflow-hidden p-4">
     <!-- Background -->
     <div
       class="absolute inset-0 bg-gradient-to-br from-gray-50 via-primary-50/40 to-gray-100 dark:from-dark-950 dark:via-dark-900 dark:to-dark-950"
@@ -68,11 +86,14 @@
 
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
+import GatewayBackdrop from './GatewayBackdrop.vue'
+import { RouterLink } from 'vue-router'
 import { useAppStore } from '@/stores'
 import { sanitizeUrl } from '@/utils/url'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
 import { useSiteCustomization } from '@/features/site-customization/useSiteCustomization'
 
+defineProps<{ login?: boolean }>()
 const appStore = useAppStore()
 
 const siteName = computed(() => appStore.siteName || 'Sub2API')
