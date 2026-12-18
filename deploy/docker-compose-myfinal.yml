@@ -8,7 +8,7 @@
 #   4. Access: http://localhost:8080
 #
 # Image:
-#   Defaults to myfinal12/sub2api:0.1.1.
+#   Defaults to myfinal12/sub2api:0.1.2.
 #   Set MYFINAL_IMAGE_TAG in .env to select another tag, for example:
 #   MYFINAL_IMAGE_TAG=0.1.1-build.3
 #   MYFINAL_IMAGE_TAG=myfinal
@@ -19,7 +19,7 @@ services:
   # Sub2API Application
   # ===========================================================================
   sub2api:
-    image: myfinal12/sub2api:${MYFINAL_IMAGE_TAG:-0.1.1}
+    image: myfinal12/sub2api:${MYFINAL_IMAGE_TAG:-0.1.2}
     container_name: sub2api
     restart: unless-stopped
     security_opt:

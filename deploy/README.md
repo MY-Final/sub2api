@@ -101,7 +101,7 @@ docker compose -f docker-compose-myfinal.yml up -d
 docker compose -f docker-compose-myfinal.yml logs -f sub2api
 ```
 
-The default image is `myfinal12/sub2api:0.1.1`. Set `MYFINAL_IMAGE_TAG` in `.env` to pin a build tag or `myfinal`.
+The default image is `myfinal12/sub2api:0.1.2`. Set `MYFINAL_IMAGE_TAG` in `.env` to pin a build tag or `myfinal`.
 
 ### Method 2: Manual Deployment
 
