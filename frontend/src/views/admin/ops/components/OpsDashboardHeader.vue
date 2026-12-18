@@ -1181,24 +1181,14 @@ function handleToolbarRefresh() {
 
               <!-- Animated Pulse Line (Heart Beat Animation) -->
               <div class="h-8 w-full overflow-hidden opacity-50">
-                <svg class="h-full w-full" viewBox="0 0 280 32" preserveAspectRatio="none">
+                <svg class="ops-pulse-line h-full w-[120%] max-w-none" viewBox="0 0 336 32" preserveAspectRatio="none">
                   <path
-                    d="M0 16 Q 20 16, 40 16 T 80 16 T 120 10 T 160 22 T 200 16 T 240 16 T 280 16"
+                    d="M0 16 Q 20 16, 40 16 T 80 16 T 120 16 T 160 10 T 200 22 T 240 16 T 280 16 T 320 16 T 336 16"
                     fill="none"
                     stroke="#3b82f6"
                     stroke-width="2"
                     vector-effect="non-scaling-stroke"
-                  >
-                    <animate
-                      attributeName="d"
-                      dur="2s"
-                      repeatCount="indefinite"
-                      values="M0 16 Q 20 16, 40 16 T 80 16 T 120 10 T 160 22 T 200 16 T 240 16 T 280 16;
-                              M0 16 Q 20 16, 40 16 T 80 16 T 120 16 T 160 16 T 200 10 T 240 22 T 280 16;
-                              M0 16 Q 20 16, 40 16 T 80 16 T 120 16 T 160 16 T 200 16 T 240 16 T 280 16"
-                      keyTimes="0;0.5;1"
-                    />
-                  </path>
+                  />
                 </svg>
               </div>
             </div>
@@ -1647,3 +1637,20 @@ function handleToolbarRefresh() {
     </BaseDialog>
   </div>
 </template>
+
+<style scoped>
+.ops-pulse-line {
+  animation: ops-pulse-line 2s ease-in-out infinite;
+}
+
+@keyframes ops-pulse-line {
+  0%,
+  100% {
+    transform: translateX(-16.6667%);
+  }
+
+  50% {
+    transform: translateX(0);
+  }
+}
+</style>
