@@ -20,6 +20,7 @@ export const useAppStore = defineStore('app', () => {
   const sidebarCollapsed = ref<boolean>(false)
   const mobileOpen = ref<boolean>(false)
   const sidebarScrollTop = ref<number>(0)
+  const sidebarGroups = ref(new Map<string, boolean>())
   const loading = ref<boolean>(false)
   const toasts = ref<Toast[]>([])
 
@@ -229,6 +230,7 @@ export const useAppStore = defineStore('app', () => {
    */
   function reset(): void {
     sidebarCollapsed.value = false
+    sidebarGroups.value.clear()
     loading.value = false
     loadingCount.value = 0
     toasts.value = []
@@ -447,6 +449,7 @@ export const useAppStore = defineStore('app', () => {
     sidebarCollapsed,
     mobileOpen,
     sidebarScrollTop,
+    sidebarGroups,
     loading,
     toasts,
 
