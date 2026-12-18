@@ -1,9 +1,36 @@
 import { describe, expect, it } from 'vitest'
 
 import en from '../locales/en'
+import fr from '../locales/fr'
+import ja from '../locales/ja'
+import ru from '../locales/ru'
+import vi from '../locales/vi'
 import zh from '../locales/zh'
+import zhTW from '../locales/zh-TW'
 
 type LocaleValue = Record<string, unknown>
+
+const localeMessages = {
+  en,
+  zh,
+  'zh-TW': zhTW,
+  ja,
+  fr,
+  ru,
+  vi
+}
+
+type LocaleName = keyof typeof localeMessages
+
+const translationSources: Record<LocaleName, LocaleName> = {
+  en: 'en',
+  zh: 'zh',
+  'zh-TW': 'zh',
+  ja: 'en',
+  fr: 'en',
+  ru: 'en',
+  vi: 'en'
+}
 
 function flattenLeafKeys(value: unknown, prefix = ''): string[] {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
@@ -44,6 +71,23 @@ function collectStaticSourceKeys(source: string): string[] {
   return [...keys]
 }
 
+function getLeafValue(value: unknown, key: string): unknown {
+  let current: unknown = value
+  for (const segment of key.split('.')) {
+    current = (current as LocaleValue)[segment]
+  }
+  return current
+}
+
+function messageSyntax(value: string): string {
+  return JSON.stringify({
+    placeholders: [...(value.match(/\{[A-Za-z0-9_]+\}/g) ?? [])].sort(),
+    links: [...(value.match(/@:[A-Za-z0-9_.-]+/g) ?? [])].sort(),
+    tags: [...(value.match(/<\/?[A-Za-z][^>]*>/g) ?? [])].sort(),
+    pipes: (value.match(/\|/g) ?? []).length
+  })
+}
+
 function sourceKeys(): string[] {
   const sourceFiles = import.meta.glob('../../**/*.{ts,vue}', {
     query: '?raw',
@@ -62,21 +106,20 @@ function missingKeys(usedKeys: string[], availableKeys: Set<string>): string[] {
 
 describe('locale key completeness', () => {
   const enKeys = new Set(flattenLeafKeys(en))
-  const zhKeys = new Set(flattenLeafKeys(zh))
   const usedKeys = [...new Set(sourceKeys())].sort()
 
-  it('keeps English and Chinese locale schemas identical', () => {
-    expect([...enKeys].filter((key) => !zhKeys.has(key)).sort()).toEqual([])
-    expect([...zhKeys].filter((key) => !enKeys.has(key)).sort()).toEqual([])
+  it('keeps every locale schema identical to English', () => {
+    for (const [locale, messages] of Object.entries(localeMessages)) {
+      const keys = new Set(flattenLeafKeys(messages))
+      expect([...enKeys].filter((key) => !keys.has(key)).sort(), `${locale} is missing keys`).toEqual([])
+      expect([...keys].filter((key) => !enKeys.has(key)).sort(), `${locale} has extra keys`).toEqual([])
+    }
   })
 
   it('contains a non-empty message for every locale leaf', () => {
-    for (const [locale, messages] of Object.entries({ en, zh })) {
+    for (const [locale, messages] of Object.entries(localeMessages)) {
       const emptyKeys = flattenLeafKeys(messages).filter((key) => {
-        let current: unknown = messages
-        for (const segment of key.split('.')) {
-          current = (current as LocaleValue)[segment]
-        }
+        const current = getLeafValue(messages, key)
         return typeof current !== 'string' || current.trim() === ''
       })
       expect(emptyKeys, `${locale} has empty or non-string messages`).toEqual([])
@@ -84,7 +127,26 @@ describe('locale key completeness', () => {
   })
 
   it('contains every statically referenced production key', () => {
-    expect(missingKeys(usedKeys, enKeys), 'English locale is missing referenced keys').toEqual([])
-    expect(missingKeys(usedKeys, zhKeys), 'Chinese locale is missing referenced keys').toEqual([])
+    for (const [locale, messages] of Object.entries(localeMessages)) {
+      expect(
+        missingKeys(usedKeys, new Set(flattenLeafKeys(messages))),
+        `${locale} is missing referenced keys`
+      ).toEqual([])
+    }
+  })
+
+  it('preserves placeholders, links, tags, and plural separators from the translation source', () => {
+    for (const [locale, messages] of Object.entries(localeMessages) as [LocaleName, LocaleValue][]) {
+      if (locale === translationSources[locale]) continue
+      const source = localeMessages[translationSources[locale]] as unknown as LocaleValue
+      const mismatched = flattenLeafKeys(messages).filter((key) => {
+        const actual = getLeafValue(messages, key)
+        const expected = getLeafValue(source, key)
+        return typeof actual !== 'string'
+          || typeof expected !== 'string'
+          || messageSyntax(actual) !== messageSyntax(expected)
+      })
+      expect(mismatched, `${locale} has messages with changed syntax`).toEqual([])
+    }
   })
 })

@@ -1,6 +1,7 @@
 import { createI18n } from 'vue-i18n'
+import { availableLocales, isLocaleCode, resolveLocaleCode, type LocaleCode } from './locale'
 
-type LocaleCode = 'en' | 'zh'
+export { availableLocales, resolveLocaleCode, type LocaleCode }
 
 type LocaleMessages = Record<string, any>
 
@@ -9,22 +10,29 @@ const DEFAULT_LOCALE: LocaleCode = 'en'
 
 const localeLoaders: Record<LocaleCode, () => Promise<{ default: LocaleMessages }>> = {
   en: () => import('./locales/en'),
-  zh: () => import('./locales/zh')
-}
-
-function isLocaleCode(value: string): value is LocaleCode {
-  return value === 'en' || value === 'zh'
+  zh: () => import('./locales/zh'),
+  'zh-TW': () => import('./locales/zh-TW'),
+  ja: () => import('./locales/ja'),
+  fr: () => import('./locales/fr'),
+  ru: () => import('./locales/ru'),
+  vi: () => import('./locales/vi')
 }
 
 function getDefaultLocale(): LocaleCode {
   const saved = localStorage.getItem(LOCALE_KEY)
-  if (saved && isLocaleCode(saved)) {
-    return saved
+  if (saved) {
+    const resolvedSaved = resolveLocaleCode(saved)
+    if (resolvedSaved) {
+      return resolvedSaved
+    }
   }
 
-  const browserLang = navigator.language.toLowerCase()
-  if (browserLang.startsWith('zh')) {
-    return 'zh'
+  const browserLanguages = [...(navigator.languages ?? []), navigator.language]
+  for (const language of browserLanguages) {
+    const resolved = language ? resolveLocaleCode(language) : null
+    if (resolved) {
+      return resolved
+    }
   }
 
   return DEFAULT_LOCALE
@@ -90,10 +98,5 @@ export function getLocale(): LocaleCode {
   const current = i18n.global.locale.value
   return isLocaleCode(current) ? current : DEFAULT_LOCALE
 }
-
-export const availableLocales = [
-  { code: 'en', name: 'English', flag: '🇺🇸' },
-  { code: 'zh', name: '中文', flag: '🇨🇳' }
-] as const
 
 export default i18n
