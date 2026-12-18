@@ -78,6 +78,8 @@ func TestAffiliateRepository_ReverseRebate_FrozenAndReplay(t *testing.T) {
 	require.NoError(t, err)
 
 	sourceID := int64(700001)
+	_, err = client.ExecContext(txCtx, `INSERT INTO payment_orders(id,user_id,amount,pay_amount,expires_at,out_trade_no) VALUES ($1,$2,20,20,NOW(),$3)`, sourceID, invitee.ID, fmt.Sprintf("affiliate-%d", sourceID))
+	require.NoError(t, err)
 	applied, err := repo.AccrueRebate(txCtx, service.AffiliateAccrualParams{
 		InviterID:    inviter.ID,
 		InviteeID:    invitee.ID,
@@ -140,6 +142,8 @@ func TestAffiliateRepository_ReverseRebate_TransferredBalanceAndDebt(t *testing.
 	require.NoError(t, err)
 
 	sourceID := int64(700002)
+	_, err = client.ExecContext(txCtx, `INSERT INTO payment_orders(id,user_id,amount,pay_amount,expires_at,out_trade_no) VALUES ($1,$2,20,20,NOW(),$3)`, sourceID, invitee.ID, fmt.Sprintf("affiliate-%d", sourceID))
+	require.NoError(t, err)
 	_, err = repo.AccrueRebate(txCtx, service.AffiliateAccrualParams{
 		InviterID:    inviter.ID,
 		InviteeID:    invitee.ID,
@@ -181,6 +185,8 @@ func TestAffiliateRepository_ReverseRebate_TransferredBalanceAndDebt(t *testing.
 		RebateAmount: 2,
 	})
 	require.NoError(t, err)
+	_, err = repo.WithdrawQuota(txCtx, inviter.ID, 2, newAffiliateWithdrawOperationID("before-refund"))
+	require.NoError(t, err)
 	snapshot2, err := repo.GetAffiliateRebateBySourceKey(txCtx, "redeem:700003")
 	require.NoError(t, err)
 	result2, err := repo.ReverseRebate(txCtx, service.AffiliateReverseParams{
@@ -208,4 +214,107 @@ func TestAffiliateRepository_ReverseRebate_TransferredBalanceAndDebt(t *testing.
 	require.True(t, applied)
 	require.InDelta(t, 1.0, querySingleFloat(t, txCtx, client, `SELECT aff_debt_quota::double precision FROM user_affiliates WHERE user_id = $1`, inviter.ID), 1e-9)
 	require.InDelta(t, 0.0, querySingleFloat(t, txCtx, client, `SELECT aff_quota::double precision FROM user_affiliates WHERE user_id = $1`, inviter.ID), 1e-9)
+}
+
+func TestAffiliateRepository_AccrueRebate_FrozenDebtAndRefund(t *testing.T) {
+	ctx := context.Background()
+	tx := testEntTx(t)
+	txCtx := dbent.NewTxContext(ctx, tx)
+	client := tx.Client()
+	repo := NewAffiliateRepository(client, integrationDB)
+
+	inviter := mustCreateUser(t, client, &service.User{Email: fmt.Sprintf("aff-rebate-inviter-%d@example.com", time.Now().UnixNano())})
+	invitee := mustCreateUser(t, client, &service.User{Email: fmt.Sprintf("aff-rebate-invitee-%d@example.com", time.Now().UnixNano())})
+	_, err := repo.EnsureUserAffiliate(txCtx, inviter.ID)
+	require.NoError(t, err)
+	_, err = repo.EnsureUserAffiliate(txCtx, invitee.ID)
+	require.NoError(t, err)
+	_, err = client.ExecContext(txCtx, `UPDATE user_affiliates SET aff_debt_quota = 0.4 WHERE user_id = $1`, inviter.ID)
+	require.NoError(t, err)
+
+	sourceID := int64(900001)
+	applied, err := repo.AccrueRebate(txCtx, service.AffiliateAccrualParams{
+		InviterID:    inviter.ID,
+		InviteeID:    invitee.ID,
+		SourceType:   "redeem",
+		SourceID:     &sourceID,
+		SourceKey:    "redeem:900001",
+		BaseAmount:   10,
+		RatePercent:  10,
+		RebateAmount: 1,
+		FreezeHours:  12,
+	})
+	require.NoError(t, err)
+	require.True(t, applied)
+
+	snapshot, err := repo.GetAffiliateRebateBySourceKey(txCtx, "redeem:900001")
+	require.NoError(t, err)
+	_, err = repo.ReverseRebate(txCtx, service.AffiliateReverseParams{RebateID: snapshot.ID, TargetTotal: 0.2, Reason: "refund", OperatorID: inviter.ID})
+	require.NoError(t, err)
+	summary, err := repo.EnsureUserAffiliate(txCtx, inviter.ID)
+	require.NoError(t, err)
+	require.InDelta(t, 0.4, summary.ThawNextDay, 1e-9)
+	filter := service.AffiliateRecordFilter{Page: 1, PageSize: 10, InviterID: &inviter.ID, Status: "frozen"}
+	records, _, err := repo.ListAffiliateRebateRecords(txCtx, filter)
+	require.NoError(t, err)
+	require.Len(t, records, 1)
+	require.InDelta(t, 0.4, records[0].FrozenAmount, 1e-9)
+	require.NotNil(t, records[0].ScheduledThawAt)
+	_, err = client.ExecContext(txCtx, `UPDATE user_affiliate_ledger SET frozen_until=NOW() WHERE rebate_id=$1 AND action='accrue'`, snapshot.ID)
+	require.NoError(t, err)
+	overview, err := repo.GetAffiliateUserOverview(txCtx, inviter.ID)
+	require.NoError(t, err)
+	require.InDelta(t, 0.4, overview.AvailableQuota, 1e-9)
+	require.Zero(t, overview.FrozenQuota)
+	for _, want := range []float64{0.4, 0} {
+		amount, err := repo.ThawFrozenQuota(txCtx, inviter.ID)
+		require.NoError(t, err)
+		require.InDelta(t, want, amount, 1e-9)
+	}
+	filter.Status = "thawed"
+	records, _, err = repo.ListAffiliateRebateRecords(txCtx, filter)
+	require.NoError(t, err)
+	require.Len(t, records, 1)
+	require.NotNil(t, records[0].ThawedAt)
+	require.Zero(t, records[0].FrozenAmount)
+
+	_, err = client.ExecContext(txCtx, `INSERT INTO settings(key,value) VALUES ('affiliate_minimum_transfer','1') ON CONFLICT (key) DO UPDATE SET value='1'`)
+	require.NoError(t, err)
+	_, _, err = repo.TransferQuotaToBalance(txCtx, inviter.ID)
+	require.ErrorIs(t, err, service.ErrAffiliateMinimumTransfer)
+}
+
+func TestAffiliateRepository_ScheduledAndOnDemandSettlement(t *testing.T) {
+	ctx := context.Background()
+	client := testEntClient(t)
+	repo := NewAffiliateRepository(client, integrationDB)
+	u := mustCreateCommittedAffiliateWithdrawUser(t, "settle", 0, 0, 0)
+	invitee := mustCreateCommittedAffiliateWithdrawUser(t, "settle-invitee", 0, 0, 0)
+	svc := service.NewAffiliateService(repo, nil, nil, nil)
+	hours := 24
+	require.NoError(t, svc.AdminUpdateUserPolicy(ctx, u.ID, nil, nil, false, &hours, false))
+	profile, err := repo.EnsureUserAffiliate(ctx, u.ID)
+	require.NoError(t, err)
+	require.Equal(t, &hours, profile.AffFreezeHours)
+	for _, amount := range []float64{1, 2} {
+		applied, err := repo.AccrueQuota(ctx, u.ID, invitee.ID, amount, 24, nil)
+		require.NoError(t, err)
+		require.True(t, applied)
+	}
+	_, err = client.ExecContext(ctx, `UPDATE user_affiliate_ledger SET frozen_until=NOW() WHERE user_id=$1 AND amount=1`, u.ID)
+	require.NoError(t, err)
+	stop := svc.StartSettlement(ctx)
+	defer stop()
+	require.Eventually(t, func() bool {
+		profile, err := repo.EnsureUserAffiliate(ctx, u.ID)
+		return err == nil && profile.AffQuota == 1 && profile.AffFrozenQuota == 2
+	}, 5*time.Second, 20*time.Millisecond)
+	_, err = client.ExecContext(ctx, `UPDATE user_affiliate_ledger SET frozen_until=NOW() WHERE user_id=$1 AND amount=2`, u.ID)
+	require.NoError(t, err)
+	stopSecond := svc.StartSettlement(ctx)
+	defer stopSecond()
+	detail, err := svc.GetAffiliateDetail(ctx, u.ID)
+	require.NoError(t, err)
+	require.Equal(t, 3.0, detail.AffQuota)
+	require.Zero(t, detail.AffFrozenQuota)
 }

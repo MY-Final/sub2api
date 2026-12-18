@@ -153,6 +153,8 @@ func runMainServer() {
 		log.Fatalf("Failed to initialize application: %v", err)
 	}
 	defer app.Cleanup()
+	stopSettlement := app.Affiliate.StartSettlement(context.Background())
+	defer stopSettlement()
 	if app.ConsoleEvents != nil {
 		if err := app.ConsoleEvents.Start(context.Background()); err != nil {
 			log.Printf("Console event bus started in degraded mode: %v", err)

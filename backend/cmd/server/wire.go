@@ -25,6 +25,7 @@ import (
 )
 
 type Application struct {
+	Affiliate                *service.AffiliateService
 	Server                   *http.Server
 	PromptAudit              *securityaudit.PromptService
 	PluginManager            *service.PluginManager
@@ -63,7 +64,7 @@ func initializeApplication(buildInfo handler.BuildInfo) (*Application, error) {
 		provideCleanup,
 
 		// Application struct
-		wire.Struct(new(Application), "Server", "PromptAudit", "PluginManager", "ConsoleEvents", "TicketCleanup", "DailyUsageReport", "AnnouncementImageCleanup", "SiteImageCleanup", "Cleanup"),
+		wire.Struct(new(Application), "Affiliate", "Server", "PromptAudit", "PluginManager", "ConsoleEvents", "TicketCleanup", "DailyUsageReport", "AnnouncementImageCleanup", "SiteImageCleanup", "Cleanup"),
 	)
 	return nil, nil
 }

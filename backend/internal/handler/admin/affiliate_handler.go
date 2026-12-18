@@ -56,6 +56,8 @@ type UpdateAffiliateUserRequest struct {
 	AffRebateRatePercent *float64 `json:"aff_rebate_rate_percent"`
 	// ClearRebateRate explicitly clears the per-user rate (sets it to NULL).
 	// Used to disambiguate from "field not provided".
+	AffFreezeHours  *int `json:"aff_freeze_hours"`
+	ClearFreeze     bool `json:"clear_freeze_hours"`
 	ClearRebateRate bool `json:"clear_rebate_rate"`
 }
 
@@ -72,7 +74,7 @@ func (h *AffiliateHandler) UpdateUserSettings(c *gin.Context) {
 		return
 	}
 
-	if err := h.affiliateService.AdminUpdateUserSettings(c.Request.Context(), userID, req.AffCode, req.AffRebateRatePercent, req.ClearRebateRate); err != nil {
+	if err := h.affiliateService.AdminUpdateUserPolicy(c.Request.Context(), userID, req.AffCode, req.AffRebateRatePercent, req.ClearRebateRate, req.AffFreezeHours, req.ClearFreeze); err != nil {
 		response.ErrorFrom(c, err)
 		return
 	}

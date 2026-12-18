@@ -428,9 +428,13 @@ func (s *SettingService) buildSystemSettingsUpdates(ctx context.Context, setting
 		settings.AffiliateRebateDurationDays = AffiliateRebateDurationDaysMax
 	}
 	updates[SettingKeyAffiliateRebateDurationDays] = strconv.Itoa(settings.AffiliateRebateDurationDays)
+	if settings.AffiliateMinimumTransfer < 0 {
+		settings.AffiliateMinimumTransfer = AffiliateMinimumTransferDefault
+	}
 	if settings.AffiliateRebatePerInviteeCap < 0 {
 		settings.AffiliateRebatePerInviteeCap = AffiliateRebatePerInviteeCapDefault
 	}
+	updates[SettingKeyAffiliateMinimumTransfer] = strconv.FormatFloat(settings.AffiliateMinimumTransfer, 'f', 8, 64)
 	updates[SettingKeyAffiliateRebatePerInviteeCap] = strconv.FormatFloat(settings.AffiliateRebatePerInviteeCap, 'f', 8, 64)
 	updates[SettingKeyAffiliateAdminRechargeEnabled] = strconv.FormatBool(settings.AdminRechargeRebateEnabled)
 	updates[SettingKeyDefaultUserRPMLimit] = strconv.Itoa(settings.DefaultUserRPMLimit)

@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"log/slog"
 	"math"
 	"strings"
 	"time"
@@ -19,6 +20,7 @@ var (
 	ErrAffiliateCodeInvalid     = infraerrors.BadRequest("AFFILIATE_CODE_INVALID", "invalid affiliate code")
 	ErrAffiliateCodeTaken       = infraerrors.Conflict("AFFILIATE_CODE_TAKEN", "affiliate code already in use")
 	ErrAffiliateAlreadyBound    = infraerrors.Conflict("AFFILIATE_ALREADY_BOUND", "affiliate inviter already bound")
+	ErrAffiliateMinimumTransfer = infraerrors.BadRequest("AFFILIATE_MINIMUM_TRANSFER", "amount below minimum transfer")
 	ErrAffiliateQuotaEmpty      = infraerrors.BadRequest("AFFILIATE_QUOTA_EMPTY", "no affiliate quota available to transfer")
 
 	ErrAffiliateQuotaInsufficient     = infraerrors.BadRequest("AFFILIATE_QUOTA_INSUFFICIENT", "insufficient available affiliate quota")
@@ -66,6 +68,9 @@ func isValidAffiliateCodeFormat(code string) bool {
 }
 
 type AffiliateSummary struct {
+	MinimumTransfer      float64
+	AffFreezeHours       *int
+	ThawNextDay          float64
 	UserID               int64     `json:"user_id"`
 	AffCode              string    `json:"aff_code"`
 	AffCodeCustom        bool      `json:"aff_code_custom"`
@@ -89,6 +94,8 @@ type AffiliateInvitee struct {
 }
 
 type AffiliateDetail struct {
+	MinimumTransfer float64 `json:"minimum_transfer"`
+	ThawNextDay     float64 `json:"thaw_next_day"`
 	UserID          int64   `json:"user_id"`
 	AffCode         string  `json:"aff_code"`
 	InviterID       *int64  `json:"inviter_id,omitempty"`
@@ -132,6 +139,8 @@ type AffiliateRepository interface {
 }
 
 type AffiliateUserSettingsUpdate struct {
+	FreezeHours       *int
+	UpdateFreeze      bool
 	AffCode           *string
 	RebateRatePercent *float64
 	UpdateRebateRate  bool
@@ -166,6 +175,7 @@ type AffiliateAdminFilter struct {
 
 // AffiliateAdminEntry 专属用户列表条目
 type AffiliateAdminEntry struct {
+	AffFreezeHours       *int     `json:"aff_freeze_hours"`
 	UserID               int64    `json:"user_id"`
 	Email                string   `json:"email"`
 	Username             string   `json:"username"`
@@ -204,6 +214,9 @@ type AffiliateInviteRecord struct {
 // 的流水没有订单信息，OrderID/OrderAmount/PayAmount 为 nil；被邀请人账号被删除时
 // InviteeID 为 nil。source_type 为 legacy 时表示升级前未关联来源的流水。
 type AffiliateRebateRecord struct {
+	ScheduledThawAt *time.Time `json:"scheduled_thaw_at"`
+	ThawedAt        *time.Time `json:"thawed_at"`
+	FrozenAmount    float64    `json:"frozen_amount"`
 	RebateID        *int64     `json:"rebate_id"`
 	SourceType      string     `json:"source_type"`
 	SourceID        *int64     `json:"source_id"`
@@ -367,8 +380,9 @@ func (s *AffiliateService) EnsureUserAffiliate(ctx context.Context, userID int64
 func (s *AffiliateService) GetAffiliateDetail(ctx context.Context, userID int64) (*AffiliateDetail, error) {
 	// Lazy thaw: move any matured frozen quota to available before reading.
 	if s != nil && s.repo != nil {
-		// best-effort: thaw failure is non-fatal
-		_, _ = s.repo.ThawFrozenQuota(ctx, userID)
+		if _, err := s.repo.ThawFrozenQuota(ctx, userID); err != nil {
+			return nil, err
+		}
 	}
 
 	summary, err := s.EnsureUserAffiliate(ctx, userID)
@@ -385,6 +399,8 @@ func (s *AffiliateService) GetAffiliateDetail(ctx context.Context, userID int64)
 		InviterID:                  summary.InviterID,
 		AffCount:                   summary.AffCount,
 		AffQuota:                   summary.AffQuota,
+		ThawNextDay:                summary.ThawNextDay,
+		MinimumTransfer:            summary.MinimumTransfer,
 		AffFrozenQuota:             summary.AffFrozenQuota,
 		AffDebtQuota:               summary.AffDebtQuota,
 		AffHistoryQuota:            summary.AffHistoryQuota,
@@ -546,6 +562,9 @@ func (s *AffiliateService) accrueInviteRebate(ctx context.Context, inviteeUserID
 	var freezeHours int
 	if s.settingService != nil {
 		freezeHours = s.settingService.GetAffiliateRebateFreezeHours(ctx)
+	}
+	if inviterSummary != nil && inviterSummary.AffFreezeHours != nil {
+		freezeHours = *inviterSummary.AffFreezeHours
 	}
 
 	if sourceType == "" || sourceKey == "" {
@@ -718,13 +737,23 @@ func (s *AffiliateService) AdminUpdateUserAffCode(ctx context.Context, userID in
 }
 
 func (s *AffiliateService) AdminUpdateUserSettings(ctx context.Context, userID int64, rawCode *string, ratePercent *float64, clearRate bool) error {
+	return s.AdminUpdateUserPolicy(ctx, userID, rawCode, ratePercent, clearRate, nil, false)
+}
+
+func (s *AffiliateService) AdminUpdateUserPolicy(ctx context.Context, userID int64, rawCode *string, ratePercent *float64, clearRate bool, freezeHours *int, clearFreeze bool) error {
 	if s == nil || s.repo == nil {
 		return infraerrors.ServiceUnavailable("SERVICE_UNAVAILABLE", "affiliate service unavailable")
 	}
 	if userID <= 0 {
 		return ErrUserNotFound
 	}
-	update := AffiliateUserSettingsUpdate{}
+	if freezeHours != nil && (*freezeHours < 0 || *freezeHours > AffiliateRebateFreezeHoursMax) {
+		return infraerrors.BadRequest("INVALID_FREEZE_HOURS", "invalid freeze hours")
+	}
+	update := AffiliateUserSettingsUpdate{FreezeHours: freezeHours, UpdateFreeze: clearFreeze || freezeHours != nil}
+	if clearFreeze {
+		update.FreezeHours = nil
+	}
 	if rawCode != nil {
 		code := strings.ToUpper(strings.TrimSpace(*rawCode))
 		if !isValidAffiliateCodeFormat(code) {
@@ -744,7 +773,7 @@ func (s *AffiliateService) AdminUpdateUserSettings(ctx context.Context, userID i
 		update.UpdateRebateRate = true
 		update.RebateRatePercent = &rate
 	}
-	if update.AffCode == nil && !update.UpdateRebateRate {
+	if update.AffCode == nil && !update.UpdateFreeze && !update.UpdateRebateRate {
 		return nil
 	}
 	if updater, ok := s.repo.(AffiliateUserSettingsUpdater); ok {
@@ -985,4 +1014,48 @@ func normalizeAffiliateRecordFilter(filter AffiliateRecordFilter) AffiliateRecor
 	filter.SourceType = strings.TrimSpace(filter.SourceType)
 	filter.Status = strings.TrimSpace(filter.Status)
 	return filter
+}
+
+func (s *AffiliateService) StartSettlement(parent context.Context) func() {
+	due := s.repo.(interface {
+		ListDueAffiliateIDs(context.Context, int64) ([]int64, error)
+	})
+	ctx, cancel := context.WithCancel(parent)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		ticker := time.NewTicker(time.Minute)
+		defer ticker.Stop()
+		for {
+			var after int64
+			for ctx.Err() == nil {
+				ids, err := due.ListDueAffiliateIDs(ctx, after)
+				if err != nil {
+					slog.Error("list due rebates", "error", err)
+					break
+				}
+				if len(ids) == 0 {
+					break
+				}
+				for _, id := range ids {
+					if ctx.Err() != nil {
+						return
+					}
+					attempt, stop := context.WithTimeout(ctx, 10*time.Second)
+					_, err := s.repo.ThawFrozenQuota(attempt, id)
+					stop()
+					if err != nil {
+						slog.Error("settle affiliate rebates", "user_id", id, "error", err)
+					}
+					after = id
+				}
+			}
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+			}
+		}
+	}()
+	return func() { cancel(); <-done }
 }
