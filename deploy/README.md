@@ -15,6 +15,7 @@ This directory contains files for deploying Sub2API on Linux servers and Apple-s
 | File | Description |
 |------|-------------|
 | `docker-compose.yml` | Docker Compose configuration (named volumes) |
+| `docker-compose-myfinal.yml` | myfinal fork Docker Compose configuration with versioned Docker Hub image |
 | `docker-compose.local.yml` | Docker Compose configuration (local directories, easy migration) |
 | `docker-deploy.sh` | **One-click Docker deployment script (recommended)** |
 | `apple-container.sh` | Native Apple `container` lifecycle script |
@@ -85,6 +86,22 @@ docker compose -f docker-compose.local.yml logs sub2api | grep "Generated admin"
 # Access Web UI
 # http://localhost:8080
 ```
+
+### myfinal Fork Deployment
+
+```bash
+cp .env.example .env
+chmod 600 .env
+nano .env
+
+# Start the myfinal fork stack
+docker compose -f docker-compose-myfinal.yml up -d
+
+# Check logs
+docker compose -f docker-compose-myfinal.yml logs -f sub2api
+```
+
+The default image is `myfinal12/sub2api:0.1.1`. Set `MYFINAL_IMAGE_TAG` in `.env` to pin a build tag or `myfinal`.
 
 ### Method 2: Manual Deployment
 
