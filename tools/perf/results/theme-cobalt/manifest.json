@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "timestamp": "2026-12-18T01:31:42.771Z",
+    "label": "theme-cobalt",
+    "baseUrl": "http://127.0.0.1:6173",
+    "backendUrl": "http://127.0.0.1:18080",
+    "browser": "Chrome/158.0.8127.108",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "settleMs": 1200
+  },
+  "captures": [
+    {
+      "route": "/home",
+      "viewport": "390x844",
+      "theme": "light",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\theme-cobalt\\390x844-light-home.png",
+      "appliedTheme": "light",
+      "nodes": 157,
+      "title": "Home - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/login",
+      "viewport": "390x844",
+      "theme": "light",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\theme-cobalt\\390x844-light-login.png",
+      "appliedTheme": "light",
+      "nodes": 85,
+      "title": "登录 - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/home",
+      "viewport": "390x844",
+      "theme": "dark",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\theme-cobalt\\390x844-dark-home.png",
+      "appliedTheme": "dark",
+      "nodes": 165,
+      "title": "Home - Sub2API",
+      "pageErrors": []
+    },
+    {
+      "route": "/login",
+      "viewport": "390x844",
+      "theme": "dark",
+      "file": "D:\\clawWorkSpeace\\sub2api\\tools\\perf\\results\\theme-cobalt\\390x844-dark-login.png",
+      "appliedTheme": "dark",
+      "nodes": 85,
+      "title": "登录 - Sub2API",
+      "pageErrors": []
+    }
+  ]
+}
